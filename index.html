@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassLog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            quote: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-quote { font-family: 'Playfair Display', Georgia, serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+  </style>
+</head>
+<body class="dark bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div class="w-full max-w-xs">
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white text-sm mb-2.5 shadow-lg shadow-blue-600/25">
+          <i class="fa-solid fa-book-bookmark"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">ClassLog</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tests & subject lessons</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-slate-900/5 dark:shadow-black/45">
+        <div class="flex rounded-lg bg-slate-100 dark:bg-slate-800/80 p-1 mb-4 text-xs font-medium shadow-inner">
+          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-1.5 rounded-md transition text-slate-900 dark:text-white bg-white dark:bg-slate-700 font-semibold shadow-xs">Sign In</button>
+          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-1.5 rounded-md transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Sign Up</button>
+        </div>
+
+        <div id="authError" class="hidden mb-3 p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-xs flex items-center gap-2 shadow-xs">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="authErrorMsg">Error</span>
+        </div>
+
+        <div id="authInfo" class="hidden mb-3 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs flex items-center gap-2 shadow-xs">
+          <i class="fa-solid fa-envelope-circle-check"></i>
+          <span id="authInfoMsg">Sign-in link sent.</span>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div id="nameFieldGroup" class="hidden">
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Name</label>
+            <input type="text" id="authName" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 shadow-2xs" placeholder="Your name">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Email</label>
+            <input type="email" id="authEmail" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 shadow-2xs" placeholder="you@gmail.com">
+          </div>
+
+          <!-- Passwordless Magic Link option for Sign In -->
+          <div id="magicLinkGroup" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-700 dark:text-slate-300">Passwordless Sign In</span>
+              <button type="button" id="sendMagicLinkBtn" onclick="sendPasswordlessLink()" class="px-2.5 py-1 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 text-[11px] font-semibold transition">
+                Send Sign-In Link
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-relaxed">
+              Click the link sent to your email to log in directly with no password needed.
+            </p>
+          </div>
+
+          <div id="passwordFieldGroup">
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Password <span id="optionalPassLabel" class="text-[10px] text-slate-400 font-normal">(optional for sign-in link)</span></label>
+            <input type="password" id="authPassword" minlength="6" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 shadow-2xs" placeholder="••••••••">
+          </div>
+
+          <button type="submit" id="authSubmitBtn" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg text-xs transition mt-2 shadow-md shadow-blue-600/20">
+            <span>Sign In with Password</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-64 bg-white dark:bg-slate-900/95 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80 flex flex-col flex-shrink-0 shadow-lg shadow-slate-900/5 dark:shadow-black/35 z-10">
+      <div class="px-3.5 py-3 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 overflow-hidden">
+          <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0 shadow-sm shadow-blue-600/30">
+            <span id="userAvatar">U</span>
+          </div>
+          <div class="overflow-hidden">
+            <p id="userNameDisplay" class="text-xs font-semibold truncate">User</p>
+            <p id="userEmail" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">user@example.com</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-0.5">
+          <button onclick="toggleTheme()" title="Toggle Theme" class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i id="themeIcon" class="fa-solid fa-sun text-xs"></i>
+          </button>
+          <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-500 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-2 space-y-1 border-b border-slate-200 dark:border-slate-800/60">
+        <button onclick="switchMainView('home')" id="menuBtn-home" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition bg-blue-600/10 text-blue-600 dark:text-blue-400 shadow-2xs">
+          <span class="flex items-center gap-2.5">
+            <i class="fa-solid fa-house text-xs"></i>
+            <span>Home</span>
+          </span>
+          <span id="badge-tests" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">0</span>
+        </button>
+
+        <button onclick="switchMainView('lessons')" id="menuBtn-lessons" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50">
+          <span class="flex items-center gap-2.5">
+            <i class="fa-solid fa-book-open text-xs"></i>
+            <span>Lessons</span>
+          </span>
+          <span id="badge-all" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">0</span>
+        </button>
+      </div>
+
+      <div id="lessonsSidebarSection" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-2.5 pt-3 pb-1.5">
+          <div class="relative">
+            <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+            <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Filter lessons..." class="w-full bg-slate-100 dark:bg-slate-950 border border-transparent dark:border-slate-800 rounded-lg pl-7 pr-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500 shadow-inner">
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-0.5">
+          <div class="flex items-center justify-between px-2 py-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <span>Subjects</span>
+            <button onclick="openAddSubjectModal()" class="text-blue-600 dark:text-blue-400 hover:underline text-[11px] font-medium">+ Add</button>
+          </div>
+
+          <div id="subjectsList" class="space-y-0.5"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+      <header class="px-5 sm:px-7 py-3.5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between bg-white/85 dark:bg-slate-900/70 backdrop-blur-xs shadow-sm shadow-slate-900/5 dark:shadow-black/25">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h2 id="currentSubjectTitle" class="text-base font-bold tracking-tight truncate">Home</h2>
+          <span id="currentSubjectSubtitle" class="hidden sm:inline text-xs text-slate-400 truncate">• Tests & quizzes</span>
+        </div>
+
+        <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 flex-shrink-0 shadow-md shadow-blue-600/20">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span id="headerPrimaryBtnText">New Test / Quiz</span>
+        </button>
+      </header>
+
+      <!-- HOME VIEW -->
+      <div id="calendarContainer" class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-5">
+
+          <div class="relative overflow-hidden bg-gradient-to-r from-blue-600/10 via-white to-white dark:from-blue-600/15 dark:via-slate-900 dark:to-slate-900 border border-blue-500/20 dark:border-blue-500/25 rounded-2xl px-5 sm:px-7 py-5 flex items-center justify-between gap-4 shadow-md shadow-slate-900/5 dark:shadow-black/35">
+            <div class="border-l-2 border-blue-500 pl-4 min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-1.5">Daily Motivation</p>
+              <p id="motivationalQuoteText" class="font-quote italic text-lg sm:text-xl md:text-2xl font-medium text-slate-900 dark:text-white leading-snug tracking-normal"></p>
+              <p id="motivationalQuoteAuthor" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-2"></p>
+            </div>
+            <button onclick="cycleQuote()" title="Next quote" class="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80 transition flex-shrink-0 shadow-2xs">
+              <i class="fa-solid fa-rotate text-xs"></i>
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-md shadow-slate-900/5 dark:shadow-black/35">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold tracking-tight">December 2026</h3>
+              <div class="flex items-center gap-1">
+                <button onclick="changeCalendarMonth(-1)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition" title="Previous Month">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button onclick="goToCurrentMonth()" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 transition">
+                  Today
+                </button>
+                <button onclick="changeCalendarMonth(1)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition" title="Next Month">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-semibold text-slate-400 mb-2">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-md shadow-slate-900/5 dark:shadow-black/35">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Tests & Quizzes</h3>
+            <div id="testsList" class="divide-y divide-slate-100 dark:divide-slate-800/60"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- LESSONS VIEW -->
+      <div id="lessonsContainer" class="hidden flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
+        <div id="lessonsListInner" class="max-w-3xl mx-auto space-y-3.5"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- SIGN OUT MODAL -->
+  <div id="signOutModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xs rounded-2xl p-5 shadow-2xl shadow-black/50">
+      <h3 class="font-bold text-sm mb-1">Sign out?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Are you sure you want to leave the site?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('signOutModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button type="button" onclick="confirmSignOut()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-600/25">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE SUBJECT MODAL -->
+  <div id="deleteSubjectModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xs rounded-2xl p-5 shadow-2xl shadow-black/50">
+      <h3 class="font-bold text-sm mb-1">Delete subject?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        Delete <strong id="deleteSubjectNameName">this subject</strong> and its lessons and tests?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('deleteSubjectModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button type="button" onclick="confirmDeleteSubject()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-600/25">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD SUBJECT MODAL -->
+  <div id="subjectModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xs rounded-2xl p-5 shadow-2xl shadow-black/50">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-sm">New Subject</h3>
+        <button onclick="closeModal('subjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <form onsubmit="handleCreateSubject(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Name</label>
+          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="color" id="newSubjectColor" value="#3b82f6" class="w-7 h-7 rounded bg-transparent cursor-pointer border-0">
+          <span class="text-xs text-slate-500">Color</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('subjectModal')" class="px-3 py-1.5 text-xs text-slate-500">Cancel</button>
+          <button type="submit" class="px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg shadow-sm shadow-blue-600/25">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT LESSON MODAL -->
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-5 shadow-2xl shadow-black/50 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="lessonModalTitle" class="font-bold text-sm">New Lesson</h3>
+        <button onclick="closeModal('lessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <form onsubmit="handleSaveLesson(event)" class="space-y-3">
+        <input type="hidden" id="editingLessonId" value="">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Subject</label>
+            <select id="lessonSubjectSelect" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Date</label>
+            <input type="date" id="lessonDate" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Topic</label>
+          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Notes</label>
+          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500 custom-scrollbar"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Homework</label>
+          <input type="text" id="lessonHomework" placeholder="Optional homework" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">Attach File / Image (Large files supported)</label>
+            <span id="fileSizeLabel" class="text-[10px] text-slate-400"></span>
+          </div>
+          <input type="file" id="lessonFileInput" onchange="previewSelectedFile(this)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-300 cursor-pointer">
+          <div id="filePreviewContainer" class="hidden mt-2 p-2 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span id="filePreviewName" class="text-xs truncate">file</span>
+            <button type="button" onclick="removeSelectedFile()" class="text-rose-500 text-xs px-1 flex-shrink-0"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p id="uploadStatusText" class="hidden mt-1.5 text-[11px] text-blue-500"></p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-1.5 text-xs text-slate-500">Cancel</button>
+          <button type="submit" id="saveLessonBtn" class="px-3.5 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-lg shadow-sm shadow-blue-600/25">
+            <span id="saveLessonBtnText">Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD TEST / QUIZ MODAL -->
+  <div id="testModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl shadow-black/50">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-sm">New Test or Quiz</h3>
+        <button onclick="closeModal('testModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <form onsubmit="handleCreateTest(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Subject</label>
+            <select id="testSubjectSelect" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Date</label>
+            <input type="date" id="testDate" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Test or Quiz Name</label>
+          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Notes</label>
+          <textarea id="testNotes" rows="2" placeholder="Optional topics or room" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500 custom-scrollbar"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('testModal')" class="px-3 py-1.5 text-xs text-slate-500">Cancel</button>
+          <button type="submit" id="saveTestBtn" class="px-3.5 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg shadow-sm shadow-blue-600/25">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IMAGE VIEWER MODAL WITH CAROUSEL ARROWS & ZOOM -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col items-center justify-between p-4 sm:p-6" onclick="closeLightboxModal()">
+    <div class="w-full flex items-center justify-between gap-3 text-slate-200 z-10" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="lightboxTitle" class="text-xs sm:text-sm font-semibold truncate max-w-[160px] sm:max-w-xs">Lesson Image</span>
+        <span id="lightboxCounter" class="text-[11px] text-slate-400 font-medium flex-shrink-0"></span>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" onclick="adjustZoom(-0.25)" title="Zoom Out" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-magnifying-glass-minus"></i>
+        </button>
+        <button type="button" id="zoomResetBtn" onclick="resetZoom()" title="Reset Zoom" class="px-2.5 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
+          100%
+        </button>
+        <button type="button" onclick="adjustZoom(0.25)" title="Zoom In" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-magnifying-glass-plus"></i>
+        </button>
+        <button type="button" onclick="closeLightboxModal()" title="Close" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm transition ml-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="lightboxStage" class="relative flex-1 w-full max-w-5xl flex items-center justify-center my-2 overflow-auto custom-scrollbar" onclick="event.stopPropagation()" onwheel="handleLightboxWheel(event)">
+      <button id="carouselPrevBtn" type="button" onclick="navigateCarousel(-1)" class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/85 hover:bg-blue-600 text-white flex items-center justify-center backdrop-blur-xs border border-slate-700/60 shadow-xl transition transform active:scale-95">
+        <i class="fa-solid fa-chevron-left text-base"></i>
+      </button>
+
+      <img id="lightboxImg" src="" onclick="toggleQuickZoom()" class="max-w-full max-h-[75vh] sm:max-h-[80vh] rounded-xl object-contain shadow-2xl border border-slate-800/50 transition-transform duration-150 origin-center cursor-zoom-in select-none">
+
+      <button id="carouselNextBtn" type="button" onclick="navigateCarousel(1)" class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/85 hover:bg-blue-600 text-white flex items-center justify-center backdrop-blur-xs border border-slate-700/60 shadow-xl transition transform active:scale-95">
+        <i class="fa-solid fa-chevron-right text-base"></i>
+      </button>
+    </div>
+
+    <div class="w-full text-center text-[11px] text-slate-400 z-10" onclick="event.stopPropagation()">
+      <span>Use <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">→</kbd> to browse • Scroll or click image to zoom</span>
+    </div>
+  </div>
+
+  <script>
+    (function bootImmediateUi() {
+      const savedTheme = localStorage.getItem('classlog_theme') || 'dark';
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+        const icon = document.getElementById('themeIcon');
+        if (icon) icon.className = 'fa-solid fa-sun text-xs';
+      } else {
+        document.body.classList.remove('dark');
+        const icon = document.getElementById('themeIcon');
+        if (icon) icon.className = 'fa-solid fa-moon text-xs';
+      }
+
+      const cachedUserRaw = localStorage.getItem('classlog_session_user');
+      if (cachedUserRaw) {
+        try {
+          const u = JSON.parse(cachedUserRaw);
+          document.getElementById('mainApp').classList.remove('hidden');
+          document.getElementById('authScreen').classList.add('hidden');
+          const label = u.name || (u.email ? u.email.split('@')[0] : 'User');
+          document.getElementById('userNameDisplay').innerText = label;
+          if (u.email) document.getElementById('userEmail').innerText = u.email;
+          document.getElementById('userAvatar').innerText = label.slice(0, 1).toUpperCase();
+        } catch (_) {}
+      } else {
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      sendSignInLinkToEmail,
+      isSignInWithEmailLink,
+      signInWithEmailLink,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      setDoc,
+      onSnapshot,
+      doc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp,
+      query,
+      orderBy
+    } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbfv5koIF7AFUhdgP2QzKhWNQCvv02MHE",
+      authDomain: "claog-a1c66.firebaseapp.com",
+      projectId: "claog-a1c66",
+      storageBucket: "claog-a1c66.firebasestorage.app",
+      messagingSenderId: "185209174378",
+      appId: "1:185209174378:web:40ed74ae1f3bdf25840d13"
+    };
+
+    const CLOUDINARY_CLOUD_NAME = "ymm7zqxd";
+    const CLOUDINARY_UPLOAD_PRESET = "ClassLog";
+
+    const APP_ID = 'classlog-v1';
+    const SESSION_KEY = 'classlog_session_user';
+    const EMAIL_LINK_STORAGE_KEY = 'classlog_email_for_signin';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const QUOTES = [
+      { text: "Don't stop when you're tired. Stop when you're done.", author: "David Goggins" },
+      { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+      { text: "Someone is sitting in the shade today because someone planted a tree a long time ago.", author: "Warren Buffett" },
+      { text: "You have to build calluses on your brain just like you build calluses on your hands.", author: "David Goggins" },
+      { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs" },
+      { text: "Price is what you pay. Value is what you get.", author: "Warren Buffett" },
+      { text: "When you think that you are done, you're only at 40% of what your body is capable of doing.", author: "David Goggins" },
+      { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
+      { text: "Risk comes from not knowing what you're doing.", author: "Warren Buffett" }
+    ];
+
+    let currentUser = null;
+    let authMode = 'signin';
+    let activeMainView = 'home';
+    let activeSubjectId = null;
+    let searchQuery = '';
+    let targetSubjectToDelete = null;
+
+    let carouselImages = [];
+    let currentCarouselIndex = 0;
+    let currentZoom = 1;
+    const MIN_ZOOM = 1;
+    const MAX_ZOOM = 3;
+
+    const now = new Date();
+    let calendarYear = now.getFullYear();
+    let calendarMonth = now.getMonth();
+    let quoteIndex = now.getDate() % QUOTES.length;
+
+    let pendingFileObj = null;
+    let existingAttachmentData = null;
+    let subjectsData = [];
+    let lessonsData = [];
+    let testsData = [];
+
+    let unsubSubjects = null;
+    let unsubLessons = null;
+    let unsubTests = null;
+
+    renderQuote();
+    renderCalendar();
+    renderTestsList();
+
+    function formatFileSize(bytes) {
+      if (!bytes && bytes !== 0) return '';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function setUploadStatus(msg, visible) {
+      const el = document.getElementById('uploadStatusText');
+      el.innerText = msg || '';
+      el.classList.toggle('hidden', !visible);
+    }
+
+    function showAuthError(msg) {
+      document.getElementById('authInfo').classList.add('hidden');
+      document.getElementById('authErrorMsg').innerText = msg;
+      document.getElementById('authError').classList.remove('hidden');
+    }
+
+    function showAuthInfo(msg) {
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authInfoMsg').innerText = msg;
+      document.getElementById('authInfo').classList.remove('hidden');
+    }
+
+    function clearAuthNotices() {
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authInfo').classList.add('hidden');
+    }
+
+    function normalizeEmail(email) {
+      return (email || '').trim().toLowerCase();
+    }
+
+    function isGmailAddress(email) {
+      const norm = normalizeEmail(email);
+      return norm.endsWith('@gmail.com') || norm.endsWith('@googlemail.com');
+    }
+
+    function encodeEmailKey(email) {
+      return encodeURIComponent(normalizeEmail(email)).replace(/\./g, '%2E');
+    }
+
+    async function syncRegisteredAccount(user) {
+      if (!user || !user.email) return;
+      const email = normalizeEmail(user.email);
+      const regRef = doc(db, `artifacts/${APP_ID}/registeredAccounts/${encodeEmailKey(email)}`);
+      await setDoc(regRef, {
+        email,
+        isGmail: isGmailAddress(email),
+        uid: user.uid,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    function renderQuote() {
+      const q = QUOTES[quoteIndex % QUOTES.length];
+      document.getElementById('motivationalQuoteText').innerText = `“${q.text}”`;
+      document.getElementById('motivationalQuoteAuthor').innerText = `— ${q.author}`;
+    }
+
+    window.cycleQuote = function() {
+      quoteIndex = (quoteIndex + 1) % QUOTES.length;
+      renderQuote();
+    };
+
+    window.toggleTheme = function() {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem('classlog_theme', next);
+      if (next === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-sun text-xs';
+      } else {
+        document.body.classList.remove('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-moon text-xs';
+      }
+    };
+
+    document.getElementById('lessonDate').valueAsDate = new Date();
+    document.getElementById('testDate').valueAsDate = new Date();
+
+    function formatClearDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      if (isNaN(dt.getTime())) return dateStr;
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function toIsoDate(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function ensureActiveSubject() {
+      if (!subjectsData.length) {
+        activeSubjectId = null;
+        return;
+      }
+      if (!activeSubjectId || !subjectsData.some(s => s.id === activeSubjectId)) {
+        activeSubjectId = subjectsData[0].id;
+      }
+    }
+
+    function applyMainViewState() {
+      const homeBtn = document.getElementById('menuBtn-home');
+      const lesBtn = document.getElementById('menuBtn-lessons');
+      const lessonsSidebar = document.getElementById('lessonsSidebarSection');
+      const calBox = document.getElementById('calendarContainer');
+      const lesBox = document.getElementById('lessonsContainer');
+      const primaryBtn = document.getElementById('headerPrimaryBtn');
+      const primaryText = document.getElementById('headerPrimaryBtnText');
+
+      const activeNav = 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition bg-blue-600/10 text-blue-600 dark:text-blue-400 shadow-2xs';
+      const idleNav = 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50';
+
+      if (activeMainView === 'home') {
+        homeBtn.className = activeNav;
+        lesBtn.className = idleNav;
+        lessonsSidebar.classList.add('hidden');
+        calBox.classList.remove('hidden');
+        lesBox.classList.add('hidden');
+        primaryBtn.setAttribute('onclick', 'openAddTestModal()');
+        primaryText.innerText = 'New Test / Quiz';
+      } else {
+        lesBtn.className = activeNav;
+        homeBtn.className = idleNav;
+        lessonsSidebar.classList.remove('hidden');
+        lesBox.classList.remove('hidden');
+        calBox.classList.add('hidden');
+        primaryBtn.setAttribute('onclick', 'openAddLessonModal()');
+        primaryText.innerText = 'New Lesson';
+      }
+
+      updateHeader();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        syncRegisteredAccount(user).catch(() => {});
+        const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ uid: user.uid, name: displayName, email: user.email || '' }));
+
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('userNameDisplay').innerText = displayName;
+        if (user.email) document.getElementById('userEmail').innerText = user.email;
+        document.getElementById('userAvatar').innerText = displayName.slice(0, 1).toUpperCase();
+
+        activeMainView = 'home';
+        applyMainViewState();
+        setupListeners(user.uid);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+        if (unsubSubjects) unsubSubjects();
+        if (unsubLessons) unsubLessons();
+        if (unsubTests) unsubTests();
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    });
+
+    function setupListeners(uid) {
+      if (unsubSubjects) unsubSubjects();
+      if (unsubLessons) unsubLessons();
+      if (unsubTests) unsubTests();
+
+      unsubSubjects = onSnapshot(collection(db, `artifacts/${APP_ID}/users/${uid}/subjects`), (snap) => {
+        subjectsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        ensureActiveSubject();
+        renderSubjects();
+        updateHeader();
+        if (activeMainView === 'home') {
+          renderCalendar();
+          renderTestsList();
+        } else {
+          renderLessons();
+        }
+      });
+
+      unsubLessons = onSnapshot(query(collection(db, `artifacts/${APP_ID}/users/${uid}/lessons`), orderBy('date', 'desc')), (snap) => {
+        lessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderSubjects();
+        if (activeMainView === 'lessons') renderLessons();
+      });
+
+      unsubTests = onSnapshot(query(collection(db, `artifacts/${APP_ID}/users/${uid}/tests`), orderBy('date', 'asc')), (snap) => {
+        testsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById('badge-tests').innerText = testsData.length;
+        if (activeMainView === 'home') {
+          renderCalendar();
+          renderTestsList();
+        }
+      });
+    }
+
+    window.switchAuthTab = function(mode) {
+      authMode = mode;
+      const signIn = document.getElementById('tabSignIn');
+      const signUp = document.getElementById('tabSignUp');
+      const nameGroup = document.getElementById('nameFieldGroup');
+      const magicGroup = document.getElementById('magicLinkGroup');
+      const optionalPassLabel = document.getElementById('optionalPassLabel');
+      const passwordInput = document.getElementById('authPassword');
+      const btn = document.getElementById('authSubmitBtn');
+      clearAuthNotices();
+
+      const activeCls = 'flex-1 py-1.5 rounded-md transition text-slate-900 dark:text-white bg-white dark:bg-slate-700 font-semibold shadow-xs';
+      const idleCls = 'flex-1 py-1.5 rounded-md transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+      signIn.className = mode === 'signin' ? activeCls : idleCls;
+      signUp.className = mode === 'signup' ? activeCls : idleCls;
+
+      nameGroup.classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('authName').required = (mode === 'signup');
+
+      magicGroup.classList.toggle('hidden', mode !== 'signin');
+      optionalPassLabel.classList.toggle('hidden', mode !== 'signin');
+      passwordInput.required = (mode === 'signup');
+
+      btn.querySelector('span').innerText = mode === 'signin' ? 'Sign In with Password' : 'Create Account';
+    };
+
+    window.sendPasswordlessLink = async function() {
+      const email = normalizeEmail(document.getElementById('authEmail').value);
+      clearAuthNotices();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAuthError('Enter a valid email address first.');
+        return;
+      }
+
+      const btn = document.getElementById('sendMagicLinkBtn');
+      btn.disabled = true;
+
+      const currentUrl = window.location.origin + window.location.pathname;
+
+      const actionCodeSettings = {
+        url: currentUrl,
+        handleCodeInApp: true
+      };
+
+      try {
+        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+        window.localStorage.setItem(EMAIL_LINK_STORAGE_KEY, email);
+        showAuthInfo(`Sign-in link sent to ${email}. Open the link in your inbox (or spam folder) to sign in.`);
+      } catch (err) {
+        console.error('Error sending sign-in link:', err);
+        showAuthError(err.message.replace('Firebase: ', ''));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function completeMagicLinkSignIn() {
+      if (!isSignInWithEmailLink(auth, window.location.href)) {
+        return;
+      }
+
+      document.getElementById('authScreen').classList.remove('hidden');
+      showAuthInfo('Verifying your sign-in link...');
+
+      let email = window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY);
+      if (!email) {
+        email = window.prompt('Please confirm your email address to complete sign-in:');
+      }
+
+      if (!email) {
+        showAuthError('Email confirmation is required to complete sign-in.');
+        return;
+      }
+
+      try {
+        const cleanEmail = normalizeEmail(email);
+        const cred = await signInWithEmailLink(auth, cleanEmail, window.location.href);
+        window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
+        window.history.replaceState({}, document.title, window.location.pathname);
+        await syncRegisteredAccount(cred.user).catch(() => {});
+        clearAuthNotices();
+      } catch (err) {
+        console.error('Magic link sign-in failed:', err);
+        showAuthError(err.message.replace('Firebase: ', ''));
+      }
+    }
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = normalizeEmail(document.getElementById('authEmail').value);
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim();
+      clearAuthNotices();
+
+      try {
+        if (authMode === 'signup') {
+          if (!password || password.length < 6) {
+            showAuthError('Password must be at least 6 characters.');
+            return;
+          }
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) {
+            await updateProfile(cred.user, { displayName: name });
+            document.getElementById('userNameDisplay').innerText = name;
+            document.getElementById('userAvatar').innerText = name.slice(0, 1).toUpperCase();
+          }
+          await syncRegisteredAccount(cred.user);
+          return;
+        }
+
+        if (!password) {
+          showAuthError('Enter your password or click "Send Sign-In Link" above for passwordless login.');
+          return;
+        }
+
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        await syncRegisteredAccount(cred.user);
+      } catch (err) {
+        showAuthError(err.message.replace('Firebase: ', ''));
+      }
+    };
+
+    window.openSignOutModal = () => document.getElementById('signOutModal').classList.remove('hidden');
+    window.confirmSignOut = () => {
+      localStorage.removeItem(SESSION_KEY);
+      closeModal('signOutModal');
+      signOut(auth);
+    };
+
+    window.switchMainView = function(view) {
+      activeMainView = view;
+      if (view === 'lessons') {
+        ensureActiveSubject();
+        renderSubjects();
+      }
+      applyMainViewState();
+      if (view === 'home') {
+        renderCalendar();
+        renderTestsList();
+      } else {
+        renderLessons();
+      }
+    };
+
+    function updateHeader() {
+      const sub = subjectsData.find(s => s.id === activeSubjectId);
+      const title = document.getElementById('currentSubjectTitle');
+      const subtitle = document.getElementById('currentSubjectSubtitle');
+
+      if (activeMainView === 'home') {
+        title.innerText = 'Home';
+        subtitle.innerText = '• Tests & quizzes';
+      } else {
+        title.innerText = sub ? sub.title : 'Lessons';
+        subtitle.innerText = sub ? '• Private subject lessons' : '• Create a subject to start';
+      }
+    }
+
+    window.previewSelectedFile = function(input) {
+      const file = input.files[0];
+      if (!file) return;
+      pendingFileObj = file;
+      existingAttachmentData = null;
+      document.getElementById('filePreviewName').innerText = file.name;
+      document.getElementById('fileSizeLabel').innerText = formatFileSize(file.size);
+      document.getElementById('filePreviewContainer').classList.remove('hidden');
+    };
+
+    window.removeSelectedFile = function() {
+      pendingFileObj = null;
+      existingAttachmentData = null;
+      document.getElementById('lessonFileInput').value = '';
+      document.getElementById('fileSizeLabel').innerText = '';
+      document.getElementById('filePreviewContainer').classList.add('hidden');
+      setUploadStatus('', false);
+    };
+
+    async function uploadAttachmentFile(file) {
+      setUploadStatus(`Uploading ${file.name} (${formatFileSize(file.size)})...`, true);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`,
+        { method: "POST", body: formData }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error(data.error?.message || "Cloudinary upload failed.");
+      }
+
+      return {
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        size: file.size,
+        url: data.secure_url
+      };
+    }
+
+    function renderSubjects() {
+      const list = document.getElementById('subjectsList');
+      const lSelect = document.getElementById('lessonSubjectSelect');
+      const tSelect = document.getElementById('testSubjectSelect');
+      list.innerHTML = '';
+      lSelect.innerHTML = '';
+      tSelect.innerHTML = '';
+
+      const validIds = new Set(subjectsData.map(s => s.id));
+      document.getElementById('badge-all').innerText = lessonsData.filter(l => validIds.has(l.subjectId)).length;
+
+      if (!subjectsData.length) {
+        list.innerHTML = '<p class="px-2.5 py-2 text-[11px] text-slate-400">No subjects yet. Click + Add.</p>';
+        return;
+      }
+
+      subjectsData.forEach(sub => {
+        const isActive = activeSubjectId === sub.id;
+        const count = lessonsData.filter(l => l.subjectId === sub.id).length;
+        const row = document.createElement('div');
+        row.className = 'group relative flex items-center';
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectSubject(sub.id);
+        btn.className = `w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition pr-7 ${
+          isActive
+            ? 'bg-slate-100 dark:bg-slate-800/80 text-blue-600 dark:text-blue-400 font-semibold shadow-2xs'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-2 truncate">
+            <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color || '#3b82f6'}"></span>
+            <span class="truncate">${sub.title}</span>
+          </span>
+          <span class="text-[10px] text-slate-400">${count}</span>
+        `;
+
+        const del = document.createElement('button');
+        del.onclick = (e) => { e.stopPropagation(); openDeleteSubjectModal(sub); };
+        del.title = 'Delete Subject';
+        del.className = 'absolute right-1.5 opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 text-[11px] p-1 transition';
+        del.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        list.appendChild(row);
+
+        const o1 = document.createElement('option'); o1.value = sub.id; o1.innerText = sub.title; lSelect.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value = sub.id; o2.innerText = sub.title; tSelect.appendChild(o2);
+      });
+
+      if (activeSubjectId) {
+        lSelect.value = activeSubjectId;
+      }
+    }
+
+    function getAttachmentSrc(f) {
+      return f ? (f.url || f.data || '') : '';
+    }
+
+    function renderLessons() {
+      const box = document.getElementById('lessonsListInner');
+      box.innerHTML = '';
+
+      if (!activeSubjectId) {
+        box.innerHTML = '<p class="text-xs text-slate-500 text-center py-12">Create a subject to view and add private lessons.</p>';
+        return;
+      }
+
+      const sub = subjectsData.find(s => s.id === activeSubjectId);
+      if (!sub) {
+        box.innerHTML = '<p class="text-xs text-slate-500 text-center py-12">Select a subject from the sidebar.</p>';
+        return;
+      }
+
+      let items = lessonsData.filter(l => l.subjectId === activeSubjectId);
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        items = items.filter(l =>
+          l.title.toLowerCase().includes(q) ||
+          l.content.toLowerCase().includes(q) ||
+          (l.homework && l.homework.toLowerCase().includes(q)) ||
+          (l.fileAttachment && l.fileAttachment.name.toLowerCase().includes(q))
+        );
+      }
+
+      carouselImages = items
+        .filter(l => l.fileAttachment && l.fileAttachment.type && l.fileAttachment.type.startsWith('image/') && getAttachmentSrc(l.fileAttachment))
+        .map(l => ({
+          src: getAttachmentSrc(l.fileAttachment),
+          title: l.title,
+          lessonId: l.id
+        }));
+
+      if (!items.length) {
+        box.innerHTML = `<p class="text-xs text-slate-500 text-center py-12">No lessons in ${sub.title} yet.</p>`;
+        return;
+      }
+
+      items.forEach(lesson => {
+        let fileBlock = '';
+        if (lesson.fileAttachment) {
+          const f = lesson.fileAttachment;
+          const src = getAttachmentSrc(f);
+          const sizeBadge = f.size ? `<span class="text-[10px] text-slate-400">(${formatFileSize(f.size)})</span>` : '';
+          if (f.type && f.type.startsWith('image/') && src) {
+            const imgIdx = carouselImages.findIndex(ci => ci.lessonId === lesson.id);
+            fileBlock = `
+              <div class="relative group/img mt-3 inline-block overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <img src="${src}" onclick="openLightboxCarousel(${imgIdx})" class="h-36 sm:h-44 rounded-xl object-cover cursor-pointer transition transform group-hover/img:scale-[1.02]">
+                <div onclick="openLightboxCarousel(${imgIdx})" class="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold cursor-pointer gap-1.5">
+                  <i class="fa-solid fa-expand"></i> View
+                </div>
+              </div>`;
+          } else if (src) {
+            fileBlock = `<a href="${src}" target="_blank" rel="noopener noreferrer" download="${f.name}" class="mt-3 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs hover:border-blue-500 transition shadow-2xs"><i class="fa-solid fa-paperclip text-slate-400"></i><span class="truncate max-w-[220px]">${f.name}</span>${sizeBadge}</a>`;
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-md shadow-slate-900/5 dark:shadow-black/35';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold" style="background:${sub.color}18; color:${sub.color}">${sub.title}</span>
+                <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">${formatClearDate(lesson.date)}</span>
+              </div>
+              <h3 class="text-sm font-bold">${lesson.title}</h3>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="openEditLessonModal('${lesson.id}')" title="Update Lesson" class="p-1.5 text-slate-400 hover:text-blue-500 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button onclick="deleteLesson('${lesson.id}')" title="Delete Lesson" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">${lesson.content}</p>
+          ${lesson.homework ? `
+            <label class="mt-3 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input type="checkbox" ${lesson.homeworkDone ? 'checked' : ''} onchange="toggleHomework('${lesson.id}', this.checked)" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0">
+              <span class="${lesson.homeworkDone ? 'line-through opacity-60' : ''}">HW: ${lesson.homework}</span>
+            </label>
+          ` : ''}
+          ${fileBlock}
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function applyZoom() {
+      const img = document.getElementById('lightboxImg');
+      const label = document.getElementById('zoomResetBtn');
+      img.style.transform = `scale(${currentZoom})`;
+      img.classList.toggle('cursor-zoom-in', currentZoom === 1);
+      img.classList.toggle('cursor-zoom-out', currentZoom > 1);
+      label.innerText = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    window.resetZoom = function() {
+      currentZoom = 1;
+      const stage = document.getElementById('lightboxStage');
+      if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+      applyZoom();
+    };
+
+    window.adjustZoom = function(delta) {
+      currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number((currentZoom + delta).toFixed(2))));
+      applyZoom();
+    };
+
+    window.toggleQuickZoom = function() {
+      if (currentZoom > 1) {
+        resetZoom();
+      } else {
+        currentZoom = 2;
+        applyZoom();
+      }
+    };
+
+    window.handleLightboxWheel = function(e) {
+      e.preventDefault();
+      adjustZoom(e.deltaY < 0 ? 0.25 : -0.25);
+    };
+
+    window.closeLightboxModal = function() {
+      resetZoom();
+      closeModal('lightboxModal');
+    };
+
+    window.openLightboxCarousel = function(index) {
+      if (!carouselImages || carouselImages.length === 0) return;
+      currentCarouselIndex = (index >= 0 && index < carouselImages.length) ? index : 0;
+      resetZoom();
+      updateCarouselDisplay();
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    };
+
+    window.navigateCarousel = function(step) {
+      if (!carouselImages || carouselImages.length === 0) return;
+      currentCarouselIndex = (currentCarouselIndex + step + carouselImages.length) % carouselImages.length;
+      resetZoom();
+      updateCarouselDisplay();
+    };
+
+    function updateCarouselDisplay() {
+      const item = carouselImages[currentCarouselIndex];
+      if (!item) return;
+      document.getElementById('lightboxImg').src = item.src;
+      document.getElementById('lightboxTitle').innerText = item.title || 'Lesson Image';
+      document.getElementById('lightboxCounter').innerText = `(${currentCarouselIndex + 1} of ${carouselImages.length})`;
+
+      const prevBtn = document.getElementById('carouselPrevBtn');
+      const nextBtn = document.getElementById('carouselNextBtn');
+      if (carouselImages.length <= 1) {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      } else {
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const lightbox = document.getElementById('lightboxModal');
+      if (lightbox && !lightbox.classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') {
+          navigateCarousel(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateCarousel(1);
+        } else if (e.key === '+' || e.key === '=') {
+          adjustZoom(0.25);
+        } else if (e.key === '-') {
+          adjustZoom(-0.25);
+        } else if (e.key === '0') {
+          resetZoom();
+        } else if (e.key === 'Escape') {
+          closeLightboxModal();
+        }
+      }
+    });
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      document.getElementById('calendarMonthLabel').innerText = new Date(calendarYear, calendarMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+      const totalDays = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'h-24 sm:h-28 rounded-xl bg-slate-50/40 dark:bg-slate-950/30';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const iso = toIsoDate(calendarYear, calendarMonth, d);
+        const dayTests = testsData.filter(t => t.date === iso);
+        const isToday = iso === todayIso;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.onclick = () => openAddTestModal(iso);
+        cell.className = `h-24 sm:h-28 p-2 rounded-xl border text-left flex flex-col justify-between transition shadow-2xs hover:shadow-md hover:shadow-slate-900/5 dark:hover:shadow-black/30 ${
+          isToday
+            ? 'border-blue-500/70 bg-blue-600/5 shadow-sm shadow-blue-600/10'
+            : 'border-slate-200/80 dark:border-slate-800/80 hover:border-blue-500/40 bg-slate-50/60 dark:bg-slate-950/50'
+        }`;
+
+        const pills = dayTests.slice(0, 3).map(t => {
+          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
+          return `<span class="block truncate text-[10px] sm:text-[11px] font-medium px-1.5 py-0.5 rounded-md shadow-2xs ${t.completed ? 'line-through opacity-60' : ''}" style="background:${sub.color}20; color:${sub.color}">${t.title}</span>`;
+        }).join('');
+
+        const extra = dayTests.length > 3 ? `<span class="text-[10px] text-slate-400 px-1">+${dayTests.length - 3} more</span>` : '';
+
+        cell.innerHTML = `
+          <span class="text-xs font-semibold ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300'}">${d}</span>
+          <div class="space-y-1 overflow-hidden">${pills}${extra}</div>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderTestsList() {
+      const box = document.getElementById('testsList');
+      box.innerHTML = '';
+
+      if (!testsData.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 py-3">No tests or quizzes scheduled. Click any date on the calendar or "New Test / Quiz".</p>';
+        return;
+      }
+
+      testsData.forEach(test => {
+        const sub = subjectsData.find(s => s.id === test.subjectId) || { title: 'General', color: '#3b82f6' };
+        const item = document.createElement('div');
+        item.className = 'py-2.5 flex items-center justify-between gap-3';
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" ${test.completed ? 'checked' : ''} onchange="toggleTestCompleted('${test.id}', this.checked)" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="font-semibold" style="color:${sub.color}">${sub.title}</span>
+                <span class="text-slate-400">•</span>
+                <span class="text-slate-500 dark:text-slate-400">${formatClearDate(test.date)}</span>
+              </div>
+              <p class="text-xs font-semibold truncate ${test.completed ? 'line-through text-slate-400' : ''}">${test.title}</p>
+            </div>
+          </div>
+          <button onclick="deleteTest('${test.id}')" title="Remove" class="text-slate-400 hover:text-rose-500 text-xs p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-trash-can"></i></button>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    window.changeCalendarMonth = function(delta) {
+      calendarMonth += delta;
+      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+      else if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+      renderCalendar();
+    };
+
+    window.goToCurrentMonth = function() {
+      calendarYear = now.getFullYear();
+      calendarMonth = now.getMonth();
+      renderCalendar();
+    };
+
+    window.openAddTestModal = function(dateStr = null) {
+      if (!subjectsData.length) { alert('Create a subject first.'); openAddSubjectModal(); return; }
+      if (activeSubjectId) document.getElementById('testSubjectSelect').value = activeSubjectId;
+      if (dateStr) document.getElementById('testDate').value = dateStr;
+      document.getElementById('testModal').classList.remove('hidden');
+    };
+
+    window.handleCreateTest = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const date = document.getElementById('testDate').value;
+      const payload = {
+        subjectId: document.getElementById('testSubjectSelect').value,
+        date,
+        title: document.getElementById('testTitle').value,
+        notes: document.getElementById('testNotes').value || null,
+        completed: false,
+        createdAt: serverTimestamp()
+      };
+      const [y, m] = date.split('-').map(Number);
+      calendarYear = y; calendarMonth = m - 1;
+      document.getElementById('testTitle').value = '';
+      document.getElementById('testNotes').value = '';
+      closeModal('testModal');
+      try {
+        await addDoc(collection(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`), payload);
+      } catch (err) {
+        console.error('Error saving test:', err);
+        alert('Could not save test.');
+      }
+    };
+
+    window.toggleTestCompleted = async (id, completed) => {
+      if (currentUser) await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, id), { completed });
+    };
+
+    window.deleteTest = async (id) => {
+      if (currentUser && confirm('Remove this test or quiz?')) await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, id));
+    };
+
+    window.selectSubject = function(id) {
+      activeSubjectId = id;
+      updateHeader();
+      renderSubjects();
+      renderLessons();
+    };
+
+    window.openDeleteSubjectModal = function(sub) {
+      targetSubjectToDelete = sub;
+      document.getElementById('deleteSubjectNameName').innerText = sub.title;
+      document.getElementById('deleteSubjectModal').classList.remove('hidden');
+    };
+
+    window.confirmDeleteSubject = async function() {
+      if (!currentUser || !targetSubjectToDelete) return;
+      const sid = targetSubjectToDelete.id;
+      await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/subjects`, sid));
+      for (const l of lessonsData.filter(x => x.subjectId === sid)) {
+        await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, l.id));
+      }
+      for (const t of testsData.filter(x => x.subjectId === sid)) {
+        await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, t.id));
+      }
+      if (activeSubjectId === sid) {
+        activeSubjectId = null;
+        ensureActiveSubject();
+      }
+      targetSubjectToDelete = null;
+      closeModal('deleteSubjectModal');
+      updateHeader();
+      renderSubjects();
+      renderLessons();
+    };
+
+    window.handleSearch = (v) => { searchQuery = v; renderLessons(); };
+    window.openAddSubjectModal = () => document.getElementById('subjectModal').classList.remove('hidden');
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    window.openAddLessonModal = function() {
+      if (!subjectsData.length) { alert('Create a subject first.'); openAddSubjectModal(); return; }
+      ensureActiveSubject();
+      document.getElementById('editingLessonId').value = '';
+      document.getElementById('lessonModalTitle').innerText = 'New Lesson';
+      document.getElementById('saveLessonBtnText').innerText = 'Save';
+      document.getElementById('lessonTitle').value = '';
+      document.getElementById('lessonContent').value = '';
+      document.getElementById('lessonHomework').value = '';
+      document.getElementById('lessonDate').valueAsDate = new Date();
+      if (activeSubjectId) document.getElementById('lessonSubjectSelect').value = activeSubjectId;
+      removeSelectedFile();
+      document.getElementById('lessonModal').classList.remove('hidden');
+    };
+
+    window.openEditLessonModal = function(id) {
+      const lesson = lessonsData.find(l => l.id === id);
+      if (!lesson) return;
+      document.getElementById('editingLessonId').value = lesson.id;
+      document.getElementById('lessonModalTitle').innerText = 'Update Lesson';
+      document.getElementById('saveLessonBtnText').innerText = 'Update';
+      document.getElementById('lessonSubjectSelect').value = lesson.subjectId;
+      document.getElementById('lessonDate').value = lesson.date || '';
+      document.getElementById('lessonTitle').value = lesson.title || '';
+      document.getElementById('lessonContent').value = lesson.content || '';
+      document.getElementById('lessonHomework').value = lesson.homework || '';
+      document.getElementById('lessonFileInput').value = '';
+      pendingFileObj = null;
+      setUploadStatus('', false);
+      if (lesson.fileAttachment) {
+        existingAttachmentData = { ...lesson.fileAttachment };
+        document.getElementById('filePreviewName').innerText = lesson.fileAttachment.name;
+        document.getElementById('fileSizeLabel').innerText = lesson.fileAttachment.size ? formatFileSize(lesson.fileAttachment.size) : '';
+        document.getElementById('filePreviewContainer').classList.remove('hidden');
+      } else {
+        removeSelectedFile();
+      }
+      document.getElementById('lessonModal').classList.remove('hidden');
+    };
+
+    window.handleCreateSubject = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const payload = {
+        title: document.getElementById('newSubjectTitle').value,
+        color: document.getElementById('newSubjectColor').value,
+        createdAt: serverTimestamp()
+      };
+      document.getElementById('newSubjectTitle').value = '';
+      closeModal('subjectModal');
+      try {
+        const docRef = await addDoc(collection(db, `artifacts/${APP_ID}/users/${currentUser.uid}/subjects`), payload);
+        activeSubjectId = docRef.id;
+      } catch (err) {
+        console.error('Error creating subject:', err);
+        alert('Could not create subject.');
+      }
+    };
+
+    window.handleSaveLesson = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const saveBtn = document.getElementById('saveLessonBtn');
+      saveBtn.disabled = true;
+
+      const editId = document.getElementById('editingLessonId').value;
+      const homework = document.getElementById('lessonHomework').value;
+      const selectedSubId = document.getElementById('lessonSubjectSelect').value;
+      const prev = editId ? lessonsData.find(x => x.id === editId) : null;
+
+      try {
+        let finalAttachment = existingAttachmentData || null;
+        if (pendingFileObj) {
+          finalAttachment = await uploadAttachmentFile(pendingFileObj);
+        }
+
+        const payload = {
+          subjectId: selectedSubId,
+          date: document.getElementById('lessonDate').value,
+          title: document.getElementById('lessonTitle').value,
+          content: document.getElementById('lessonContent').value,
+          homework: homework || null,
+          fileAttachment: finalAttachment
+        };
+
+        activeSubjectId = selectedSubId;
+        removeSelectedFile();
+        document.getElementById('editingLessonId').value = '';
+        document.getElementById('lessonTitle').value = '';
+        document.getElementById('lessonContent').value = '';
+        document.getElementById('lessonHomework').value = '';
+        closeModal('lessonModal');
+        updateHeader();
+        renderSubjects();
+
+        if (editId) {
+          await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, editId), {
+            ...payload,
+            homeworkDone: homework ? !!(prev && prev.homeworkDone) : false,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          await addDoc(collection(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`), {
+            ...payload,
+            homeworkDone: false,
+            createdAt: serverTimestamp()
+          });
+        }
+      } catch (err) {
+        console.error('Error saving lesson:', err);
+        alert(err.message || 'Could not save lesson.');
+      } finally {
+        saveBtn.disabled = false;
+        setUploadStatus('', false);
+      }
+    };
+
+    window.toggleHomework = async (id, homeworkDone) => {
+      if (currentUser) await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, id), { homeworkDone });
+    };
+
+    window.deleteLesson = async (id) => {
+      if (currentUser && confirm('Delete this lesson?')) await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, id));
+    };
+
+    completeMagicLinkSignIn();
+  </script>
+</body>
+</html>
