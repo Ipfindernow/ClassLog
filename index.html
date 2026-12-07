@@ -30,10 +30,19 @@
       overscroll-behavior: none;
       touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
     }
     html { color-scheme: dark; }
 
-    input, textarea, select { color: #f8fafc; }
+    input, textarea, select {
+      color: #f8fafc;
+      font-size: 16px; /* Prevents iOS auto-zoom on input focus */
+    }
+    @media (min-width: 768px) {
+      input, textarea, select {
+        font-size: 0.75rem;
+      }
+    }
     input::placeholder, textarea::placeholder { color: #64748b; opacity: 1; }
 
     .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -41,11 +50,12 @@
     .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
 
     .glass-panel {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
-    .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
 
     #lightboxImage {
       touch-action: none;
@@ -64,13 +74,13 @@
           <i class="fa-solid fa-book-bookmark"></i>
         </div>
         <h1 class="text-xl font-bold tracking-tight text-white">ClassLog</h1>
-        <p class="text-xs text-slate-400 mt-0.5">Tests, subjects & classroom updates</p>
+        <p id="authSubtitle" class="text-xs text-slate-400 mt-0.5">Sign in to your account</p>
       </div>
 
       <div class="glass-panel border border-slate-800 rounded-3xl p-5 shadow-2xl">
         <div class="flex rounded-xl bg-slate-800/60 p-1 mb-4 text-xs font-semibold">
-          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-1.5 rounded-lg transition text-white bg-slate-700 shadow-xs">Sign In</button>
-          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-1.5 rounded-lg transition text-slate-400">Sign Up</button>
+          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-2 rounded-lg transition text-white bg-slate-700 shadow-xs">Sign In</button>
+          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-lg transition text-slate-400 hover:text-slate-200">Sign Up</button>
         </div>
 
         <div id="authError" class="hidden mb-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
@@ -81,23 +91,29 @@
         <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div id="nameFieldGroup" class="hidden">
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Name</label>
-            <input type="text" id="authName" class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="Your name">
+            <input type="text" id="authName" class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500" placeholder="Your name">
           </div>
 
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Email</label>
-            <input type="email" id="authEmail" required class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="you@gmail.com">
+            <input type="email" id="authEmail" required class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500" placeholder="you@gmail.com">
           </div>
 
           <div id="passwordFieldGroup">
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
-            <input type="password" id="authPassword" minlength="6" required class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="••••••••">
+            <input type="password" id="authPassword" minlength="6" required class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500" placeholder="••••••••">
           </div>
 
-          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition shadow-lg shadow-blue-600/25">
-            <span>Sign In</span>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold rounded-xl text-xs transition shadow-lg shadow-blue-600/25">
+            <span id="authSubmitBtnText">Sign In</span>
           </button>
         </form>
+
+        <div class="mt-4 pt-3 border-t border-slate-800/60 text-center">
+          <button type="button" id="authToggleFooterBtn" onclick="toggleAuthMode()" class="text-xs text-slate-400 hover:text-blue-400 transition font-medium">
+            Don't have an account? <span class="text-blue-400 font-semibold underline underline-offset-2">Sign Up</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -161,42 +177,48 @@
 
     <!-- CONTENT AREA -->
     <main class="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative">
-      <header class="px-4 sm:px-6 py-3 border-b border-slate-800/80 flex items-center justify-between gap-3 glass-panel z-10 flex-shrink-0">
+      <header class="px-4 sm:px-6 py-3 pt-safe border-b border-slate-800/80 flex items-center justify-between gap-2 glass-panel z-10 flex-shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <h2 id="currentSubjectTitle" class="text-base font-bold tracking-tight truncate text-white">Home</h2>
           <span id="currentSubjectSubtitle" class="hidden sm:inline text-xs text-slate-400 truncate">• Overview & Tests</span>
         </div>
 
-        <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-blue-600/20 flex-shrink-0">
-          <i class="fa-solid fa-plus text-[10px]"></i>
-          <span id="headerPrimaryBtnText">New Test / Quiz</span>
-        </button>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3.5 py-2 sm:py-1.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-blue-600/20 whitespace-nowrap">
+            <i class="fa-solid fa-plus text-[10px]"></i>
+            <span id="headerPrimaryBtnText">New Test / Quiz</span>
+          </button>
+          <button onclick="openSignOutModal()" title="Sign Out" class="md:hidden w-9 h-9 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-400 hover:text-rose-400 flex items-center justify-center transition">
+            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+          </button>
+        </div>
       </header>
 
       <!-- HOME VIEW -->
-      <div id="calendarContainer" class="flex-1 min-h-0 overflow-hidden p-3 sm:p-5 flex flex-col max-w-6xl mx-auto w-full space-y-3">
-        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3 sm:p-4 shadow-sm flex-shrink-0">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+      <div id="calendarContainer" class="flex-1 min-h-0 overflow-hidden p-3 sm:p-5 flex flex-col max-w-6xl mx-auto w-full gap-3">
+        <!-- Compact Upcoming Tests Strip -->
+        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl px-3.5 py-2.5 sm:p-4 shadow-sm flex-shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <i class="fa-solid fa-calendar-check text-blue-500"></i>
-              Upcoming Tests & Quizzes
+              Upcoming Tests
             </h3>
-            <button onclick="openAddTestModal()" class="text-blue-400 text-xs font-semibold hover:underline">+ Add</button>
           </div>
-          <div id="upcomingTestsSummary" class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1"></div>
+          <div id="upcomingTestsSummary" class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-0.5"></div>
         </div>
 
+        <!-- Main Calendar Card -->
         <div class="flex-1 min-h-0 bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-3 flex-shrink-0">
+          <div class="flex items-center justify-between mb-2.5 flex-shrink-0">
             <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold text-white">December 2026</h3>
             <div class="flex items-center gap-1">
-              <button onclick="changeCalendarMonth(-1)" class="px-2 py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+              <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
               <button onclick="goToCurrentMonth()" class="px-2.5 py-1 rounded-lg hover:bg-slate-800/50 text-xs font-semibold text-slate-300">Today</button>
-              <button onclick="changeCalendarMonth(1)" class="px-2 py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+              <button onclick="changeCalendarMonth(1)" class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
           </div>
 
-          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-1 flex-shrink-0">
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-1.5 flex-shrink-0">
             <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
           </div>
 
@@ -206,123 +228,113 @@
 
       <!-- LESSONS VIEW -->
       <div id="lessonsContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-3 sm:p-5">
-        <div id="mobileLessonsSubjectBar" class="md:hidden mb-3 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 flex-shrink-0">
-          <button onclick="openAddSubjectModal()" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold flex-shrink-0 shadow-sm">+ Subject</button>
+        <div id="mobileLessonsSubjectBar" class="md:hidden mb-3 flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 flex-shrink-0">
+          <button onclick="openAddSubjectModal()" class="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold flex-shrink-0 shadow-sm">+ Subject</button>
           <div id="mobileSubjectsPills" class="flex items-center gap-1.5"></div>
         </div>
 
-        <div id="lessonsListInner" class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-1"></div>
+        <div id="lessonsListInner" class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-0.5"></div>
       </div>
 
       <!-- CLASSROOM VIEW -->
       <div id="classroomContainer" class="hidden flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-6 max-w-4xl mx-auto w-full space-y-4">
         
         <!-- CLASSROOM MENU HUB -->
-        <div id="classroomMenuHub" class="bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 sm:p-6 space-y-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-graduation-cap text-blue-500"></i>
-                Classroom Hub
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Select a classroom to enter, join a new room, or create one</p>
-            </div>
+        <div id="classroomMenuHub" class="bg-slate-900/80 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-sm">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-blue-500"></i>
+              Classroom Hub
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Pick a classroom or join/create one</p>
           </div>
 
           <!-- ACTION BUTTONS GRID -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button onclick="openJoinClassroomModal()" class="group p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-left transition space-y-2">
-              <div class="w-8 h-8 rounded-xl bg-slate-800 text-blue-400 flex items-center justify-center text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            <button onclick="openJoinClassroomModal()" class="group p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 active:scale-[0.99] text-left transition flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
+              <div class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-800 text-blue-400 flex items-center justify-center text-sm flex-shrink-0">
                 <i class="fa-solid fa-key"></i>
               </div>
               <div>
                 <p class="text-xs font-bold text-white">Join Classroom</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Enter code from classmate</p>
+                <p class="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Enter a class invite code</p>
               </div>
             </button>
 
-            <button onclick="openCreateClassroomModal()" class="group p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-left transition space-y-2">
-              <div class="w-8 h-8 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center text-sm">
+            <button onclick="openCreateClassroomModal()" class="group p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 active:scale-[0.99] text-left transition flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
+              <div class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center text-sm flex-shrink-0">
                 <i class="fa-solid fa-plus"></i>
               </div>
               <div>
                 <p class="text-xs font-bold text-white">Create Classroom</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Start a new class notebook</p>
+                <p class="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Start a new shared class</p>
               </div>
             </button>
           </div>
 
           <!-- JOINED CLASSROOMS LIST -->
-          <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Classrooms</h4>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Your Classrooms</h4>
               <span id="hubClassroomCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
             </div>
 
-            <div id="hubClassroomsList" class="space-y-2"></div>
+            <div id="hubClassroomsList" class="space-y-2.5"></div>
           </div>
         </div>
 
-        <!-- ACTIVE CLASSROOM CONTENT (CONSOLIDATED DASHBOARD CARD) -->
-        <div id="activeClassroomCard" class="hidden bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 shadow-sm space-y-5">
-          <!-- TOP DASHBOARD HEADER -->
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="openClassroomMenuHub()" title="Back to Menu" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-bars"></i> Switch Class
+        <!-- ACTIVE CLASSROOM CARD (SINGLE + LESSON BUTTON) -->
+        <div id="activeClassroomCard" class="hidden bg-slate-900/80 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-col gap-3 pb-3.5 border-b border-slate-800/80">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <button onclick="openClassroomMenuHub()" title="Switch Classroom" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 flex-shrink-0">
+                  <i class="fa-solid fa-bars"></i> Classes
                 </button>
-                <h3 id="classroomNameTitle" class="text-lg font-bold text-white">Classroom Name</h3>
-                <span id="classroomRoleBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-600/20 text-blue-400 uppercase">Member</span>
+                <h3 id="classroomNameTitle" class="text-base font-bold text-white truncate">Classroom Name</h3>
               </div>
-              <p class="text-xs text-slate-400 mt-1">Share classroom code to invite classmates</p>
+              <span id="classroomRoleBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-600/20 text-blue-400 uppercase">Member</span>
             </div>
 
-            <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
-              <div class="px-3 py-1.5 bg-slate-800/90 rounded-xl border border-slate-700 font-mono text-xs font-bold text-blue-400 flex items-center justify-between gap-3 flex-1 sm:flex-none">
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="px-2.5 py-1.5 bg-slate-800/90 rounded-xl border border-slate-700 font-mono text-xs font-bold text-blue-400 flex items-center gap-2">
                 <span id="classroomCodeDisplay">KEY123</span>
-                <button onclick="copyClassroomCode()" title="Copy Code" class="hover:text-blue-500"><i class="fa-solid fa-copy"></i></button>
+                <button onclick="copyClassroomCode()" title="Copy Code" class="hover:text-blue-300 p-0.5"><i class="fa-solid fa-copy"></i></button>
               </div>
-              <button id="ownerAddClassSubjectBtn" onclick="openAddClassroomSubjectModal()" class="hidden px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl text-xs font-semibold transition whitespace-nowrap">+ Subject</button>
-              <button onclick="openAddClassroomLessonModal()" class="px-3.5 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-500 transition shadow-sm whitespace-nowrap">+ Post Lesson</button>
-              <button id="leaveClassroomBtn" onclick="handleLeaveClassroom()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition whitespace-nowrap">Leave</button>
-              <button id="deleteClassroomBtn" onclick="handleDeleteClassroom()" class="hidden px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition whitespace-nowrap">Delete for Everyone</button>
+              <button onclick="openAddClassroomLessonModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>Lesson</span>
+              </button>
+              <button id="ownerAddClassSubjectBtn" onclick="openAddClassroomSubjectModal()" class="hidden px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl text-xs font-semibold transition whitespace-nowrap">+ Subject</button>
+              <button id="leaveClassroomBtn" onclick="handleLeaveClassroom()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition whitespace-nowrap">Leave</button>
+              <button id="deleteClassroomBtn" onclick="handleDeleteClassroom()" class="hidden px-2.5 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition whitespace-nowrap">Delete</button>
             </div>
           </div>
 
-          <!-- CLEAN SUBJECT FILTER PILLS -->
+          <!-- SUBJECT PILLS -->
           <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
             <div id="classroomSubjectsPills" class="flex items-center gap-1.5 flex-1"></div>
           </div>
 
-          <!-- PENDING POSTS BANNER -->
-          <div id="pendingApprovalsBanner" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Action Required: Pending Posts</span>
-              <span id="pendingCountBadge" class="text-xs font-bold px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded-full">0</span>
-            </div>
-            <div id="pendingApprovalsList" class="space-y-2"></div>
-          </div>
-
-          <!-- SUBJECT-SEPARATED CLASSROOM FEED -->
-          <div id="classroomLessonsFeed" class="space-y-5 pt-1"></div>
+          <!-- CLASSROOM LESSONS LIST -->
+          <div id="classroomLessonsList" class="space-y-3 pt-1"></div>
         </div>
       </div>
     </main>
 
     <!-- MOBILE NAVIGATION -->
-    <nav class="md:hidden glass-panel border-t border-slate-800/80 px-6 py-2 pb-safe flex items-center justify-around z-30 flex-shrink-0">
-      <button onclick="switchMainView('home')" id="mobileNav-home" class="flex flex-col items-center gap-0.5 text-blue-600">
+    <nav class="md:hidden glass-panel border-t border-slate-800/80 px-4 py-2 pb-safe flex items-center justify-around z-30 flex-shrink-0">
+      <button onclick="switchMainView('home')" id="mobileNav-home" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-blue-500">
         <i class="fa-solid fa-house text-base"></i>
         <span class="text-[10px] font-semibold">Home</span>
       </button>
 
-      <button onclick="switchMainView('lessons')" id="mobileNav-lessons" class="flex flex-col items-center gap-0.5 text-slate-400">
+      <button onclick="switchMainView('lessons')" id="mobileNav-lessons" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400">
         <i class="fa-solid fa-book-open text-base"></i>
         <span class="text-[10px] font-semibold">Lessons</span>
       </button>
 
-      <button onclick="switchMainView('classroom')" id="mobileNav-classroom" class="flex flex-col items-center gap-0.5 text-slate-400">
+      <button onclick="switchMainView('classroom')" id="mobileNav-classroom" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400">
         <i class="fa-solid fa-users text-base"></i>
         <span class="text-[10px] font-semibold">Classroom</span>
       </button>
@@ -330,28 +342,28 @@
   </div>
 
   <!-- LIGHTBOX MODAL WITH ZOOM & ARROW NAVIGATION -->
-  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none">
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6 pt-safe pb-safe select-none">
     <div class="flex items-center justify-between text-white z-10 flex-shrink-0">
       <span id="lightboxCounter" class="text-xs font-semibold text-slate-300 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700">1 / 1</span>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <button onclick="zoomLightbox(0.25)" title="Zoom In" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-slate-700"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
         <button onclick="zoomLightbox(-0.25)" title="Zoom Out" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-slate-700"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
         <button onclick="resetLightboxZoom()" title="Reset Zoom" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-slate-700"><i class="fa-solid fa-rotate-right"></i></button>
-        <button onclick="closeLightbox()" title="Close Viewer" class="w-8 h-8 rounded-full bg-rose-600/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs ml-2"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeLightbox()" title="Close Viewer" class="w-8 h-8 rounded-full bg-rose-600/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs ml-1 sm:ml-2"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
 
     <div class="flex-1 relative flex items-center justify-center overflow-hidden my-2">
-      <button onclick="navigateLightbox(-1)" id="lightboxPrevBtn" title="Previous Image" class="absolute left-2 z-20 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center transition">
-        <i class="fa-solid fa-chevron-left text-sm"></i>
+      <button onclick="navigateLightbox(-1)" id="lightboxPrevBtn" title="Previous Image" class="absolute left-1 sm:left-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
       </button>
 
       <div class="w-full h-full flex items-center justify-center overflow-hidden">
         <img id="lightboxImage" src="" alt="Enlarged lesson preview" class="max-h-full max-w-full object-contain transition-transform duration-150 ease-out rounded-lg shadow-2xl">
       </div>
 
-      <button onclick="navigateLightbox(1)" id="lightboxNextBtn" title="Next Image" class="absolute right-2 z-20 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center transition">
-        <i class="fa-solid fa-chevron-right text-sm"></i>
+      <button onclick="navigateLightbox(1)" id="lightboxNextBtn" title="Next Image" class="absolute right-1 sm:right-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
       </button>
     </div>
 
@@ -365,26 +377,18 @@
     <div class="glass-panel border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">Create New Classroom</h3>
-        <button onclick="closeModal('createClassroomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('createClassroomModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <form onsubmit="handleCreateClassroom(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Classroom Name</label>
-          <input type="text" id="newClassroomName" required placeholder="10th Grade Math & Science" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="newClassroomName" required placeholder="10th Grade Math & Science" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
 
-        <label for="newClassroomApproval" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900 border border-slate-800 cursor-pointer">
-          <div>
-            <p class="text-xs font-semibold text-slate-200">Require Owner Approval (Optional)</p>
-            <p class="text-[10px] text-slate-400">Leave unchecked so classmates post directly</p>
-          </div>
-          <input type="checkbox" id="newClassroomApproval" class="rounded text-blue-600 focus:ring-0">
-        </label>
-
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('createClassroomModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Create</button>
+          <button type="button" onclick="closeModal('createClassroomModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Create</button>
         </div>
       </form>
     </div>
@@ -394,41 +398,20 @@
     <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">Add Classroom Subject</h3>
-        <button onclick="closeModal('classroomSubjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('classroomSubjectModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleCreateClassroomSubject(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Subject Name</label>
-          <input type="text" id="newClassSubjectTitle" required placeholder="Physics, Calculus..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+          <input type="text" id="newClassSubjectTitle" required placeholder="Physics, Calculus..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
         <div class="flex items-center gap-2">
           <input type="color" id="newClassSubjectColor" value="#3b82f6" class="w-8 h-8 rounded-lg bg-transparent cursor-pointer border border-slate-700">
           <span class="text-xs font-semibold text-slate-300">Accent Color</span>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('classroomSubjectModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Add Subject</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="joinClassroomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-sm text-white">Join Classroom</h3>
-        <button onclick="closeModal('joinClassroomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <form onsubmit="handleJoinClassroom(event)" class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Classroom Code</label>
-          <input type="text" id="joinClassroomCodeInput" maxlength="12" required placeholder="e.g. CLASS-A1B2" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono uppercase">
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('joinClassroomModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Join</button>
+          <button type="button" onclick="closeModal('classroomSubjectModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Add Subject</button>
         </div>
       </form>
     </div>
@@ -438,32 +421,34 @@
   <div id="classroomLessonModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="glass-panel border border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-sm text-white">Post to Classroom</h3>
-        <button onclick="closeModal('classroomLessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <h3 class="font-bold text-sm text-white">Add Classroom Lesson</h3>
+        <button onclick="closeModal('classroomLessonModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <p id="classroomLessonApprovalHint" class="text-[11px] text-slate-400 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"></p>
-
       <form onsubmit="handleSaveClassroomLesson(event)" class="space-y-3">
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Subject</label>
-            <select id="classLessonSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"></select>
+            <select id="classLessonSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2"></select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Date</label>
-            <input type="date" id="classLessonDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+            <input type="date" id="classLessonDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
           </div>
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Topic</label>
-          <input type="text" id="classLessonTitle" required placeholder="Lesson topic..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="classLessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Class Notes</label>
-          <textarea id="classLessonContent" rows="4" required placeholder="Important notes for the class..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs custom-scrollbar"></textarea>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Notes</label>
+          <textarea id="classLessonContent" rows="4" required placeholder="Shared class notes..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 custom-scrollbar"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Homework</label>
+          <input type="text" id="classLessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
 
         <div class="space-y-2">
@@ -472,15 +457,36 @@
             <button type="button" onclick="clearClassroomLessonImages()" class="text-[10px] text-rose-400 hover:underline">Remove All</button>
           </div>
           <input type="file" id="classLessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'classroom')" class="w-full bg-slate-900 text-slate-300 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-          <input type="text" id="classLessonImageUrl" oninput="syncClassroomImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="classLessonImageUrl" oninput="syncClassroomImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
           <div id="classLessonImagePreviewBox" class="hidden pt-1">
             <div id="classLessonImagePreviewGrid" class="grid grid-cols-3 gap-2"></div>
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('classroomLessonModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-          <button type="submit" id="submitClassroomLessonBtn" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Submit</button>
+          <button type="button" onclick="closeModal('classroomLessonModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save Lesson</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="joinClassroomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Join Classroom</h3>
+        <button onclick="closeModal('joinClassroomModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="handleJoinClassroom(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Classroom Code</label>
+          <input type="text" id="joinClassroomCodeInput" maxlength="12" required placeholder="e.g. CLASS-A1B2" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 font-mono uppercase">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('joinClassroomModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Join</button>
         </div>
       </form>
     </div>
@@ -491,8 +497,8 @@
       <h3 class="font-bold text-sm text-white">Sign out?</h3>
       <p class="text-xs text-slate-400">Are you sure you want to sign out of your account?</p>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('signOutModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-        <button onclick="confirmSignOut()" class="px-4 py-1.5 bg-rose-600 text-white rounded-xl text-xs font-semibold">Sign Out</button>
+        <button onclick="closeModal('signOutModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+        <button onclick="confirmSignOut()" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold">Sign Out</button>
       </div>
     </div>
   </div>
@@ -501,20 +507,20 @@
     <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">New Private Subject</h3>
-        <button onclick="closeModal('subjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('subjectModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleCreateSubject(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Name</label>
-          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
         <div class="flex items-center gap-2">
           <input type="color" id="newSubjectColor" value="#3b82f6" class="w-8 h-8 rounded-lg bg-transparent cursor-pointer border border-slate-700">
           <span class="text-xs font-semibold text-slate-300">Accent Color</span>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('subjectModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
+          <button type="button" onclick="closeModal('subjectModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
         </div>
       </form>
     </div>
@@ -525,34 +531,34 @@
     <div class="glass-panel border border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-center justify-between">
         <h3 id="lessonModalTitle" class="font-bold text-sm text-white">New Lesson</h3>
-        <button onclick="closeModal('lessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('lessonModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveLesson(event)" class="space-y-3">
         <input type="hidden" id="editingLessonId" value="">
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Subject</label>
-            <select id="lessonSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"></select>
+            <select id="lessonSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2"></select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Date</label>
-            <input type="date" id="lessonDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+            <input type="date" id="lessonDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
           </div>
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Topic</label>
-          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Notes</label>
-          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs custom-scrollbar"></textarea>
+          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 custom-scrollbar"></textarea>
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Homework</label>
-          <input type="text" id="lessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="lessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
 
         <div class="space-y-2">
@@ -561,15 +567,15 @@
             <button type="button" onclick="clearPrivateLessonImages()" class="text-[10px] text-rose-400 hover:underline">Remove All</button>
           </div>
           <input type="file" id="lessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'private')" class="w-full bg-slate-900 text-slate-300 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-          <input type="text" id="lessonImageUrl" oninput="syncPrivateImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="lessonImageUrl" oninput="syncPrivateImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
           <div id="lessonImagePreviewBox" class="hidden pt-1">
             <div id="lessonImagePreviewGrid" class="grid grid-cols-3 gap-2"></div>
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-          <button type="submit" id="saveLessonBtn" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
+          <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+          <button type="submit" id="saveLessonBtn" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
         </div>
       </form>
     </div>
@@ -580,33 +586,33 @@
     <div class="glass-panel border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="testModalTitle" class="font-bold text-sm text-white">New Test or Quiz</h3>
-        <button onclick="closeModal('testModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('testModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveTest(event)" class="space-y-3">
         <input type="hidden" id="editingTestId" value="">
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Subject</label>
-            <select id="testSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"></select>
+            <select id="testSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2"></select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Date</label>
-            <input type="date" id="testDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+            <input type="date" id="testDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
           </div>
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Test Name</label>
-          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
         </div>
 
         <div class="flex items-center justify-between pt-2">
-          <button type="button" id="deleteTestBtn" onclick="handleDeleteTest()" class="hidden px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 rounded-xl text-xs font-semibold border border-rose-500/30 transition">
+          <button type="button" id="deleteTestBtn" onclick="handleDeleteTest()" class="hidden px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 rounded-xl text-xs font-semibold border border-rose-500/30 transition">
             Delete
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeModal('testModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
-            <button type="submit" id="saveTestBtn" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
+            <button type="button" onclick="closeModal('testModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
+            <button type="submit" id="saveTestBtn" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
           </div>
         </div>
       </form>
@@ -827,7 +833,7 @@
           const compressed = await compressImageFile(file);
           if (targetForm === 'private') {
             window.privateFormImages.push(compressed);
-          } else {
+          } else if (targetForm === 'classroom') {
             window.classroomFormImages.push(compressed);
           }
         } catch (err) {
@@ -837,7 +843,7 @@
 
       event.target.value = '';
       if (targetForm === 'private') renderPrivateImagePreviews();
-      else renderClassroomImagePreviews();
+      else if (targetForm === 'classroom') renderClassroomImagePreviews();
     };
 
     window.syncPrivateImageUrlsFromInput = function() {
@@ -847,15 +853,6 @@
         if (!window.privateFormImages.includes(u)) window.privateFormImages.push(u);
       });
       renderPrivateImagePreviews();
-    };
-
-    window.syncClassroomImageUrlsFromInput = function() {
-      const val = document.getElementById('classLessonImageUrl').value;
-      const urls = val.split(',').map(u => u.trim()).filter(u => isSafeImageUrl(u));
-      urls.forEach(u => {
-        if (!window.classroomFormImages.includes(u)) window.classroomFormImages.push(u);
-      });
-      renderClassroomImagePreviews();
     };
 
     function renderPrivateImagePreviews() {
@@ -882,6 +879,27 @@
       });
     }
 
+    window.removePrivateFormImage = function(idx) {
+      window.privateFormImages.splice(idx, 1);
+      renderPrivateImagePreviews();
+    };
+
+    window.clearPrivateLessonImages = function() {
+      window.privateFormImages = [];
+      document.getElementById('lessonImageFiles').value = '';
+      document.getElementById('lessonImageUrl').value = '';
+      renderPrivateImagePreviews();
+    };
+
+    window.syncClassroomImageUrlsFromInput = function() {
+      const val = document.getElementById('classLessonImageUrl').value;
+      const urls = val.split(',').map(u => u.trim()).filter(u => isSafeImageUrl(u));
+      urls.forEach(u => {
+        if (!window.classroomFormImages.includes(u)) window.classroomFormImages.push(u);
+      });
+      renderClassroomImagePreviews();
+    };
+
     function renderClassroomImagePreviews() {
       const grid = document.getElementById('classLessonImagePreviewGrid');
       const box = document.getElementById('classLessonImagePreviewBox');
@@ -906,21 +924,9 @@
       });
     }
 
-    window.removePrivateFormImage = function(idx) {
-      window.privateFormImages.splice(idx, 1);
-      renderPrivateImagePreviews();
-    };
-
     window.removeClassroomFormImage = function(idx) {
       window.classroomFormImages.splice(idx, 1);
       renderClassroomImagePreviews();
-    };
-
-    window.clearPrivateLessonImages = function() {
-      window.privateFormImages = [];
-      document.getElementById('lessonImageFiles').value = '';
-      document.getElementById('lessonImageUrl').value = '';
-      renderPrivateImagePreviews();
     };
 
     window.clearClassroomLessonImages = function() {
@@ -952,20 +958,22 @@
       }
     }
 
-    function syncClassroomHeaderActionButton() {
+    function syncHeaderActionButton() {
       const primaryBtn = document.getElementById('headerPrimaryBtn');
       const primaryText = document.getElementById('headerPrimaryBtnText');
-      if (activeMainView !== 'classroom' || !primaryBtn) return;
+      if (!primaryBtn) return;
 
-      const hubVisible = !document.getElementById('classroomMenuHub').classList.contains('hidden');
-      const hasActiveRoom = Boolean(userJoinedClassroomId && classroomData);
-
-      if (hubVisible || !hasActiveRoom) {
-        primaryBtn.classList.add('hidden');
-      } else {
+      if (activeMainView === 'home') {
         primaryBtn.classList.remove('hidden');
-        primaryBtn.setAttribute('onclick', 'openAddClassroomLessonModal()');
-        primaryText.innerText = 'Post Lesson';
+        primaryBtn.setAttribute('onclick', 'openAddTestModal()');
+        primaryText.innerText = 'New Test';
+      } else if (activeMainView === 'lessons') {
+        primaryBtn.classList.remove('hidden');
+        primaryBtn.setAttribute('onclick', 'openAddLessonModal()');
+        primaryText.innerText = 'New Lesson';
+      } else if (activeMainView === 'classroom') {
+        // Keep header clean; single + Lesson button lives inside active classroom card
+        primaryBtn.classList.add('hidden');
       }
     }
 
@@ -981,18 +989,17 @@
 
       const sortedTests = [...testsData].sort((a, b) => a.date.localeCompare(b.date));
       if (!sortedTests.length) {
-        upcomingBox.innerHTML = '<span class="text-xs text-slate-400 italic">No scheduled tests</span>';
+        upcomingBox.innerHTML = '<span class="text-xs text-slate-400 italic">No upcoming tests</span>';
       } else {
         sortedTests.forEach(t => {
           const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6', title: 'Subject' };
           const chip = document.createElement('div');
           chip.onclick = (e) => { e.stopPropagation(); window.openEditTestModal(t.id); };
-          chip.className = 'px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/80 hover:border-slate-700 cursor-pointer flex items-center gap-2 flex-shrink-0 text-xs transition';
+          chip.className = 'px-2.5 py-1 rounded-xl border border-slate-800 bg-slate-900/70 hover:bg-slate-800 cursor-pointer flex items-center gap-1.5 flex-shrink-0 text-xs transition';
           chip.innerHTML = `
             <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color}"></span>
-            <span class="font-bold text-slate-200">${t.title}</span>
-            <span class="text-[10px] text-slate-400 font-medium">${formatClearDate(t.date)}</span>
-            <i class="fa-solid fa-pen text-[9px] text-slate-500 hover:text-blue-400 ml-1"></i>
+            <span class="font-semibold text-slate-200 truncate max-w-[110px]">${t.title}</span>
+            <span class="text-[10px] text-slate-400">${formatClearDate(t.date)}</span>
           `;
           upcomingBox.appendChild(chip);
         });
@@ -1004,7 +1011,7 @@
 
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement('div');
-        empty.className = 'rounded-xl bg-slate-900/20';
+        empty.className = 'rounded-lg bg-slate-900/20';
         grid.appendChild(empty);
       }
 
@@ -1015,26 +1022,25 @@
 
         const cell = document.createElement('div');
         cell.onclick = () => window.openAddTestModal(iso);
-        cell.className = `p-1 rounded-xl border flex flex-col justify-between transition cursor-pointer overflow-hidden ${
+        cell.className = `p-1 rounded-lg sm:rounded-xl border flex flex-col justify-between transition cursor-pointer overflow-hidden ${
           isToday ? 'border-blue-500 bg-blue-600/10' : 'border-slate-800/60 hover:border-blue-500/50 bg-slate-900/40'
         }`;
 
-        const pills = dayTests.map(t => {
-          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
-          return `
-            <div onclick="event.stopPropagation(); window.openEditTestModal('${t.id}')" class="text-[9px] font-bold truncate px-1.5 py-0.5 rounded hover:brightness-125 transition flex items-center justify-between gap-1" style="background:${sub.color}25; color:${sub.color}">
-              <span class="truncate">${t.title}</span>
-              <i class="fa-solid fa-pen text-[7px] opacity-70"></i>
-            </div>
-          `;
-        }).join('');
+        const dotsHtml = dayTests.length
+          ? `<div class="flex items-center gap-0.5 flex-wrap">
+              ${dayTests.slice(0, 3).map(t => {
+                const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
+                return `<span onclick="event.stopPropagation(); window.openEditTestModal('${t.id}')" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full flex-shrink-0" style="background:${sub.color}" title="${t.title}"></span>`;
+              }).join('')}
+              ${dayTests.length > 3 ? `<span class="text-[8px] font-bold text-slate-400">+${dayTests.length - 3}</span>` : ''}
+            </div>`
+          : '';
 
         cell.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold ${isToday ? 'text-blue-400' : 'text-slate-400'}">${d}</span>
-            <span class="text-[9px] text-slate-600 opacity-0 hover:opacity-100">+</span>
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[11px] font-bold ${isToday ? 'text-blue-400' : 'text-slate-300'}">${d}</span>
           </div>
-          <div class="space-y-0.5 overflow-y-auto custom-scrollbar max-h-16">${pills}</div>
+          ${dotsHtml}
         `;
         grid.appendChild(cell);
       }
@@ -1112,10 +1118,6 @@
       const lesBox = document.getElementById('lessonsContainer');
       const classBox = document.getElementById('classroomContainer');
 
-      const primaryBtn = document.getElementById('headerPrimaryBtn');
-      const primaryText = document.getElementById('headerPrimaryBtnText');
-      primaryBtn.classList.remove('hidden');
-
       const activeNavCls = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-blue-600/10 text-blue-400 shadow-2xs';
       const idleNavCls = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50';
 
@@ -1123,9 +1125,9 @@
       lesBtn.className = idleNavCls;
       classBtn.className = idleNavCls;
 
-      mHomeBtn.className = 'flex flex-col items-center gap-0.5 text-slate-400';
-      mLesBtn.className = 'flex flex-col items-center gap-0.5 text-slate-400';
-      mClassBtn.className = 'flex flex-col items-center gap-0.5 text-slate-400';
+      mHomeBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
+      mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
+      mClassBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
 
       calBox.classList.add('hidden');
       lesBox.classList.add('hidden');
@@ -1135,25 +1137,21 @@
 
       if (activeMainView === 'home') {
         homeBtn.className = activeNavCls;
-        mHomeBtn.className = 'flex flex-col items-center gap-0.5 text-blue-600';
+        mHomeBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl bg-blue-600/15 text-blue-400';
         calBox.classList.remove('hidden');
-        primaryBtn.setAttribute('onclick', 'openAddTestModal()');
-        primaryText.innerText = 'New Test / Quiz';
       } else if (activeMainView === 'lessons') {
         lesBtn.className = activeNavCls;
-        mLesBtn.className = 'flex flex-col items-center gap-0.5 text-blue-600';
+        mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl bg-blue-600/15 text-blue-400';
         lessonsSidebar.classList.remove('hidden');
         mobileSubjectBar.classList.remove('hidden');
         lesBox.classList.remove('hidden');
-        primaryBtn.setAttribute('onclick', 'openAddLessonModal()');
-        primaryText.innerText = 'New Lesson';
       } else if (activeMainView === 'classroom') {
         classBtn.className = activeNavCls;
-        mClassBtn.className = 'flex flex-col items-center gap-0.5 text-blue-600';
+        mClassBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl bg-blue-600/15 text-blue-400';
         classBox.classList.remove('hidden');
-        syncClassroomHeaderActionButton();
       }
 
+      syncHeaderActionButton();
       updateHeader();
     }
 
@@ -1212,7 +1210,7 @@
 
         const pill = document.createElement('button');
         pill.onclick = () => selectSubject(sub.id);
-        pill.className = `px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 ${
+        pill.className = `px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 ${
           isActive ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'
         }`;
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${sub.title}`;
@@ -1240,6 +1238,30 @@
       return [];
     }
 
+    function buildLessonAttachmentsHtml(imgs) {
+      if (!imgs || !imgs.length) return '';
+      if (imgs.length === 1) {
+        return `
+          <div class="pt-2">
+            <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-56 sm:max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
+          </div>
+        `;
+      }
+      const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
+      const itemsHtml = imgs.map((imgUrl, i) => `
+        <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+          <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
+        </div>
+      `).join('');
+
+      return `
+        <div class="pt-2 space-y-1">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
+          <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
+        </div>
+      `;
+    }
+
     function renderLessons() {
       const box = document.getElementById('lessonsListInner');
       box.innerHTML = '';
@@ -1259,44 +1281,20 @@
 
       items.forEach(lesson => {
         const imgs = getLessonImagesArray(lesson);
-
         const card = document.createElement('div');
-        card.className = 'bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 shadow-sm space-y-2 relative group';
-
-        let imagesGridHtml = '';
-        if (imgs.length === 1) {
-          imagesGridHtml = `
-            <div class="pt-2">
-              <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
-            </div>
-          `;
-        } else if (imgs.length > 1) {
-          const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
-          const itemsHtml = imgs.map((imgUrl, i) => `
-            <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-              <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
-            </div>
-          `).join('');
-
-          imagesGridHtml = `
-            <div class="pt-2 space-y-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
-              <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
-            </div>
-          `;
-        }
+        card.className = 'bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2 relative group';
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-blue-400">${formatClearDate(lesson.date)}</span>
-            <button onclick="handleDeletePrivateLesson('${lesson.id}')" title="Delete Lesson" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs transition">
+            <button onclick="handleDeletePrivateLesson('${lesson.id}')" title="Delete Lesson" class="sm:opacity-0 sm:group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs p-1 transition">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
           <h3 class="text-sm font-bold text-white">${lesson.title}</h3>
           <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
           ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
-          ${imagesGridHtml}
+          ${buildLessonAttachmentsHtml(imgs)}
         `;
         box.appendChild(card);
       });
@@ -1376,9 +1374,20 @@
       }
     }
 
+    function listenToClassroomLessons(classroomId) {
+      if (unsubClassroomLessons) unsubClassroomLessons();
+      unsubClassroomLessons = onSnapshot(
+        query(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'lessons'), orderBy('date', 'desc')),
+        (snap) => {
+          classroomLessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (activeMainView === 'classroom') renderClassroomView();
+        }
+      );
+    }
+
     function listenToClassroom(classroomId) {
       if (unsubClassroom) unsubClassroom();
-      if (unsubClassroomLessons) unsubClassroomLessons();
+      listenToClassroomLessons(classroomId);
 
       unsubClassroom = onSnapshot(doc(db, 'artifacts', APP_ID, 'classrooms', classroomId), async (snap) => {
         if (snap.exists()) {
@@ -1391,11 +1400,10 @@
           updateHeader();
           renderClassroomView();
         } else {
-          // Classroom was deleted for everyone: remove from joined classrooms and menu immediately
-          userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== classroomId);
-          delete allClassroomDetailsMap[classroomId];
           if (unsubClassroomLessons) { unsubClassroomLessons(); unsubClassroomLessons = null; }
           classroomLessonsData = [];
+          userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== classroomId);
+          delete allClassroomDetailsMap[classroomId];
 
           if (currentUser) {
             const nextId = userJoinedClassrooms.length ? userJoinedClassrooms[0] : null;
@@ -1421,24 +1429,19 @@
           renderClassroomView();
         }
       });
-
-      unsubClassroomLessons = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'lessons'), orderBy('createdAt', 'desc')), (snap) => {
-        classroomLessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderClassroomView();
-      });
     }
 
     window.openClassroomMenuHub = function() {
       document.getElementById('classroomMenuHub').classList.remove('hidden');
       document.getElementById('activeClassroomCard').classList.add('hidden');
-      syncClassroomHeaderActionButton();
+      syncHeaderActionButton();
     };
 
     window.enterActiveClassroomFeed = function() {
       if (!userJoinedClassroomId || !classroomData) return;
       document.getElementById('classroomMenuHub').classList.add('hidden');
       document.getElementById('activeClassroomCard').classList.remove('hidden');
-      syncClassroomHeaderActionButton();
+      syncHeaderActionButton();
     };
 
     window.switchActiveUserClassroom = async function(classroomId) {
@@ -1469,7 +1472,7 @@
       renderClassroomView();
     };
 
-    function renderClassroomSubjectsBar(isOwner, approvedLessons) {
+    function renderClassroomSubjectsBar(isOwner) {
       const pillsBox = document.getElementById('classroomSubjectsPills');
       const addSubBtn = document.getElementById('ownerAddClassSubjectBtn');
       if (!pillsBox || !classroomData) return;
@@ -1482,24 +1485,23 @@
       const allBtn = document.createElement('button');
       const isAll = window.activeClassroomSubjectId === 'all';
       allBtn.onclick = () => window.selectClassroomSubject('all');
-      allBtn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
+      allBtn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
         isAll ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:bg-slate-700/80'
       }`;
-      allBtn.innerHTML = `<span>All Subjects</span><span class="text-[10px] opacity-80 font-bold px-1.5 py-0.2 rounded-full bg-slate-900/50">${approvedLessons.length}</span>`;
+      allBtn.innerHTML = `<span>All Subjects</span>`;
       pillsBox.appendChild(allBtn);
 
       classSubjects.forEach(sub => {
         const active = window.activeClassroomSubjectId === sub.id;
-        const count = approvedLessons.filter(l => l.subjectId === sub.id).length;
         const wrapper = document.createElement('div');
         wrapper.className = 'flex items-center gap-1 flex-shrink-0';
 
         const btn = document.createElement('button');
         btn.onclick = () => window.selectClassroomSubject(sub.id);
-        btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
           active ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:bg-slate-700/80'
         }`;
-        btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color || '#3b82f6'}"></span><span>${sub.title}</span><span class="text-[10px] opacity-80 font-bold px-1.5 py-0.2 rounded-full bg-slate-900/50">${count}</span>`;
+        btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color || '#3b82f6'}"></span><span>${sub.title}</span>`;
         wrapper.appendChild(btn);
 
         if (isOwner) {
@@ -1531,20 +1533,21 @@
           const isCreator = currentUser && info.ownerUid === currentUser.uid;
 
           const card = document.createElement('div');
-          card.className = `p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 flex-wrap ${
+          card.className = `p-3.5 rounded-2xl border transition flex flex-col gap-2.5 ${
             isActive ? 'bg-blue-600/10 border-blue-500/50' : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
           }`;
 
           card.innerHTML = `
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-xs text-white truncate">${info.name}</span>
-                <span class="px-2 py-0.5 text-[9px] font-bold rounded-full ${isCreator ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Creator' : 'Member'}</span>
-                ${isActive ? '<span class="px-2 py-0.5 text-[9px] font-bold rounded-full bg-blue-600/20 text-blue-400">Active</span>' : ''}
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-sm text-white truncate">${info.name}</span>
+                  <span class="px-2 py-0.5 text-[9px] font-bold rounded-full ${isCreator ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Creator' : 'Member'}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-mono mt-0.5">Code: ${info.classroomId || cid}</p>
               </div>
-              <p class="text-[10px] text-slate-400 font-mono mt-0.5">Code: ${info.classroomId || cid}</p>
             </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <button onclick="switchActiveUserClassroom('${cid}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${
                 isActive ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
               } transition">
@@ -1555,7 +1558,7 @@
               </button>
               ${isCreator ? `
                 <button onclick="deleteClassroomForEveryoneById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 transition">
-                  Delete for Everyone
+                  Delete
                 </button>
               ` : ''}
             </div>
@@ -1567,11 +1570,11 @@
       if (!userJoinedClassroomId || !classroomData) {
         document.getElementById('classroomMenuHub').classList.remove('hidden');
         document.getElementById('activeClassroomCard').classList.add('hidden');
-        syncClassroomHeaderActionButton();
+        syncHeaderActionButton();
         return;
       }
 
-      syncClassroomHeaderActionButton();
+      syncHeaderActionButton();
 
       document.getElementById('classroomNameTitle').innerText = classroomData.name;
       document.getElementById('classroomCodeDisplay').innerText = classroomData.classroomId;
@@ -1580,136 +1583,113 @@
       document.getElementById('classroomRoleBadge').innerText = isOwner ? 'Creator' : 'Member';
       document.getElementById('deleteClassroomBtn').classList.toggle('hidden', !isOwner);
 
-      const pendingList = document.getElementById('pendingApprovalsList');
-      const banner = document.getElementById('pendingApprovalsBanner');
-      const pendingLessons = classroomLessonsData.filter(l => l.status === 'pending');
+      renderClassroomSubjectsBar(isOwner);
 
-      if (isOwner && pendingLessons.length) {
-        banner.classList.remove('hidden');
-        document.getElementById('pendingCountBadge').innerText = pendingLessons.length;
-        pendingList.innerHTML = '';
-
-        pendingLessons.forEach(p => {
-          const sub = (classroomData.subjects || []).find(s => s.id === p.subjectId);
-          const item = document.createElement('div');
-          item.className = 'p-3 bg-slate-900 rounded-xl flex items-center justify-between gap-2 text-xs border border-slate-800';
-          item.innerHTML = `
-            <div class="min-w-0">
-              <p class="font-bold text-white truncate">${p.title} <span class="text-[10px] font-normal text-slate-400">• ${sub ? sub.title : 'Subject'} • by ${p.authorName}</span></p>
-              <p class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">${p.content}</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button onclick="approveClassroomLesson('${p.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-[10px]">Approve</button>
-              <button onclick="rejectClassroomLesson('${p.id}')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-lg text-[10px]">Reject</button>
-            </div>
-          `;
-          pendingList.appendChild(item);
-        });
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      const approvedAll = classroomLessonsData.filter(l => l.status === 'approved');
-      renderClassroomSubjectsBar(isOwner, approvedAll);
-
-      const feed = document.getElementById('classroomLessonsFeed');
-      feed.innerHTML = '';
-      
+      const listBox = document.getElementById('classroomLessonsList');
+      listBox.innerHTML = '';
       const classSubjects = classroomData.subjects || [];
-      const visibleSubjects = window.activeClassroomSubjectId === 'all'
-        ? classSubjects
-        : classSubjects.filter(s => s.id === window.activeClassroomSubjectId);
+      const filteredLessons = window.activeClassroomSubjectId === 'all'
+        ? classroomLessonsData
+        : classroomLessonsData.filter(l => l.subjectId === window.activeClassroomSubjectId);
 
-      let totalRenderedCount = 0;
+      if (!filteredLessons.length) {
+        listBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No classroom lessons yet. Click "+ Lesson" to add one.</p>';
+      } else {
+        filteredLessons.forEach(lesson => {
+          const sub = classSubjects.find(s => s.id === lesson.subjectId) || { title: 'General', color: '#3b82f6' };
+          const imgs = getLessonImagesArray(lesson);
+          const canDelete = currentUser && (isOwner || lesson.authorUid === currentUser.uid);
 
-      visibleSubjects.forEach(sub => {
-        const subLessons = approvedAll.filter(l => l.subjectId === sub.id);
-        if (window.activeClassroomSubjectId !== 'all' || subLessons.length > 0) {
-          totalRenderedCount += subLessons.length;
-
-          const section = document.createElement('div');
-          section.className = 'space-y-3 bg-slate-950/50 border border-slate-800/60 rounded-2xl p-4 sm:p-5';
-
-          const header = document.createElement('div');
-          header.className = 'flex items-center justify-between pb-2 border-b border-slate-800/60';
-          header.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full" style="background:${sub.color || '#3b82f6'}"></span>
-              <h4 class="text-xs font-bold text-white uppercase tracking-wider">${sub.title}</h4>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">${subLessons.length}</span>
+          const card = document.createElement('div');
+          card.className = 'p-3.5 sm:p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color || '#3b82f6'}"></span>
+                <span class="text-xs font-bold text-blue-400">${sub.title}</span>
+                <span class="text-[11px] text-slate-500">• ${formatClearDate(lesson.date)}</span>
+              </div>
+              ${canDelete ? `
+                <button onclick="handleDeleteClassroomLesson('${lesson.id}')" title="Delete Lesson" class="text-slate-500 hover:text-rose-400 text-xs p-1 transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              ` : ''}
             </div>
+            <h4 class="text-sm font-bold text-white">${lesson.title}</h4>
+            <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
+            ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
+            ${buildLessonAttachmentsHtml(imgs)}
           `;
-          section.appendChild(header);
-
-          const listContainer = document.createElement('div');
-          listContainer.className = 'space-y-3';
-
-          if (!subLessons.length) {
-            listContainer.innerHTML = `<p class="text-xs text-slate-500 italic py-3 text-center">No lessons in ${sub.title} yet.</p>`;
-          } else {
-            subLessons.forEach(l => {
-              const canDelete = isOwner || (currentUser && currentUser.uid === l.authorUid);
-              const imgs = getLessonImagesArray(l);
-
-              const card = document.createElement('div');
-              card.className = 'bg-slate-900/90 border border-slate-800/80 rounded-2xl p-4 shadow-sm space-y-2 relative group';
-
-              let imagesGridHtml = '';
-              if (imgs.length === 1) {
-                imagesGridHtml = `
-                  <div class="pt-2">
-                    <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
-                  </div>
-                `;
-              } else if (imgs.length > 1) {
-                const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
-                const itemsHtml = imgs.map((imgUrl, i) => `
-                  <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                    <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
-                  </div>
-                `).join('');
-
-                imagesGridHtml = `
-                  <div class="pt-2 space-y-1">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
-                    <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
-                  </div>
-                `;
-              }
-
-              card.innerHTML = `
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-blue-400">${formatClearDate(l.date)}</span>
-                  <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-medium text-slate-400">by ${l.authorName}</span>
-                    ${canDelete ? `
-                      <button onclick="handleDeleteClassroomLesson('${l.id}')" title="Delete Lesson" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs transition">
-                        <i class="fa-solid fa-trash"></i>
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
-                <h4 class="text-sm font-bold text-white">${l.title}</h4>
-                <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">${l.content}</p>
-                ${imagesGridHtml}
-              `;
-              listContainer.appendChild(card);
-            });
-          }
-
-          section.appendChild(listContainer);
-          feed.appendChild(section);
-        }
-      });
-
-      if (totalRenderedCount === 0 && window.activeClassroomSubjectId === 'all') {
-        feed.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">No approved lessons in this classroom yet.</p>';
+          listBox.appendChild(card);
+        });
       }
     }
 
+    window.openAddClassroomLessonModal = function() {
+      if (!userJoinedClassroomId || !classroomData) return;
+      const select = document.getElementById('classLessonSubjectSelect');
+      select.innerHTML = '';
+
+      let classSubjects = classroomData.subjects || [];
+      if (!classSubjects.length) {
+        classSubjects = [{ id: 'csub_general', title: 'General', color: '#3b82f6' }];
+      }
+
+      classSubjects.forEach(sub => {
+        const opt = document.createElement('option');
+        opt.value = sub.id;
+        opt.innerText = sub.title;
+        if (window.activeClassroomSubjectId !== 'all' && window.activeClassroomSubjectId === sub.id) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+
+      document.getElementById('classLessonTitle').value = '';
+      document.getElementById('classLessonContent').value = '';
+      document.getElementById('classLessonHomework').value = '';
+      document.getElementById('classLessonDate').valueAsDate = new Date();
+      window.clearClassroomLessonImages();
+      document.getElementById('classroomLessonModal').classList.remove('hidden');
+    };
+
+    window.handleSaveClassroomLesson = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !userJoinedClassroomId) return;
+
+      const imagesToSave = [...window.classroomFormImages];
+      const payload = {
+        subjectId: document.getElementById('classLessonSubjectSelect').value,
+        date: document.getElementById('classLessonDate').value,
+        title: document.getElementById('classLessonTitle').value.trim(),
+        content: document.getElementById('classLessonContent').value.trim(),
+        homework: document.getElementById('classLessonHomework').value.trim() || null,
+        imageUrls: imagesToSave,
+        authorUid: currentUser.uid,
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons'), payload);
+        closeModal('classroomLessonModal');
+      } catch (err) {
+        alert('Failed to save classroom lesson: ' + err.message);
+      }
+    };
+
+    window.handleDeleteClassroomLesson = async function(lessonId) {
+      if (!currentUser || !userJoinedClassroomId || !lessonId) return;
+      if (!confirm('Delete this classroom lesson?')) return;
+
+      try {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', lessonId));
+      } catch (err) {
+        alert('Failed to delete classroom lesson: ' + err.message);
+      }
+    };
+
     window.openCreateClassroomModal = () => {
       document.getElementById('newClassroomName').value = '';
-      document.getElementById('newClassroomApproval').checked = false;
       document.getElementById('createClassroomModal').classList.remove('hidden');
     };
 
@@ -1770,7 +1750,6 @@
       if (!currentUser) return;
 
       const name = document.getElementById('newClassroomName').value.trim();
-      const reqApproval = document.getElementById('newClassroomApproval').checked;
       if (!name) return;
 
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -1787,7 +1766,6 @@
           classroomId: key,
           name,
           ownerUid: currentUser.uid,
-          requireApproval: Boolean(reqApproval),
           subjects: defaultClassroomSubjects,
           createdAt: serverTimestamp()
         };
@@ -1955,82 +1933,6 @@
       await window.deleteClassroomForEveryoneById(userJoinedClassroomId);
     };
 
-    window.openAddClassroomLessonModal = function(preselectedSubjectId = null) {
-      if (!classroomData) return;
-      const select = document.getElementById('classLessonSubjectSelect');
-      select.innerHTML = '';
-      const list = (classroomData.subjects && classroomData.subjects.length)
-        ? classroomData.subjects
-        : [{ id: 'general', title: 'General' }];
-      list.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.id;
-        opt.innerText = s.title;
-        select.appendChild(opt);
-      });
-
-      if (preselectedSubjectId && list.some(s => s.id === preselectedSubjectId)) {
-        select.value = preselectedSubjectId;
-      }
-
-      const isOwner = currentUser && currentUser.uid === classroomData.ownerUid;
-      const needsApproval = !isOwner && Boolean(classroomData.requireApproval);
-      document.getElementById('classroomLessonApprovalHint').innerText = needsApproval
-        ? 'The classroom creator enabled approval: your lesson will be sent for approval before appearing to the class.'
-        : 'Your lesson will be published directly to the selected subject.';
-      document.getElementById('submitClassroomLessonBtn').innerText = needsApproval ? 'Send for Approval' : 'Publish Lesson';
-
-      document.getElementById('classLessonTitle').value = '';
-      document.getElementById('classLessonContent').value = '';
-      window.clearClassroomLessonImages();
-      document.getElementById('classLessonDate').valueAsDate = new Date();
-      document.getElementById('classroomLessonModal').classList.remove('hidden');
-    };
-
-    window.handleSaveClassroomLesson = async function(e) {
-      e.preventDefault();
-      if (!currentUser || !userJoinedClassroomId || !classroomData) return;
-
-      const isOwner = currentUser.uid === classroomData.ownerUid;
-      const status = (isOwner || !classroomData.requireApproval) ? 'approved' : 'pending';
-      const imagesToSave = [...window.classroomFormImages];
-
-      try {
-        await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons'), {
-          subjectId: document.getElementById('classLessonSubjectSelect').value,
-          date: document.getElementById('classLessonDate').value,
-          title: document.getElementById('classLessonTitle').value.trim(),
-          content: document.getElementById('classLessonContent').value.trim(),
-          imageUrls: imagesToSave,
-          authorUid: currentUser.uid,
-          authorName: currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Classmate'),
-          status,
-          createdAt: serverTimestamp()
-        });
-
-        closeModal('classroomLessonModal');
-      } catch (err) {
-        alert('Failed to post lesson: ' + err.message);
-      }
-    };
-
-    window.handleDeleteClassroomLesson = async function(id) {
-      if (!confirm('Delete this classroom lesson?')) return;
-      try {
-        await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', id));
-      } catch (err) {
-        alert('Failed to delete lesson: ' + err.message);
-      }
-    };
-
-    window.approveClassroomLesson = async function(id) {
-      await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', id), { status: 'approved' });
-    };
-
-    window.rejectClassroomLesson = async function(id) {
-      await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', id));
-    };
-
     window.copyClassroomCode = function() {
       if (classroomData) {
         navigator.clipboard.writeText(classroomData.classroomId);
@@ -2132,8 +2034,38 @@
 
     window.switchAuthTab = function(mode) {
       authMode = mode;
-      document.getElementById('nameFieldGroup').classList.toggle('hidden', mode !== 'signup');
-      document.getElementById('authSubmitBtn').innerText = mode === 'signup' ? 'Sign Up' : 'Sign In';
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const nameGroup = document.getElementById('nameFieldGroup');
+      const nameInput = document.getElementById('authName');
+      const submitText = document.getElementById('authSubmitBtnText');
+      const subtitle = document.getElementById('authSubtitle');
+      const footerBtn = document.getElementById('authToggleFooterBtn');
+
+      if (mode === 'signup') {
+        tabSignIn.className = 'flex-1 py-2 rounded-lg transition text-slate-400 hover:text-slate-200';
+        tabSignUp.className = 'flex-1 py-2 rounded-lg transition text-white bg-slate-700 shadow-xs';
+        nameGroup.classList.remove('hidden');
+        nameInput.required = true;
+        submitText.innerText = 'Sign Up';
+        subtitle.innerText = 'Create a new account';
+        footerBtn.innerHTML = 'Already have an account? <span class="text-blue-400 font-semibold underline underline-offset-2">Sign In</span>';
+      } else {
+        tabSignIn.className = 'flex-1 py-2 rounded-lg transition text-white bg-slate-700 shadow-xs';
+        tabSignUp.className = 'flex-1 py-2 rounded-lg transition text-slate-400 hover:text-slate-200';
+        nameGroup.classList.add('hidden');
+        nameInput.required = false;
+        submitText.innerText = 'Sign In';
+        subtitle.innerText = 'Sign in to your account';
+        footerBtn.innerHTML = 'Don\'t have an account? <span class="text-blue-400 font-semibold underline underline-offset-2">Sign Up</span>';
+      }
+    };
+
+    window.toggleAuthMode = function() {
+      window.switchAuthTab(authMode === 'signin' ? 'signup' : 'signin');
     };
 
     window.handleAuthSubmit = async function(e) {
