@@ -1313,10 +1313,9 @@
         const dayTests = testsData.filter(t => t.date === iso);
         const isToday = iso === todayIso;
 
-        const cell = document.createElement('button');
-        cell.type = 'button';
+        const cell = document.createElement('div');
         cell.onclick = () => openAddTestModal(iso);
-        cell.className = `h-16 sm:h-24 md:h-28 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition shadow-2xs hover:shadow-md hover:shadow-slate-900/5 dark:hover:shadow-black/30 overflow-hidden ${
+        cell.className = `group/cell relative h-16 sm:h-24 md:h-28 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition shadow-2xs hover:shadow-md hover:shadow-slate-900/5 dark:hover:shadow-black/30 overflow-hidden cursor-pointer ${
           isToday
             ? 'border-blue-500/70 bg-blue-600/5 shadow-sm shadow-blue-600/10'
             : 'border-slate-200/80 dark:border-slate-800/80 hover:border-blue-500/40 bg-slate-50/60 dark:bg-slate-950/50'
@@ -1324,13 +1323,23 @@
 
         const pills = dayTests.slice(0, 2).map(t => {
           const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
-          return `<span class="block truncate text-[9px] sm:text-[11px] font-medium px-1 sm:px-1.5 py-0.5 rounded-md shadow-2xs ${t.completed ? 'line-through opacity-60' : ''}" style="background:${sub.color}20; color:${sub.color}">${t.title}</span>`;
+          return `
+            <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[11px] font-medium px-1 sm:px-1.5 py-0.5 rounded-md shadow-2xs ${t.completed ? 'line-through opacity-60' : ''}" style="background:${sub.color}20; color:${sub.color}">
+              <span class="truncate min-w-0">${t.title}</span>
+              <span class="flex items-center gap-0.5 flex-shrink-0">
+                <button type="button" onclick="event.stopPropagation(); openEditTestModal('${t.id}')" title="Edit" class="hover:opacity-75 px-0.5"><i class="fa-solid fa-pen text-[8px] sm:text-[9px]"></i></button>
+                <button type="button" onclick="event.stopPropagation(); deleteTest('${t.id}')" title="Remove" class="hover:text-rose-500 px-0.5"><i class="fa-solid fa-xmark text-[8px] sm:text-[9px]"></i></button>
+              </span>
+            </div>`;
         }).join('');
 
         const extra = dayTests.length > 2 ? `<span class="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 px-1">+${dayTests.length - 2}</span>` : '';
 
         cell.innerHTML = `
-          <span class="text-[11px] sm:text-xs font-semibold ${isToday ? 'text-blue-700 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}">${d}</span>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] sm:text-xs font-semibold ${isToday ? 'text-blue-700 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}">${d}</span>
+            <button type="button" onclick="event.stopPropagation(); openAddTestModal('${iso}')" title="Add test on ${iso}" class="opacity-0 group-hover/cell:opacity-100 text-[10px] text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 px-1 transition"><i class="fa-solid fa-plus"></i></button>
+          </div>
           <div class="space-y-0.5 sm:space-y-1 overflow-hidden">${pills}${extra}</div>
         `;
         grid.appendChild(cell);
