@@ -1,124 +1,101 @@
 <!DOCTYPE html>
-<html lang="en" class="overflow-hidden overscroll-none">
+<html lang="en" class="overflow-hidden overscroll-none h-full w-full">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>ClassLog</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            quote: ['Playfair Display', 'Georgia', 'serif']
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
   <style>
     html, body {
-      font-family: 'Inter', sans-serif;
-      height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      height: 100%;
       width: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
-      -webkit-overflow-scrolling: touch;
     }
-    html { color-scheme: light; }
-    html.dark { color-scheme: dark; }
+    html { color-scheme: dark; }
 
-    input, textarea, select {
-      color: #0f172a;
-    }
-    .dark input, .dark textarea, .dark select {
-      color: #f8fafc;
-    }
-    input::placeholder, textarea::placeholder {
-      color: #94a3b8;
-      opacity: 1;
-    }
-    .dark input::placeholder, .dark textarea::placeholder {
-      color: #64748b;
-      opacity: 1;
-    }
+    input, textarea, select { color: #f8fafc; }
+    input::placeholder, textarea::placeholder { color: #64748b; opacity: 1; }
 
-    .font-quote { font-family: 'Playfair Display', Georgia, serif; }
-    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 9999px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+    #lightboxImage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
   </style>
 </head>
-<body class="dark bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white overflow-hidden overscroll-none">
+<body class="dark bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white overflow-hidden h-full w-full">
 
-  <!-- AUTH SCREEN (STILL, CENTERED ON MOBILE & DESKTOP) -->
-  <div id="authScreen" class="hidden h-dvh w-full overflow-hidden overscroll-none flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-    <div class="w-full max-w-[340px] sm:max-w-xs">
-      <div class="text-center mb-4">
-        <div class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white text-sm mb-2 shadow-lg shadow-blue-600/25">
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="hidden h-full w-full overflow-hidden flex items-center justify-center p-4 bg-slate-950 text-slate-100">
+    <div class="w-full max-w-xs">
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-600 text-white text-xl mb-2 shadow-lg shadow-blue-600/30">
           <i class="fa-solid fa-book-bookmark"></i>
         </div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">ClassLog</h1>
-        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tests & subject lessons</p>
+        <h1 class="text-xl font-bold tracking-tight text-white">ClassLog</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Tests, subjects & classroom updates</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 dark:shadow-black/45">
-        <div class="flex rounded-lg bg-slate-100 dark:bg-slate-800/80 p-1 mb-3.5 text-xs font-medium shadow-inner">
-          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-1.5 rounded-md transition text-slate-900 dark:text-white bg-white dark:bg-slate-700 font-semibold shadow-xs">Sign In</button>
-          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-1.5 rounded-md transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Sign Up</button>
+      <div class="glass-panel border border-slate-800 rounded-3xl p-5 shadow-2xl">
+        <div class="flex rounded-xl bg-slate-800/60 p-1 mb-4 text-xs font-semibold">
+          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-1.5 rounded-lg transition text-white bg-slate-700 shadow-xs">Sign In</button>
+          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-1.5 rounded-lg transition text-slate-400">Sign Up</button>
         </div>
 
-        <div id="authError" class="hidden mb-3 p-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-[11px] flex items-center gap-2 shadow-xs">
+        <div id="authError" class="hidden mb-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
           <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
           <span id="authErrorMsg">Error</span>
         </div>
 
-        <div id="authInfo" class="hidden mb-3 p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-400 text-[11px] flex items-center gap-2 shadow-xs">
-          <i class="fa-solid fa-envelope-circle-check flex-shrink-0"></i>
-          <span id="authInfoMsg">Sign-in link sent.</span>
-        </div>
-
-        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-2.5">
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div id="nameFieldGroup" class="hidden">
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Name</label>
-            <input type="text" id="authName" class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 shadow-2xs" placeholder="Your name">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Name</label>
+            <input type="text" id="authName" class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="Your name">
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Email</label>
-            <input type="email" id="authEmail" required class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 shadow-2xs" placeholder="you@gmail.com">
-          </div>
-
-          <!-- Passwordless Magic Link option for Sign In -->
-          <div id="magicLinkGroup" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-medium text-slate-700 dark:text-slate-300">Passwordless Sign In</span>
-              <button type="button" id="sendMagicLinkBtn" onclick="sendPasswordlessLink()" class="px-2.5 py-1 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-400 text-[11px] font-semibold transition flex-shrink-0">
-                Send Sign-In Link
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
-              Open the link sent to your email to log in directly with no password needed.
-            </p>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Email</label>
+            <input type="email" id="authEmail" required class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="you@gmail.com">
           </div>
 
           <div id="passwordFieldGroup">
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Password <span id="optionalPassLabel" class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">(optional for link)</span></label>
-            <input type="password" id="authPassword" minlength="6" class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 shadow-2xs" placeholder="••••••••">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+            <input type="password" id="authPassword" minlength="6" required class="w-full bg-slate-900 text-white border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="••••••••">
           </div>
 
-          <button type="submit" id="authSubmitBtn" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg text-xs transition mt-1.5 shadow-md shadow-blue-600/20">
-            <span>Sign In with Password</span>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition shadow-lg shadow-blue-600/25">
+            <span>Sign In</span>
           </button>
         </form>
       </div>
@@ -126,422 +103,521 @@
   </div>
 
   <!-- MAIN APP -->
-  <div id="mainApp" class="hidden h-dvh w-full overflow-hidden overscroll-none flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+  <div id="mainApp" class="hidden h-full w-full overflow-hidden flex flex-col md:flex-row bg-slate-950 text-slate-100">
 
-    <!-- SIDEBAR -->
-    <aside class="w-full md:w-64 bg-white dark:bg-slate-900/95 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80 flex flex-col flex-shrink-0 shadow-lg shadow-slate-900/5 dark:shadow-black/35 z-10">
-      <div class="px-3.5 py-2.5 sm:py-3 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2">
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden md:flex w-64 glass-panel border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
+      <div class="px-4 py-3.5 border-b border-slate-800/70 flex items-center justify-between">
         <div class="flex items-center gap-2.5 overflow-hidden min-w-0">
-          <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0 shadow-sm shadow-blue-600/30">
+          <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 shadow-md shadow-blue-600/30">
             <span id="userAvatar">U</span>
           </div>
           <div class="overflow-hidden min-w-0">
-            <p id="userNameDisplay" class="text-xs font-semibold truncate text-slate-900 dark:text-white">User</p>
-            <p id="userEmail" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">user@example.com</p>
+            <p id="userNameDisplay" class="text-xs font-bold truncate text-white">User</p>
+            <p id="userEmail" class="text-[10px] text-slate-400 truncate">user@example.com</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-0.5 flex-shrink-0">
-          <button onclick="toggleTheme()" title="Toggle Theme" class="p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            <i id="themeIcon" class="fa-solid fa-sun text-xs"></i>
-          </button>
-          <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
-          </button>
-        </div>
+        <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800/50 transition">
+          <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+        </button>
       </div>
 
-      <div class="p-1.5 sm:p-2 grid grid-cols-2 md:grid-cols-1 gap-1 border-b border-slate-200 dark:border-slate-800/60">
-        <button onclick="switchMainView('home')" id="menuBtn-home" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition bg-blue-600/10 text-blue-700 dark:text-blue-400 shadow-2xs">
-          <span class="flex items-center gap-2">
+      <div class="p-2 space-y-1 border-b border-slate-800/60">
+        <button onclick="switchMainView('home')" id="menuBtn-home" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-blue-600/10 text-blue-400 shadow-2xs">
+          <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-house text-xs"></i>
             <span>Home</span>
           </span>
-          <span id="badge-tests" class="text-[10px] font-semibold text-slate-600 dark:text-slate-400">0</span>
+          <span id="badge-tests" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
         </button>
 
-        <button onclick="switchMainView('lessons')" id="menuBtn-lessons" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50">
-          <span class="flex items-center gap-2">
+        <button onclick="switchMainView('lessons')" id="menuBtn-lessons" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+          <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-book-open text-xs"></i>
             <span>Lessons</span>
           </span>
-          <span id="badge-all" class="text-[10px] font-semibold text-slate-600 dark:text-slate-400">0</span>
+          <span id="badge-all" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+        </button>
+
+        <button onclick="switchMainView('classroom')" id="menuBtn-classroom" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+          <span class="flex items-center gap-2.5">
+            <i class="fa-solid fa-users text-xs"></i>
+            <span>My Classroom</span>
+          </span>
         </button>
       </div>
 
-      <div id="lessonsSidebarSection" class="hidden max-h-36 md:max-h-none md:flex-1 flex flex-col overflow-hidden">
-        <div class="px-2.5 pt-2.5 pb-1.5">
-          <div class="relative">
-            <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
-            <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Filter lessons..." class="w-full bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200/70 dark:border-slate-800 rounded-lg pl-7 pr-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500 shadow-inner">
+      <div id="lessonsSidebarSection" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="flex-1 overflow-y-auto custom-scrollbar px-2 py-3 space-y-1">
+          <div class="flex items-center justify-between px-2 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <span>Private Subjects</span>
+            <button type="button" onclick="openAddSubjectModal()" class="text-blue-400 hover:underline font-bold">+ Add</button>
           </div>
-        </div>
-
-        <div class="flex-1 overflow-y-auto custom-scrollbar px-2 pb-2 space-y-0.5">
-          <div class="flex items-center justify-between px-2 py-1 text-[10px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-            <span>Subjects</span>
-            <button type="button" onclick="openAddSubjectModal()" class="text-blue-600 dark:text-blue-400 hover:underline text-[11px] font-semibold">+ Add</button>
-          </div>
-
           <div id="subjectsList" class="space-y-0.5"></div>
         </div>
       </div>
     </aside>
 
     <!-- CONTENT AREA -->
-    <main class="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden">
-      <header class="px-4 sm:px-7 py-3 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2 bg-white/90 dark:bg-slate-900/70 backdrop-blur-xs shadow-sm shadow-slate-900/5 dark:shadow-black/25 flex-shrink-0">
+    <main class="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative">
+      <header class="px-4 sm:px-6 py-3 border-b border-slate-800/80 flex items-center justify-between gap-3 glass-panel z-10 flex-shrink-0">
         <div class="flex items-center gap-2 min-w-0">
-          <h2 id="currentSubjectTitle" class="text-sm sm:text-base font-bold tracking-tight truncate text-slate-900 dark:text-white">Home</h2>
-          <span id="currentSubjectSubtitle" class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 truncate">• Tests & quizzes</span>
+          <h2 id="currentSubjectTitle" class="text-base font-bold tracking-tight truncate text-white">Home</h2>
+          <span id="currentSubjectSubtitle" class="hidden sm:inline text-xs text-slate-400 truncate">• Overview & Tests</span>
         </div>
 
-        <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 flex-shrink-0 shadow-md shadow-blue-600/20">
+        <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-blue-600/20 flex-shrink-0">
           <i class="fa-solid fa-plus text-[10px]"></i>
           <span id="headerPrimaryBtnText">New Test / Quiz</span>
         </button>
       </header>
 
       <!-- HOME VIEW -->
-      <div id="calendarContainer" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-6">
-        <div class="max-w-5xl mx-auto space-y-4 sm:space-y-5">
+      <div id="calendarContainer" class="flex-1 min-h-0 overflow-hidden p-3 sm:p-5 flex flex-col max-w-6xl mx-auto w-full space-y-3">
+        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3 sm:p-4 shadow-sm flex-shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-calendar-check text-blue-500"></i>
+              Upcoming Tests & Quizzes
+            </h3>
+            <button onclick="openAddTestModal()" class="text-blue-400 text-xs font-semibold hover:underline">+ Add</button>
+          </div>
+          <div id="upcomingTestsSummary" class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1"></div>
+        </div>
 
-          <div class="relative overflow-hidden bg-gradient-to-r from-blue-600/10 via-white to-white dark:from-blue-600/15 dark:via-slate-900 dark:to-slate-900 border border-blue-500/20 dark:border-blue-500/25 rounded-2xl px-4 sm:px-7 py-4 sm:py-5 flex items-center justify-between gap-3 sm:gap-4 shadow-md shadow-slate-900/5 dark:shadow-black/35">
-            <div class="border-l-2 border-blue-500 pl-3 sm:pl-4 min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400 mb-1">Daily Motivation</p>
-              <p id="motivationalQuoteText" class="font-quote italic text-base sm:text-xl md:text-2xl font-medium text-slate-900 dark:text-white leading-snug tracking-normal"></p>
-              <p id="motivationalQuoteAuthor" class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mt-1.5"></p>
+        <div class="flex-1 min-h-0 bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3 flex-shrink-0">
+            <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold text-white">December 2026</h3>
+            <div class="flex items-center gap-1">
+              <button onclick="changeCalendarMonth(-1)" class="px-2 py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+              <button onclick="goToCurrentMonth()" class="px-2.5 py-1 rounded-lg hover:bg-slate-800/50 text-xs font-semibold text-slate-300">Today</button>
+              <button onclick="changeCalendarMonth(1)" class="px-2 py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
-            <button onclick="cycleQuote()" title="Next quote" class="p-2 sm:p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80 transition flex-shrink-0 shadow-2xs">
-              <i class="fa-solid fa-rotate text-xs"></i>
-            </button>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-3 sm:p-6 shadow-md shadow-slate-900/5 dark:shadow-black/35">
-            <div class="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 id="calendarMonthLabel" class="text-xs sm:text-base font-bold tracking-tight text-slate-900 dark:text-white">December 2026</h3>
-              <div class="flex items-center gap-1">
-                <button onclick="changeCalendarMonth(-1)" class="px-2 sm:px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition" title="Previous Month">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button onclick="goToCurrentMonth()" class="px-2.5 sm:px-3 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-300 transition">
-                  Today
-                </button>
-                <button onclick="changeCalendarMonth(1)" class="px-2 sm:px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition" title="Next Month">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 sm:mb-2">
-              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-            </div>
-
-            <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-1 flex-shrink-0">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-3.5 sm:p-5 shadow-md shadow-slate-900/5 dark:shadow-black/35">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Tests & Quizzes</h3>
-            <div id="testsList" class="divide-y divide-slate-100 dark:divide-slate-800/60"></div>
-          </div>
-
+          <div id="calendarGrid" class="grid grid-cols-7 auto-rows-fr gap-1 flex-1 min-h-0 overflow-hidden"></div>
         </div>
       </div>
 
       <!-- LESSONS VIEW -->
-      <div id="lessonsContainer" class="hidden flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-6">
-        <div id="lessonsListInner" class="max-w-3xl mx-auto space-y-3 sm:space-y-3.5"></div>
+      <div id="lessonsContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-3 sm:p-5">
+        <div id="mobileLessonsSubjectBar" class="md:hidden mb-3 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 flex-shrink-0">
+          <button onclick="openAddSubjectModal()" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold flex-shrink-0 shadow-sm">+ Subject</button>
+          <div id="mobileSubjectsPills" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <div id="lessonsListInner" class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-1"></div>
+      </div>
+
+      <!-- CLASSROOM VIEW -->
+      <div id="classroomContainer" class="hidden flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-6 max-w-4xl mx-auto w-full space-y-4">
+        
+        <!-- CLASSROOM MENU HUB -->
+        <div id="classroomMenuHub" class="bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 sm:p-6 space-y-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-blue-500"></i>
+                Classroom Hub
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Select a classroom to enter, join a new room, or create one</p>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTONS GRID -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="openJoinClassroomModal()" class="group p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-left transition space-y-2">
+              <div class="w-8 h-8 rounded-xl bg-slate-800 text-blue-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white">Join Classroom</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Enter code from classmate</p>
+              </div>
+            </button>
+
+            <button onclick="openCreateClassroomModal()" class="group p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-left transition space-y-2">
+              <div class="w-8 h-8 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-plus"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white">Create Classroom</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Start a new class notebook</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- JOINED CLASSROOMS LIST -->
+          <div class="space-y-2 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Classrooms</h4>
+              <span id="hubClassroomCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+            </div>
+
+            <div id="hubClassroomsList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- ACTIVE CLASSROOM CONTENT (CONSOLIDATED DASHBOARD CARD) -->
+        <div id="activeClassroomCard" class="hidden bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 shadow-sm space-y-5">
+          <!-- TOP DASHBOARD HEADER -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openClassroomMenuHub()" title="Back to Menu" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-bars"></i> Switch Class
+                </button>
+                <h3 id="classroomNameTitle" class="text-lg font-bold text-white">Classroom Name</h3>
+                <span id="classroomRoleBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-600/20 text-blue-400 uppercase">Member</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Share classroom code to invite classmates</p>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+              <div class="px-3 py-1.5 bg-slate-800/90 rounded-xl border border-slate-700 font-mono text-xs font-bold text-blue-400 flex items-center justify-between gap-3 flex-1 sm:flex-none">
+                <span id="classroomCodeDisplay">KEY123</span>
+                <button onclick="copyClassroomCode()" title="Copy Code" class="hover:text-blue-500"><i class="fa-solid fa-copy"></i></button>
+              </div>
+              <button id="ownerAddClassSubjectBtn" onclick="openAddClassroomSubjectModal()" class="hidden px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl text-xs font-semibold transition whitespace-nowrap">+ Subject</button>
+              <button onclick="openAddClassroomLessonModal()" class="px-3.5 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-500 transition shadow-sm whitespace-nowrap">+ Post Lesson</button>
+              <button id="leaveClassroomBtn" onclick="handleLeaveClassroom()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition whitespace-nowrap">Leave</button>
+              <button id="deleteClassroomBtn" onclick="handleDeleteClassroom()" class="hidden px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition whitespace-nowrap">Delete for Everyone</button>
+            </div>
+          </div>
+
+          <!-- CLEAN SUBJECT FILTER PILLS -->
+          <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
+            <div id="classroomSubjectsPills" class="flex items-center gap-1.5 flex-1"></div>
+          </div>
+
+          <!-- PENDING POSTS BANNER -->
+          <div id="pendingApprovalsBanner" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Action Required: Pending Posts</span>
+              <span id="pendingCountBadge" class="text-xs font-bold px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded-full">0</span>
+            </div>
+            <div id="pendingApprovalsList" class="space-y-2"></div>
+          </div>
+
+          <!-- SUBJECT-SEPARATED CLASSROOM FEED -->
+          <div id="classroomLessonsFeed" class="space-y-5 pt-1"></div>
+        </div>
       </div>
     </main>
+
+    <!-- MOBILE NAVIGATION -->
+    <nav class="md:hidden glass-panel border-t border-slate-800/80 px-6 py-2 pb-safe flex items-center justify-around z-30 flex-shrink-0">
+      <button onclick="switchMainView('home')" id="mobileNav-home" class="flex flex-col items-center gap-0.5 text-blue-600">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[10px] font-semibold">Home</span>
+      </button>
+
+      <button onclick="switchMainView('lessons')" id="mobileNav-lessons" class="flex flex-col items-center gap-0.5 text-slate-400">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span class="text-[10px] font-semibold">Lessons</span>
+      </button>
+
+      <button onclick="switchMainView('classroom')" id="mobileNav-classroom" class="flex flex-col items-center gap-0.5 text-slate-400">
+        <i class="fa-solid fa-users text-base"></i>
+        <span class="text-[10px] font-semibold">Classroom</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- SIGN OUT MODAL -->
-  <div id="signOutModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-xs rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/50">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Sign out?</h3>
-        <button type="button" onclick="closeModal('signOutModal')" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
+  <!-- LIGHTBOX MODAL WITH ZOOM & ARROW NAVIGATION -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none">
+    <div class="flex items-center justify-between text-white z-10 flex-shrink-0">
+      <span id="lightboxCounter" class="text-xs font-semibold text-slate-300 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700">1 / 1</span>
+      <div class="flex items-center gap-2">
+        <button onclick="zoomLightbox(0.25)" title="Zoom In" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-slate-700"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button onclick="zoomLightbox(-0.25)" title="Zoom Out" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-slate-700"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <button onclick="resetLightboxZoom()" title="Reset Zoom" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-slate-700"><i class="fa-solid fa-rotate-right"></i></button>
+        <button onclick="closeLightbox()" title="Close Viewer" class="w-8 h-8 rounded-full bg-rose-600/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs ml-2"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p class="text-xs text-slate-600 dark:text-slate-300 mb-4">Are you sure you want to leave the site?</p>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onclick="closeModal('signOutModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-        <button type="button" onclick="confirmSignOut()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-600/25 transition">Sign Out</button>
+    </div>
+
+    <div class="flex-1 relative flex items-center justify-center overflow-hidden my-2">
+      <button onclick="navigateLightbox(-1)" id="lightboxPrevBtn" title="Previous Image" class="absolute left-2 z-20 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-chevron-left text-sm"></i>
+      </button>
+
+      <div class="w-full h-full flex items-center justify-center overflow-hidden">
+        <img id="lightboxImage" src="" alt="Enlarged lesson preview" class="max-h-full max-w-full object-contain transition-transform duration-150 ease-out rounded-lg shadow-2xl">
+      </div>
+
+      <button onclick="navigateLightbox(1)" id="lightboxNextBtn" title="Next Image" class="absolute right-2 z-20 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-chevron-right text-sm"></i>
+      </button>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 z-10 flex-shrink-0">
+      <span class="hidden sm:inline">Use controlled zoom buttons to scale image • Use arrows to navigate images</span>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="createClassroomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Create New Classroom</h3>
+        <button onclick="closeModal('createClassroomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="handleCreateClassroom(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Classroom Name</label>
+          <input type="text" id="newClassroomName" required placeholder="10th Grade Math & Science" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+        </div>
+
+        <label for="newClassroomApproval" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900 border border-slate-800 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-200">Require Owner Approval (Optional)</p>
+            <p class="text-[10px] text-slate-400">Leave unchecked so classmates post directly</p>
+          </div>
+          <input type="checkbox" id="newClassroomApproval" class="rounded text-blue-600 focus:ring-0">
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('createClassroomModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="classroomSubjectModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Add Classroom Subject</h3>
+        <button onclick="closeModal('classroomSubjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleCreateClassroomSubject(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Subject Name</label>
+          <input type="text" id="newClassSubjectTitle" required placeholder="Physics, Calculus..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="color" id="newClassSubjectColor" value="#3b82f6" class="w-8 h-8 rounded-lg bg-transparent cursor-pointer border border-slate-700">
+          <span class="text-xs font-semibold text-slate-300">Accent Color</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('classroomSubjectModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Add Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="joinClassroomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Join Classroom</h3>
+        <button onclick="closeModal('joinClassroomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="handleJoinClassroom(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Classroom Code</label>
+          <input type="text" id="joinClassroomCodeInput" maxlength="12" required placeholder="e.g. CLASS-A1B2" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono uppercase">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('joinClassroomModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Join</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLASSROOM LESSON MODAL -->
+  <div id="classroomLessonModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Post to Classroom</h3>
+        <button onclick="closeModal('classroomLessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <p id="classroomLessonApprovalHint" class="text-[11px] text-slate-400 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"></p>
+
+      <form onsubmit="handleSaveClassroomLesson(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Subject</label>
+            <select id="classLessonSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Date</label>
+            <input type="date" id="classLessonDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Topic</label>
+          <input type="text" id="classLessonTitle" required placeholder="Lesson topic..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Class Notes</label>
+          <textarea id="classLessonContent" rows="4" required placeholder="Important notes for the class..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs custom-scrollbar"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-semibold uppercase text-slate-400">Add Images (Select Multiple)</label>
+            <button type="button" onclick="clearClassroomLessonImages()" class="text-[10px] text-rose-400 hover:underline">Remove All</button>
+          </div>
+          <input type="file" id="classLessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'classroom')" class="w-full bg-slate-900 text-slate-300 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+          <input type="text" id="classLessonImageUrl" oninput="syncClassroomImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <div id="classLessonImagePreviewBox" class="hidden pt-1">
+            <div id="classLessonImagePreviewGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('classroomLessonModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+          <button type="submit" id="submitClassroomLessonBtn" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="signOutModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
+      <h3 class="font-bold text-sm text-white">Sign out?</h3>
+      <p class="text-xs text-slate-400">Are you sure you want to sign out of your account?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('signOutModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+        <button onclick="confirmSignOut()" class="px-4 py-1.5 bg-rose-600 text-white rounded-xl text-xs font-semibold">Sign Out</button>
       </div>
     </div>
   </div>
 
-  <!-- DELETE SUBJECT MODAL -->
-  <div id="deleteSubjectModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-xs rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/50">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Delete subject?</h3>
-        <button type="button" onclick="closeModal('deleteSubjectModal')" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-      </div>
-      <p class="text-xs text-slate-600 dark:text-slate-300 mb-4">
-        Delete <strong id="deleteSubjectNameName" class="text-slate-900 dark:text-white">this subject</strong> and its lessons and tests?
-      </p>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onclick="closeModal('deleteSubjectModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-        <button type="button" onclick="confirmDeleteSubject()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-600/25 transition">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADD SUBJECT MODAL -->
-  <div id="subjectModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-xs rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/50">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-sm text-slate-900 dark:text-white">New Subject</h3>
-        <button type="button" onclick="closeModal('subjectModal')" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
+  <div id="subjectModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">New Private Subject</h3>
+        <button onclick="closeModal('subjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleCreateSubject(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Name</label>
-          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Name</label>
+          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
         </div>
-        <div class="flex items-center gap-2.5">
-          <input type="color" id="newSubjectColor" value="#3b82f6" class="w-7 h-7 rounded bg-transparent cursor-pointer border border-slate-200 dark:border-slate-700">
-          <span class="text-xs font-medium text-slate-700 dark:text-slate-200">Color</span>
+        <div class="flex items-center gap-2">
+          <input type="color" id="newSubjectColor" value="#3b82f6" class="w-8 h-8 rounded-lg bg-transparent cursor-pointer border border-slate-700">
+          <span class="text-xs font-semibold text-slate-300">Accent Color</span>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('subjectModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-          <button type="submit" class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg shadow-sm shadow-blue-600/25 transition">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- EDIT SUBJECT COLOR MODAL -->
-  <div id="editSubjectColorModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-xs rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/50">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Subject Color</h3>
-        <button type="button" onclick="closeModal('editSubjectColorModal')" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-      </div>
-      <form onsubmit="handleUpdateSubjectColor(event)" class="space-y-3">
-        <input type="hidden" id="editingColorSubjectId" value="">
-        <p id="editingColorSubjectName" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate"></p>
-        <div class="flex items-center justify-between gap-2.5 py-1">
-          <label for="editSubjectColorInput" class="text-xs font-medium text-slate-700 dark:text-slate-200">Pick color</label>
-          <input type="color" id="editSubjectColorInput" value="#3b82f6" class="w-9 h-8 rounded bg-transparent cursor-pointer border border-slate-200 dark:border-slate-700">
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('editSubjectColorModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-          <button type="submit" class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg shadow-sm shadow-blue-600/25 transition">Update</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('subjectModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ADD / EDIT LESSON MODAL -->
-  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/50 max-h-[88dvh] overflow-y-auto custom-scrollbar">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="lessonModalTitle" class="font-bold text-sm text-slate-900 dark:text-white">New Lesson</h3>
-        <button type="button" onclick="closeModal('lessonModal')" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
+  <!-- PRIVATE LESSON MODAL -->
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 id="lessonModalTitle" class="font-bold text-sm text-white">New Lesson</h3>
+        <button onclick="closeModal('lessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveLesson(event)" class="space-y-3">
         <input type="hidden" id="editingLessonId" value="">
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Subject</label>
-            <select id="lessonSubjectSelect" required class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500"></select>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Subject</label>
+            <select id="lessonSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Date</label>
-            <input type="date" id="lessonDate" required class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Date</label>
+            <input type="date" id="lessonDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Topic</label>
-          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Topic</label>
+          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Notes</label>
-          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500 custom-scrollbar"></textarea>
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Notes</label>
+          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs custom-scrollbar"></textarea>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Homework</label>
-          <input type="text" id="lessonHomework" placeholder="Optional homework" class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Homework</label>
+          <input type="text" id="lessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">Attach File / Image</label>
-            <span id="fileSizeLabel" class="text-[10px] text-slate-500 dark:text-slate-400"></span>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-semibold uppercase text-slate-400">Add Images (Select Multiple)</label>
+            <button type="button" onclick="clearPrivateLessonImages()" class="text-[10px] text-rose-400 hover:underline">Remove All</button>
           </div>
-          <input type="file" id="lessonFileInput" onchange="previewSelectedFile(this)" class="w-full text-xs text-slate-700 dark:text-slate-200 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-800 dark:file:text-slate-100 cursor-pointer">
-          <div id="filePreviewContainer" class="hidden mt-2 p-2 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-            <span id="filePreviewName" class="text-xs truncate text-slate-800 dark:text-slate-200">file</span>
-            <button type="button" onclick="removeSelectedFile()" class="text-rose-600 dark:text-rose-400 text-xs px-1 flex-shrink-0"><i class="fa-solid fa-xmark"></i></button>
+          <input type="file" id="lessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'private')" class="w-full bg-slate-900 text-slate-300 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+          <input type="text" id="lessonImageUrl" oninput="syncPrivateImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <div id="lessonImagePreviewBox" class="hidden pt-1">
+            <div id="lessonImagePreviewGrid" class="grid grid-cols-3 gap-2"></div>
           </div>
-          <p id="uploadStatusText" class="hidden mt-1.5 text-[11px] text-blue-700 dark:text-blue-400"></p>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-          <button type="submit" id="saveLessonBtn" class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-lg shadow-sm shadow-blue-600/25 transition">
-            <span id="saveLessonBtnText">Save</span>
-          </button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+          <button type="submit" id="saveLessonBtn" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ADD / EDIT TEST / QUIZ MODAL -->
-  <div id="testModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-sm rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/50 max-h-[88dvh] overflow-y-auto custom-scrollbar">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="testModalTitle" class="font-bold text-sm text-slate-900 dark:text-white">New Test or Quiz</h3>
-        <button type="button" onclick="closeModal('testModal')" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
+  <!-- TEST MODAL -->
+  <div id="testModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="testModalTitle" class="font-bold text-sm text-white">New Test or Quiz</h3>
+        <button onclick="closeModal('testModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveTest(event)" class="space-y-3">
         <input type="hidden" id="editingTestId" value="">
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Subject</label>
-            <select id="testSubjectSelect" required class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500"></select>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Subject</label>
+            <select id="testSubjectSelect" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Date</label>
-            <input type="date" id="testDate" required class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Date</label>
+            <input type="date" id="testDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Test or Quiz Name</label>
-          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+          <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Test Name</label>
+          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">Notes</label>
-          <textarea id="testNotes" rows="2" placeholder="Optional topics or room" class="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500 custom-scrollbar"></textarea>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('testModal')" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-          <button type="submit" id="saveTestBtn" class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg shadow-sm shadow-blue-600/25 transition">
-            <span id="saveTestBtnText">Save</span>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="deleteTestBtn" onclick="handleDeleteTest()" class="hidden px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 rounded-xl text-xs font-semibold border border-rose-500/30 transition">
+            Delete
           </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('testModal')" class="px-3 py-1.5 text-xs text-slate-400">Cancel</button>
+            <button type="submit" id="saveTestBtn" class="px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
-
-  <!-- IMAGE VIEWER MODAL WITH CAROUSEL ARROWS & ZOOM -->
-  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col items-center justify-between p-3 sm:p-6 overflow-hidden" onclick="closeLightboxModal()">
-    <div class="w-full flex items-center justify-between gap-2 text-slate-200 z-10" onclick="event.stopPropagation()">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="lightboxTitle" class="text-xs sm:text-sm font-semibold truncate max-w-[140px] sm:max-w-xs">Lesson Image</span>
-        <span id="lightboxCounter" class="text-[11px] text-slate-400 font-medium flex-shrink-0"></span>
-      </div>
-
-      <div class="flex items-center gap-1 flex-shrink-0">
-        <button type="button" onclick="adjustZoom(-0.25)" title="Zoom Out" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition">
-          <i class="fa-solid fa-magnifying-glass-minus"></i>
-        </button>
-        <button type="button" id="zoomResetBtn" onclick="resetZoom()" title="Reset Zoom" class="px-2 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
-          100%
-        </button>
-        <button type="button" onclick="adjustZoom(0.25)" title="Zoom In" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition">
-          <i class="fa-solid fa-magnifying-glass-plus"></i>
-        </button>
-        <button type="button" onclick="closeLightboxModal()" title="Close" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm transition ml-0.5">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-
-    <div id="lightboxStage" class="relative flex-1 w-full max-w-5xl flex items-center justify-center my-2 overflow-auto custom-scrollbar" onclick="event.stopPropagation()" onwheel="handleLightboxWheel(event)">
-      <button id="carouselPrevBtn" type="button" onclick="navigateCarousel(-1)" class="fixed left-2 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/85 hover:bg-blue-600 text-white flex items-center justify-center backdrop-blur-xs border border-slate-700/60 shadow-xl transition transform active:scale-95">
-        <i class="fa-solid fa-chevron-left text-xs sm:text-base"></i>
-      </button>
-
-      <img id="lightboxImg" src="" onclick="toggleQuickZoom()" class="max-w-full max-h-[70vh] sm:max-h-[80vh] rounded-xl object-contain shadow-2xl border border-slate-800/50 transition-transform duration-150 origin-center cursor-zoom-in select-none">
-
-      <button id="carouselNextBtn" type="button" onclick="navigateCarousel(1)" class="fixed right-2 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/85 hover:bg-blue-600 text-white flex items-center justify-center backdrop-blur-xs border border-slate-700/60 shadow-xl transition transform active:scale-95">
-        <i class="fa-solid fa-chevron-right text-xs sm:text-base"></i>
-      </button>
-    </div>
-
-    <div class="w-full text-center text-[10px] sm:text-[11px] text-slate-400 z-10" onclick="event.stopPropagation()">
-      <span>Tap image to zoom • Use <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">→</kbd> to browse</span>
-    </div>
-  </div>
-
-  <script>
-    function syncHtmlThemeClass(isDark) {
-      document.documentElement.classList.toggle('dark', isDark);
-      document.body.classList.toggle('dark', isDark);
-      const icon = document.getElementById('themeIcon');
-      if (icon) icon.className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
-    }
-
-    (function preventBrowserZoom() {
-      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
-        document.addEventListener(evtName, (e) => e.preventDefault(), { passive: false });
-      });
-
-      document.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches.length > 1) {
-          e.preventDefault();
-        }
-      }, { passive: false });
-
-      let lastTouchEnd = 0;
-      document.addEventListener('touchend', (e) => {
-        const nowTs = Date.now();
-        if (nowTs - lastTouchEnd <= 300) {
-          e.preventDefault();
-        }
-        lastTouchEnd = nowTs;
-      }, { passive: false });
-    })();
-
-    (function bootImmediateUi() {
-      const savedTheme = localStorage.getItem('classlog_theme') || 'dark';
-      syncHtmlThemeClass(savedTheme === 'dark');
-
-      const cachedUserRaw = localStorage.getItem('classlog_session_user');
-      if (cachedUserRaw) {
-        try {
-          const u = JSON.parse(cachedUserRaw);
-          document.getElementById('mainApp').classList.remove('hidden');
-          document.getElementById('authScreen').classList.add('hidden');
-          const label = u.name || (u.email ? u.email.split('@')[0] : 'User');
-          document.getElementById('userNameDisplay').innerText = label;
-          if (u.email) document.getElementById('userEmail').innerText = u.email;
-          document.getElementById('userAvatar').innerText = label.slice(0, 1).toUpperCase();
-        } catch (_) {}
-      } else {
-        document.getElementById('authScreen').classList.remove('hidden');
-      }
-    })();
-  </script>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
     import {
       getAuth,
       signInWithEmailAndPassword,
-      sendSignInLinkToEmail,
-      isSignInWithEmailLink,
-      signInWithEmailLink,
       createUserWithEmailAndPassword,
       updateProfile,
       signOut,
@@ -552,10 +628,14 @@
       collection,
       addDoc,
       setDoc,
+      getDoc,
+      getDocs,
       onSnapshot,
       doc,
       updateDoc,
       deleteDoc,
+      arrayUnion,
+      arrayRemove,
       serverTimestamp,
       query,
       orderBy
@@ -570,49 +650,32 @@
       appId: "1:185209174378:web:40ed74ae1f3bdf25840d13"
     };
 
-    const CLOUDINARY_CLOUD_NAME = "ymm7zqxd";
-    const CLOUDINARY_UPLOAD_PRESET = "ClassLog";
-
     const APP_ID = 'classlog-v1';
     const SESSION_KEY = 'classlog_session_user';
-    const EMAIL_LINK_STORAGE_KEY = 'classlog_email_for_signin';
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const QUOTES = [
-      { text: "Don't stop when you're tired. Stop when you're done.", author: "David Goggins" },
-      { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
-      { text: "Someone is sitting in the shade today because someone planted a tree a long time ago.", author: "Warren Buffett" },
-      { text: "You have to build calluses on your brain just like you build calluses on your hands.", author: "David Goggins" },
-      { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs" },
-      { text: "Price is what you pay. Value is what you get.", author: "Warren Buffett" },
-      { text: "When you think that you are done, you're only at 40% of what your body is capable of doing.", author: "David Goggins" },
-      { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
-      { text: "Risk comes from not knowing what you're doing.", author: "Warren Buffett" }
-    ];
-
     let currentUser = null;
     let authMode = 'signin';
     let activeMainView = 'home';
     let activeSubjectId = null;
-    let searchQuery = '';
-    let targetSubjectToDelete = null;
+    window.activeClassroomSubjectId = 'all';
 
-    let carouselImages = [];
-    let currentCarouselIndex = 0;
-    let currentZoom = 1;
-    const MIN_ZOOM = 1;
-    const MAX_ZOOM = 3;
+    let userJoinedClassrooms = [];
+    let classroomData = null;
+    let classroomLessonsData = [];
+    let userJoinedClassroomId = null;
+    let unsubUserDoc = null;
+    let unsubClassroom = null;
+    let unsubClassroomLessons = null;
+    let allClassroomDetailsMap = {};
 
     const now = new Date();
-    let calendarYear = now.getFullYear();
-    let calendarMonth = now.getMonth();
-    let quoteIndex = now.getDate() % QUOTES.length;
+    window.calendarYear = now.getFullYear();
+    window.calendarMonth = now.getMonth();
 
-    let pendingFileObj = null;
-    let existingAttachmentData = null;
     let subjectsData = [];
     let lessonsData = [];
     let testsData = [];
@@ -621,91 +684,258 @@
     let unsubLessons = null;
     let unsubTests = null;
 
-    renderQuote();
-    renderCalendar();
-    renderTestsList();
+    window.privateFormImages = [];
+    window.classroomFormImages = [];
 
-    function formatFileSize(bytes) {
-      if (!bytes && bytes !== 0) return '';
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    // Lightbox State
+    window.currentLightboxImages = [];
+    window.currentLightboxIndex = 0;
+    window.currentLightboxZoom = 1;
+
+    function applyZoomTransform() {
+      const img = document.getElementById('lightboxImage');
+      if (img) {
+        img.style.transform = `scale(${window.currentLightboxZoom})`;
+      }
     }
 
-    function setUploadStatus(msg, visible) {
-      const el = document.getElementById('uploadStatusText');
-      el.innerText = msg || '';
-      el.classList.toggle('hidden', !visible);
-    }
-
-    function showAuthError(msg) {
-      document.getElementById('authInfo').classList.add('hidden');
-      document.getElementById('authErrorMsg').innerText = msg;
-      document.getElementById('authError').classList.remove('hidden');
-    }
-
-    function showAuthInfo(msg) {
-      document.getElementById('authError').classList.add('hidden');
-      document.getElementById('authInfoMsg').innerText = msg;
-      document.getElementById('authInfo').classList.remove('hidden');
-    }
-
-    function clearAuthNotices() {
-      document.getElementById('authError').classList.add('hidden');
-      document.getElementById('authInfo').classList.add('hidden');
-    }
-
-    function normalizeEmail(email) {
-      return (email || '').trim().toLowerCase();
-    }
-
-    function isGmailAddress(email) {
-      const norm = normalizeEmail(email);
-      return norm.endsWith('@gmail.com') || norm.endsWith('@googlemail.com');
-    }
-
-    function encodeEmailKey(email) {
-      return encodeURIComponent(normalizeEmail(email)).replace(/\./g, '%2E');
-    }
-
-    async function syncRegisteredAccount(user) {
-      if (!user || !user.email) return;
-      const email = normalizeEmail(user.email);
-      const regRef = doc(db, `artifacts/${APP_ID}/registeredAccounts/${encodeEmailKey(email)}`);
-      await setDoc(regRef, {
-        email,
-        isGmail: isGmailAddress(email),
-        uid: user.uid,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
-
-    function renderQuote() {
-      const q = QUOTES[quoteIndex % QUOTES.length];
-      document.getElementById('motivationalQuoteText').innerText = `“${q.text}”`;
-      document.getElementById('motivationalQuoteAuthor').innerText = `— ${q.author}`;
-    }
-
-    window.cycleQuote = function() {
-      quoteIndex = (quoteIndex + 1) % QUOTES.length;
-      renderQuote();
+    window.openLightbox = function(imageUrlList, startIndex = 0) {
+      if (!imageUrlList || !imageUrlList.length) return;
+      window.currentLightboxImages = imageUrlList;
+      window.currentLightboxIndex = Math.max(0, Math.min(startIndex, imageUrlList.length - 1));
+      window.currentLightboxZoom = 1;
+      updateLightboxDisplay();
+      document.getElementById('lightboxModal').classList.remove('hidden');
     };
 
-    window.toggleTheme = function() {
-      const isDark = !document.body.classList.contains('dark');
-      localStorage.setItem('classlog_theme', isDark ? 'dark' : 'light');
-      syncHtmlThemeClass(isDark);
+    window.closeLightbox = function() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+      window.currentLightboxZoom = 1;
+      applyZoomTransform();
     };
 
-    document.getElementById('lessonDate').valueAsDate = new Date();
-    document.getElementById('testDate').valueAsDate = new Date();
+    window.zoomLightbox = function(delta) {
+      window.currentLightboxZoom = Math.max(0.75, Math.min(window.currentLightboxZoom + delta, 3.5));
+      applyZoomTransform();
+    };
+
+    window.resetLightboxZoom = function() {
+      window.currentLightboxZoom = 1;
+      applyZoomTransform();
+    };
+
+    window.navigateLightbox = function(direction) {
+      if (!window.currentLightboxImages.length) return;
+      window.currentLightboxIndex = (window.currentLightboxIndex + direction + window.currentLightboxImages.length) % window.currentLightboxImages.length;
+      window.currentLightboxZoom = 1;
+      updateLightboxDisplay();
+    };
+
+    function updateLightboxDisplay() {
+      const img = document.getElementById('lightboxImage');
+      const counter = document.getElementById('lightboxCounter');
+      const prevBtn = document.getElementById('lightboxPrevBtn');
+      const nextBtn = document.getElementById('lightboxNextBtn');
+
+      if (!img) return;
+
+      img.src = window.currentLightboxImages[window.currentLightboxIndex];
+      applyZoomTransform();
+
+      counter.innerText = `${window.currentLightboxIndex + 1} / ${window.currentLightboxImages.length}`;
+
+      if (window.currentLightboxImages.length <= 1) {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      } else {
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    const lbContainer = document.getElementById('lightboxModal');
+    if (lbContainer) {
+      lbContainer.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+      lbContainer.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+    }
+
+    function isSafeImageUrl(val) {
+      if (!val || typeof val !== 'string') return false;
+      const trimmed = val.trim();
+      if (!trimmed) return false;
+      if (/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(trimmed)) return true;
+      try {
+        const u = new URL(trimmed);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 1400, maxHeight = 1400, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth || height > maxHeight) {
+              if (width / height > maxWidth / maxHeight) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              } else {
+                width = Math.round((width * maxHeight) / height);
+                height = maxHeight;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(compressedDataUrl);
+          };
+          img.onerror = () => reject(new Error('Failed to parse image for compression.'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleMultipleImageFilesChange = async function(event, targetForm) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const validFiles = files.filter(f => f.type.startsWith('image/'));
+      if (!validFiles.length) {
+        alert('Please select valid image files.');
+        event.target.value = '';
+        return;
+      }
+
+      for (const file of validFiles) {
+        try {
+          const compressed = await compressImageFile(file);
+          if (targetForm === 'private') {
+            window.privateFormImages.push(compressed);
+          } else {
+            window.classroomFormImages.push(compressed);
+          }
+        } catch (err) {
+          console.error('Image compression error:', err);
+        }
+      }
+
+      event.target.value = '';
+      if (targetForm === 'private') renderPrivateImagePreviews();
+      else renderClassroomImagePreviews();
+    };
+
+    window.syncPrivateImageUrlsFromInput = function() {
+      const val = document.getElementById('lessonImageUrl').value;
+      const urls = val.split(',').map(u => u.trim()).filter(u => isSafeImageUrl(u));
+      urls.forEach(u => {
+        if (!window.privateFormImages.includes(u)) window.privateFormImages.push(u);
+      });
+      renderPrivateImagePreviews();
+    };
+
+    window.syncClassroomImageUrlsFromInput = function() {
+      const val = document.getElementById('classLessonImageUrl').value;
+      const urls = val.split(',').map(u => u.trim()).filter(u => isSafeImageUrl(u));
+      urls.forEach(u => {
+        if (!window.classroomFormImages.includes(u)) window.classroomFormImages.push(u);
+      });
+      renderClassroomImagePreviews();
+    };
+
+    function renderPrivateImagePreviews() {
+      const grid = document.getElementById('lessonImagePreviewGrid');
+      const box = document.getElementById('lessonImagePreviewBox');
+      grid.innerHTML = '';
+
+      if (!window.privateFormImages.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      window.privateFormImages.forEach((imgSrc, idx) => {
+        const item = document.createElement('div');
+        item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-900';
+        item.innerHTML = `
+          <img src="${imgSrc}" class="w-full h-full object-cover">
+          <button type="button" onclick="removePrivateFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center opacity-90 hover:opacity-100">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function renderClassroomImagePreviews() {
+      const grid = document.getElementById('classLessonImagePreviewGrid');
+      const box = document.getElementById('classLessonImagePreviewBox');
+      grid.innerHTML = '';
+
+      if (!window.classroomFormImages.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      window.classroomFormImages.forEach((imgSrc, idx) => {
+        const item = document.createElement('div');
+        item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-900';
+        item.innerHTML = `
+          <img src="${imgSrc}" class="w-full h-full object-cover">
+          <button type="button" onclick="removeClassroomFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center opacity-90 hover:opacity-100">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    window.removePrivateFormImage = function(idx) {
+      window.privateFormImages.splice(idx, 1);
+      renderPrivateImagePreviews();
+    };
+
+    window.removeClassroomFormImage = function(idx) {
+      window.classroomFormImages.splice(idx, 1);
+      renderClassroomImagePreviews();
+    };
+
+    window.clearPrivateLessonImages = function() {
+      window.privateFormImages = [];
+      document.getElementById('lessonImageFiles').value = '';
+      document.getElementById('lessonImageUrl').value = '';
+      renderPrivateImagePreviews();
+    };
+
+    window.clearClassroomLessonImages = function() {
+      window.classroomFormImages = [];
+      document.getElementById('classLessonImageFiles').value = '';
+      document.getElementById('classLessonImageUrl').value = '';
+      renderClassroomImagePreviews();
+    };
 
     function formatClearDate(dateStr) {
       if (!dateStr) return '';
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, (m || 1) - 1, d || 1);
       if (isNaN(dt.getTime())) return dateStr;
-      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
 
     function toIsoDate(year, month, day) {
@@ -722,43 +952,1216 @@
       }
     }
 
+    function syncClassroomHeaderActionButton() {
+      const primaryBtn = document.getElementById('headerPrimaryBtn');
+      const primaryText = document.getElementById('headerPrimaryBtnText');
+      if (activeMainView !== 'classroom' || !primaryBtn) return;
+
+      const hubVisible = !document.getElementById('classroomMenuHub').classList.contains('hidden');
+      const hasActiveRoom = Boolean(userJoinedClassroomId && classroomData);
+
+      if (hubVisible || !hasActiveRoom) {
+        primaryBtn.classList.add('hidden');
+      } else {
+        primaryBtn.classList.remove('hidden');
+        primaryBtn.setAttribute('onclick', 'openAddClassroomLessonModal()');
+        primaryText.innerText = 'Post Lesson';
+      }
+    }
+
+    window.renderCalendar = function() {
+      const grid = document.getElementById('calendarGrid');
+      const upcomingBox = document.getElementById('upcomingTestsSummary');
+      if (!grid || !upcomingBox) return;
+
+      grid.innerHTML = '';
+      upcomingBox.innerHTML = '';
+
+      document.getElementById('calendarMonthLabel').innerText = new Date(window.calendarYear, window.calendarMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const sortedTests = [...testsData].sort((a, b) => a.date.localeCompare(b.date));
+      if (!sortedTests.length) {
+        upcomingBox.innerHTML = '<span class="text-xs text-slate-400 italic">No scheduled tests</span>';
+      } else {
+        sortedTests.forEach(t => {
+          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6', title: 'Subject' };
+          const chip = document.createElement('div');
+          chip.onclick = (e) => { e.stopPropagation(); window.openEditTestModal(t.id); };
+          chip.className = 'px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/80 hover:border-slate-700 cursor-pointer flex items-center gap-2 flex-shrink-0 text-xs transition';
+          chip.innerHTML = `
+            <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color}"></span>
+            <span class="font-bold text-slate-200">${t.title}</span>
+            <span class="text-[10px] text-slate-400 font-medium">${formatClearDate(t.date)}</span>
+            <i class="fa-solid fa-pen text-[9px] text-slate-500 hover:text-blue-400 ml-1"></i>
+          `;
+          upcomingBox.appendChild(chip);
+        });
+      }
+
+      const firstDay = new Date(window.calendarYear, window.calendarMonth, 1).getDay();
+      const totalDays = new Date(window.calendarYear, window.calendarMonth + 1, 0).getDate();
+      const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'rounded-xl bg-slate-900/20';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const iso = toIsoDate(window.calendarYear, window.calendarMonth, d);
+        const dayTests = testsData.filter(t => t.date === iso);
+        const isToday = iso === todayIso;
+
+        const cell = document.createElement('div');
+        cell.onclick = () => window.openAddTestModal(iso);
+        cell.className = `p-1 rounded-xl border flex flex-col justify-between transition cursor-pointer overflow-hidden ${
+          isToday ? 'border-blue-500 bg-blue-600/10' : 'border-slate-800/60 hover:border-blue-500/50 bg-slate-900/40'
+        }`;
+
+        const pills = dayTests.map(t => {
+          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
+          return `
+            <div onclick="event.stopPropagation(); window.openEditTestModal('${t.id}')" class="text-[9px] font-bold truncate px-1.5 py-0.5 rounded hover:brightness-125 transition flex items-center justify-between gap-1" style="background:${sub.color}25; color:${sub.color}">
+              <span class="truncate">${t.title}</span>
+              <i class="fa-solid fa-pen text-[7px] opacity-70"></i>
+            </div>
+          `;
+        }).join('');
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold ${isToday ? 'text-blue-400' : 'text-slate-400'}">${d}</span>
+            <span class="text-[9px] text-slate-600 opacity-0 hover:opacity-100">+</span>
+          </div>
+          <div class="space-y-0.5 overflow-y-auto custom-scrollbar max-h-16">${pills}</div>
+        `;
+        grid.appendChild(cell);
+      }
+    };
+
+    window.switchMainView = function(view) {
+      activeMainView = view;
+      if (view === 'lessons') {
+        ensureActiveSubject();
+        renderSubjects();
+      }
+      applyMainViewState();
+      if (view === 'home') window.renderCalendar();
+      else if (view === 'lessons') renderLessons();
+      else if (view === 'classroom') renderClassroomView();
+    };
+
+    window.openAddTestModal = (dateStr) => {
+      document.getElementById('editingTestId').value = '';
+      document.getElementById('testTitle').value = '';
+      document.getElementById('testModalTitle').innerText = 'New Test or Quiz';
+      document.getElementById('deleteTestBtn').classList.add('hidden');
+      document.getElementById('saveTestBtn').innerText = 'Save';
+
+      if (dateStr) document.getElementById('testDate').value = dateStr;
+      else document.getElementById('testDate').valueAsDate = new Date();
+
+      document.getElementById('testModal').classList.remove('hidden');
+    };
+
+    window.openEditTestModal = (testId) => {
+      const t = testsData.find(item => item.id === testId);
+      if (!t) return;
+
+      document.getElementById('editingTestId').value = t.id;
+      document.getElementById('testTitle').value = t.title;
+      document.getElementById('testDate').value = t.date;
+      document.getElementById('testSubjectSelect').value = t.subjectId;
+
+      document.getElementById('testModalTitle').innerText = 'Edit Test / Quiz';
+      document.getElementById('deleteTestBtn').classList.remove('hidden');
+      document.getElementById('saveTestBtn').innerText = 'Update';
+
+      document.getElementById('testModal').classList.remove('hidden');
+    };
+
+    window.openAddLessonModal = () => {
+      document.getElementById('editingLessonId').value = '';
+      document.getElementById('lessonTitle').value = '';
+      document.getElementById('lessonContent').value = '';
+      document.getElementById('lessonHomework').value = '';
+      window.clearPrivateLessonImages();
+      document.getElementById('lessonDate').valueAsDate = new Date();
+      document.getElementById('lessonModal').classList.remove('hidden');
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+    window.openAddSubjectModal = () => document.getElementById('subjectModal').classList.remove('hidden');
+
+    window.changeCalendarMonth = (delta) => { window.calendarMonth += delta; window.renderCalendar(); };
+    window.goToCurrentMonth = () => { window.calendarYear = now.getFullYear(); window.calendarMonth = now.getMonth(); window.renderCalendar(); };
+
     function applyMainViewState() {
       const homeBtn = document.getElementById('menuBtn-home');
       const lesBtn = document.getElementById('menuBtn-lessons');
+      const classBtn = document.getElementById('menuBtn-classroom');
+
+      const mHomeBtn = document.getElementById('mobileNav-home');
+      const mLesBtn = document.getElementById('mobileNav-lessons');
+      const mClassBtn = document.getElementById('mobileNav-classroom');
+
       const lessonsSidebar = document.getElementById('lessonsSidebarSection');
+      const mobileSubjectBar = document.getElementById('mobileLessonsSubjectBar');
       const calBox = document.getElementById('calendarContainer');
       const lesBox = document.getElementById('lessonsContainer');
+      const classBox = document.getElementById('classroomContainer');
+
       const primaryBtn = document.getElementById('headerPrimaryBtn');
       const primaryText = document.getElementById('headerPrimaryBtnText');
+      primaryBtn.classList.remove('hidden');
 
-      const activeNav = 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition bg-blue-600/10 text-blue-700 dark:text-blue-400 shadow-2xs';
-      const idleNav = 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50';
+      const activeNavCls = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-blue-600/10 text-blue-400 shadow-2xs';
+      const idleNavCls = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50';
+
+      homeBtn.className = idleNavCls;
+      lesBtn.className = idleNavCls;
+      classBtn.className = idleNavCls;
+
+      mHomeBtn.className = 'flex flex-col items-center gap-0.5 text-slate-400';
+      mLesBtn.className = 'flex flex-col items-center gap-0.5 text-slate-400';
+      mClassBtn.className = 'flex flex-col items-center gap-0.5 text-slate-400';
+
+      calBox.classList.add('hidden');
+      lesBox.classList.add('hidden');
+      classBox.classList.add('hidden');
+      lessonsSidebar.classList.add('hidden');
+      mobileSubjectBar.classList.add('hidden');
 
       if (activeMainView === 'home') {
-        homeBtn.className = activeNav;
-        lesBtn.className = idleNav;
-        lessonsSidebar.classList.add('hidden');
+        homeBtn.className = activeNavCls;
+        mHomeBtn.className = 'flex flex-col items-center gap-0.5 text-blue-600';
         calBox.classList.remove('hidden');
-        lesBox.classList.add('hidden');
         primaryBtn.setAttribute('onclick', 'openAddTestModal()');
         primaryText.innerText = 'New Test / Quiz';
-      } else {
-        lesBtn.className = activeNav;
-        homeBtn.className = idleNav;
+      } else if (activeMainView === 'lessons') {
+        lesBtn.className = activeNavCls;
+        mLesBtn.className = 'flex flex-col items-center gap-0.5 text-blue-600';
         lessonsSidebar.classList.remove('hidden');
+        mobileSubjectBar.classList.remove('hidden');
         lesBox.classList.remove('hidden');
-        calBox.classList.add('hidden');
         primaryBtn.setAttribute('onclick', 'openAddLessonModal()');
         primaryText.innerText = 'New Lesson';
+      } else if (activeMainView === 'classroom') {
+        classBtn.className = activeNavCls;
+        mClassBtn.className = 'flex flex-col items-center gap-0.5 text-blue-600';
+        classBox.classList.remove('hidden');
+        syncClassroomHeaderActionButton();
       }
 
       updateHeader();
     }
 
+    function updateHeader() {
+      const sub = subjectsData.find(s => s.id === activeSubjectId);
+      const title = document.getElementById('currentSubjectTitle');
+      const subtitle = document.getElementById('currentSubjectSubtitle');
+
+      if (activeMainView === 'home') {
+        title.innerText = 'Home';
+        subtitle.innerText = '• Overview & Tests';
+      } else if (activeMainView === 'lessons') {
+        title.innerText = sub ? sub.title : 'Lessons';
+        subtitle.innerText = sub ? '• Private subject lessons' : '• Create a subject to start';
+      } else {
+        title.innerText = classroomData ? classroomData.name : 'My Classroom';
+        subtitle.innerText = classroomData ? `• Code: ${classroomData.classroomId}` : '• Shared school hub';
+      }
+    }
+
+    function renderSubjects() {
+      const list = document.getElementById('subjectsList');
+      const pills = document.getElementById('mobileSubjectsPills');
+      const lSelect = document.getElementById('lessonSubjectSelect');
+      const tSelect = document.getElementById('testSubjectSelect');
+
+      list.innerHTML = '';
+      pills.innerHTML = '';
+      lSelect.innerHTML = '';
+      tSelect.innerHTML = '';
+
+      const validIds = new Set(subjectsData.map(s => s.id));
+      document.getElementById('badge-all').innerText = lessonsData.filter(l => validIds.has(l.subjectId)).length;
+
+      subjectsData.forEach(sub => {
+        const isActive = activeSubjectId === sub.id;
+        const count = lessonsData.filter(l => l.subjectId === sub.id).length;
+
+        const row = document.createElement('div');
+        row.className = 'group relative flex items-center';
+        row.innerHTML = `
+          <button onclick="selectSubject('${sub.id}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition pr-8 ${
+            isActive ? 'bg-slate-800/80 text-blue-400 font-bold' : 'text-slate-400 hover:bg-slate-800/40'
+          }">
+            <span class="flex items-center gap-2 truncate">
+              <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color}"></span>
+              <span class="truncate">${sub.title}</span>
+            </span>
+            <span class="text-[10px] text-slate-400">${count}</span>
+          </button>
+          <button onclick="handleDeletePrivateSubject('${sub.id}')" title="Delete Subject" class="absolute right-1.5 opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs p-1 transition">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        `;
+        list.appendChild(row);
+
+        const pill = document.createElement('button');
+        pill.onclick = () => selectSubject(sub.id);
+        pill.className = `px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 ${
+          isActive ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'
+        }`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${sub.title}`;
+        pills.appendChild(pill);
+
+        const o1 = document.createElement('option'); o1.value = sub.id; o1.innerText = sub.title; lSelect.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value = sub.id; o2.innerText = sub.title; tSelect.appendChild(o2);
+      });
+    }
+
+    window.selectSubject = function(id) {
+      activeSubjectId = id;
+      updateHeader();
+      renderSubjects();
+      renderLessons();
+    };
+
+    function getLessonImagesArray(l) {
+      if (Array.isArray(l.imageUrls) && l.imageUrls.length) {
+        return l.imageUrls.filter(isSafeImageUrl);
+      }
+      if (l.imageUrl && isSafeImageUrl(l.imageUrl)) {
+        return [l.imageUrl];
+      }
+      return [];
+    }
+
+    function renderLessons() {
+      const box = document.getElementById('lessonsListInner');
+      box.innerHTML = '';
+
+      if (!activeSubjectId) {
+        box.innerHTML = '<p class="text-xs text-slate-400 text-center py-12">Create a private subject to start adding lessons.</p>';
+        return;
+      }
+
+      const sub = subjectsData.find(s => s.id === activeSubjectId);
+      const items = lessonsData.filter(l => l.subjectId === activeSubjectId);
+
+      if (!items.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-12">No lessons in ${sub ? sub.title : 'this subject'} yet.</p>`;
+        return;
+      }
+
+      items.forEach(lesson => {
+        const imgs = getLessonImagesArray(lesson);
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 shadow-sm space-y-2 relative group';
+
+        let imagesGridHtml = '';
+        if (imgs.length === 1) {
+          imagesGridHtml = `
+            <div class="pt-2">
+              <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
+            </div>
+          `;
+        } else if (imgs.length > 1) {
+          const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
+          const itemsHtml = imgs.map((imgUrl, i) => `
+            <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+              <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
+            </div>
+          `).join('');
+
+          imagesGridHtml = `
+            <div class="pt-2 space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
+              <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-400">${formatClearDate(lesson.date)}</span>
+            <button onclick="handleDeletePrivateLesson('${lesson.id}')" title="Delete Lesson" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs transition">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <h3 class="text-sm font-bold text-white">${lesson.title}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
+          ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
+          ${imagesGridHtml}
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function checkUserClassroom(uid) {
+      if (unsubUserDoc) unsubUserDoc();
+      unsubUserDoc = onSnapshot(doc(db, 'artifacts', APP_ID, 'users', uid), async (userSnap) => {
+        if (userSnap.exists()) {
+          const data = userSnap.data();
+          let ids = Array.isArray(data.classroomIds) ? data.classroomIds : [];
+          if (!ids.length && data.classroomId) {
+            ids = [data.classroomId];
+          }
+          userJoinedClassrooms = ids;
+        } else {
+          userJoinedClassrooms = [];
+        }
+
+        await fetchAllClassroomDetails();
+
+        const userSnapLatest = userSnap.exists() ? userSnap.data() : {};
+        const preferredActive = userSnapLatest.activeClassroomId;
+        if (preferredActive && userJoinedClassrooms.includes(preferredActive)) {
+          userJoinedClassroomId = preferredActive;
+        } else if (userJoinedClassrooms.length) {
+          userJoinedClassroomId = userJoinedClassrooms[0];
+        } else {
+          userJoinedClassroomId = null;
+        }
+
+        if (userJoinedClassroomId) {
+          listenToClassroom(userJoinedClassroomId);
+        } else {
+          if (unsubClassroom) { unsubClassroom(); unsubClassroom = null; }
+          if (unsubClassroomLessons) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+          classroomData = null;
+          classroomLessonsData = [];
+          updateHeader();
+          renderClassroomView();
+        }
+      });
+    }
+
+    async function fetchAllClassroomDetails() {
+      allClassroomDetailsMap = {};
+      const existingIds = [];
+      const staleIds = [];
+
+      for (const cid of userJoinedClassrooms) {
+        try {
+          const cSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', cid));
+          if (cSnap.exists()) {
+            allClassroomDetailsMap[cid] = { id: cid, ...cSnap.data() };
+            existingIds.push(cid);
+          } else {
+            staleIds.push(cid);
+          }
+        } catch (_) {
+          existingIds.push(cid);
+        }
+      }
+
+      if (staleIds.length && currentUser) {
+        userJoinedClassrooms = existingIds;
+        try {
+          for (const sid of staleIds) {
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+              classroomIds: arrayRemove(sid)
+            });
+          }
+          const nextActive = existingIds.length ? existingIds[0] : '';
+          await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+            activeClassroomId: nextActive
+          }, { merge: true });
+        } catch (_) {}
+      }
+    }
+
+    function listenToClassroom(classroomId) {
+      if (unsubClassroom) unsubClassroom();
+      if (unsubClassroomLessons) unsubClassroomLessons();
+
+      unsubClassroom = onSnapshot(doc(db, 'artifacts', APP_ID, 'classrooms', classroomId), async (snap) => {
+        if (snap.exists()) {
+          classroomData = snap.data();
+          allClassroomDetailsMap[classroomId] = { id: classroomId, ...classroomData };
+          const cSubs = classroomData.subjects || [];
+          if (window.activeClassroomSubjectId !== 'all' && !cSubs.some(s => s.id === window.activeClassroomSubjectId)) {
+            window.activeClassroomSubjectId = 'all';
+          }
+          updateHeader();
+          renderClassroomView();
+        } else {
+          // Classroom was deleted for everyone: remove from joined classrooms and menu immediately
+          userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== classroomId);
+          delete allClassroomDetailsMap[classroomId];
+          if (unsubClassroomLessons) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+          classroomLessonsData = [];
+
+          if (currentUser) {
+            const nextId = userJoinedClassrooms.length ? userJoinedClassrooms[0] : null;
+            userJoinedClassroomId = nextId;
+            classroomData = nextId ? (allClassroomDetailsMap[nextId] || null) : null;
+            try {
+              await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+                classroomIds: arrayRemove(classroomId),
+                activeClassroomId: nextId || ''
+              });
+            } catch (_) {}
+            if (nextId) {
+              listenToClassroom(nextId);
+            }
+          } else {
+            userJoinedClassroomId = null;
+            classroomData = null;
+          }
+
+          window.activeClassroomSubjectId = 'all';
+          openClassroomMenuHub();
+          updateHeader();
+          renderClassroomView();
+        }
+      });
+
+      unsubClassroomLessons = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'lessons'), orderBy('createdAt', 'desc')), (snap) => {
+        classroomLessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderClassroomView();
+      });
+    }
+
+    window.openClassroomMenuHub = function() {
+      document.getElementById('classroomMenuHub').classList.remove('hidden');
+      document.getElementById('activeClassroomCard').classList.add('hidden');
+      syncClassroomHeaderActionButton();
+    };
+
+    window.enterActiveClassroomFeed = function() {
+      if (!userJoinedClassroomId || !classroomData) return;
+      document.getElementById('classroomMenuHub').classList.add('hidden');
+      document.getElementById('activeClassroomCard').classList.remove('hidden');
+      syncClassroomHeaderActionButton();
+    };
+
+    window.switchActiveUserClassroom = async function(classroomId) {
+      if (!currentUser || !userJoinedClassrooms.includes(classroomId)) return;
+      const cSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', classroomId));
+      if (!cSnap.exists()) {
+        userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== classroomId);
+        delete allClassroomDetailsMap[classroomId];
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+          classroomIds: arrayRemove(classroomId)
+        });
+        renderClassroomView();
+        return;
+      }
+
+      userJoinedClassroomId = classroomId;
+      try {
+        await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), { activeClassroomId: classroomId }, { merge: true });
+        listenToClassroom(classroomId);
+        enterActiveClassroomFeed();
+      } catch (err) {
+        alert('Failed to switch classroom: ' + err.message);
+      }
+    };
+
+    window.selectClassroomSubject = function(subjectId) {
+      window.activeClassroomSubjectId = subjectId;
+      renderClassroomView();
+    };
+
+    function renderClassroomSubjectsBar(isOwner, approvedLessons) {
+      const pillsBox = document.getElementById('classroomSubjectsPills');
+      const addSubBtn = document.getElementById('ownerAddClassSubjectBtn');
+      if (!pillsBox || !classroomData) return;
+
+      addSubBtn.classList.toggle('hidden', !isOwner);
+
+      const classSubjects = classroomData.subjects || [];
+      pillsBox.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      const isAll = window.activeClassroomSubjectId === 'all';
+      allBtn.onclick = () => window.selectClassroomSubject('all');
+      allBtn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
+        isAll ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:bg-slate-700/80'
+      }`;
+      allBtn.innerHTML = `<span>All Subjects</span><span class="text-[10px] opacity-80 font-bold px-1.5 py-0.2 rounded-full bg-slate-900/50">${approvedLessons.length}</span>`;
+      pillsBox.appendChild(allBtn);
+
+      classSubjects.forEach(sub => {
+        const active = window.activeClassroomSubjectId === sub.id;
+        const count = approvedLessons.filter(l => l.subjectId === sub.id).length;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-center gap-1 flex-shrink-0';
+
+        const btn = document.createElement('button');
+        btn.onclick = () => window.selectClassroomSubject(sub.id);
+        btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
+          active ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:bg-slate-700/80'
+        }`;
+        btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color || '#3b82f6'}"></span><span>${sub.title}</span><span class="text-[10px] opacity-80 font-bold px-1.5 py-0.2 rounded-full bg-slate-900/50">${count}</span>`;
+        wrapper.appendChild(btn);
+
+        if (isOwner) {
+          const delBtn = document.createElement('button');
+          delBtn.onclick = (e) => { e.stopPropagation(); handleDeleteClassroomSubject(sub); };
+          delBtn.title = 'Delete Classroom Subject';
+          delBtn.className = 'text-slate-500 hover:text-rose-400 text-xs px-1 transition';
+          delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          wrapper.appendChild(delBtn);
+        }
+
+        pillsBox.appendChild(wrapper);
+      });
+    }
+
+    function renderClassroomView() {
+      const existingClassrooms = userJoinedClassrooms.filter(cid => Boolean(allClassroomDetailsMap[cid]));
+      const hubList = document.getElementById('hubClassroomsList');
+      const countBadge = document.getElementById('hubClassroomCountBadge');
+      hubList.innerHTML = '';
+      countBadge.innerText = existingClassrooms.length;
+
+      if (!existingClassrooms.length) {
+        hubList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 italic">You have not joined any classrooms yet.</p>';
+      } else {
+        existingClassrooms.forEach(cid => {
+          const info = allClassroomDetailsMap[cid];
+          const isActive = userJoinedClassroomId === cid;
+          const isCreator = currentUser && info.ownerUid === currentUser.uid;
+
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 flex-wrap ${
+            isActive ? 'bg-blue-600/10 border-blue-500/50' : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+          }`;
+
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-xs text-white truncate">${info.name}</span>
+                <span class="px-2 py-0.5 text-[9px] font-bold rounded-full ${isCreator ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Creator' : 'Member'}</span>
+                ${isActive ? '<span class="px-2 py-0.5 text-[9px] font-bold rounded-full bg-blue-600/20 text-blue-400">Active</span>' : ''}
+              </div>
+              <p class="text-[10px] text-slate-400 font-mono mt-0.5">Code: ${info.classroomId || cid}</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
+              <button onclick="switchActiveUserClassroom('${cid}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                isActive ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+              } transition">
+                ${isActive ? 'Enter' : 'Switch'}
+              </button>
+              <button onclick="leaveClassroomById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                Leave
+              </button>
+              ${isCreator ? `
+                <button onclick="deleteClassroomForEveryoneById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 transition">
+                  Delete for Everyone
+                </button>
+              ` : ''}
+            </div>
+          `;
+          hubList.appendChild(card);
+        });
+      }
+
+      if (!userJoinedClassroomId || !classroomData) {
+        document.getElementById('classroomMenuHub').classList.remove('hidden');
+        document.getElementById('activeClassroomCard').classList.add('hidden');
+        syncClassroomHeaderActionButton();
+        return;
+      }
+
+      syncClassroomHeaderActionButton();
+
+      document.getElementById('classroomNameTitle').innerText = classroomData.name;
+      document.getElementById('classroomCodeDisplay').innerText = classroomData.classroomId;
+
+      const isOwner = currentUser && (classroomData.ownerUid === currentUser.uid);
+      document.getElementById('classroomRoleBadge').innerText = isOwner ? 'Creator' : 'Member';
+      document.getElementById('deleteClassroomBtn').classList.toggle('hidden', !isOwner);
+
+      const pendingList = document.getElementById('pendingApprovalsList');
+      const banner = document.getElementById('pendingApprovalsBanner');
+      const pendingLessons = classroomLessonsData.filter(l => l.status === 'pending');
+
+      if (isOwner && pendingLessons.length) {
+        banner.classList.remove('hidden');
+        document.getElementById('pendingCountBadge').innerText = pendingLessons.length;
+        pendingList.innerHTML = '';
+
+        pendingLessons.forEach(p => {
+          const sub = (classroomData.subjects || []).find(s => s.id === p.subjectId);
+          const item = document.createElement('div');
+          item.className = 'p-3 bg-slate-900 rounded-xl flex items-center justify-between gap-2 text-xs border border-slate-800';
+          item.innerHTML = `
+            <div class="min-w-0">
+              <p class="font-bold text-white truncate">${p.title} <span class="text-[10px] font-normal text-slate-400">• ${sub ? sub.title : 'Subject'} • by ${p.authorName}</span></p>
+              <p class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">${p.content}</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button onclick="approveClassroomLesson('${p.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-[10px]">Approve</button>
+              <button onclick="rejectClassroomLesson('${p.id}')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-lg text-[10px]">Reject</button>
+            </div>
+          `;
+          pendingList.appendChild(item);
+        });
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const approvedAll = classroomLessonsData.filter(l => l.status === 'approved');
+      renderClassroomSubjectsBar(isOwner, approvedAll);
+
+      const feed = document.getElementById('classroomLessonsFeed');
+      feed.innerHTML = '';
+      
+      const classSubjects = classroomData.subjects || [];
+      const visibleSubjects = window.activeClassroomSubjectId === 'all'
+        ? classSubjects
+        : classSubjects.filter(s => s.id === window.activeClassroomSubjectId);
+
+      let totalRenderedCount = 0;
+
+      visibleSubjects.forEach(sub => {
+        const subLessons = approvedAll.filter(l => l.subjectId === sub.id);
+        if (window.activeClassroomSubjectId !== 'all' || subLessons.length > 0) {
+          totalRenderedCount += subLessons.length;
+
+          const section = document.createElement('div');
+          section.className = 'space-y-3 bg-slate-950/50 border border-slate-800/60 rounded-2xl p-4 sm:p-5';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between pb-2 border-b border-slate-800/60';
+          header.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${sub.color || '#3b82f6'}"></span>
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider">${sub.title}</h4>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">${subLessons.length}</span>
+            </div>
+          `;
+          section.appendChild(header);
+
+          const listContainer = document.createElement('div');
+          listContainer.className = 'space-y-3';
+
+          if (!subLessons.length) {
+            listContainer.innerHTML = `<p class="text-xs text-slate-500 italic py-3 text-center">No lessons in ${sub.title} yet.</p>`;
+          } else {
+            subLessons.forEach(l => {
+              const canDelete = isOwner || (currentUser && currentUser.uid === l.authorUid);
+              const imgs = getLessonImagesArray(l);
+
+              const card = document.createElement('div');
+              card.className = 'bg-slate-900/90 border border-slate-800/80 rounded-2xl p-4 shadow-sm space-y-2 relative group';
+
+              let imagesGridHtml = '';
+              if (imgs.length === 1) {
+                imagesGridHtml = `
+                  <div class="pt-2">
+                    <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
+                  </div>
+                `;
+              } else if (imgs.length > 1) {
+                const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
+                const itemsHtml = imgs.map((imgUrl, i) => `
+                  <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
+                  </div>
+                `).join('');
+
+                imagesGridHtml = `
+                  <div class="pt-2 space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
+                    <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
+                  </div>
+                `;
+              }
+
+              card.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-blue-400">${formatClearDate(l.date)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-medium text-slate-400">by ${l.authorName}</span>
+                    ${canDelete ? `
+                      <button onclick="handleDeleteClassroomLesson('${l.id}')" title="Delete Lesson" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs transition">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+                <h4 class="text-sm font-bold text-white">${l.title}</h4>
+                <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">${l.content}</p>
+                ${imagesGridHtml}
+              `;
+              listContainer.appendChild(card);
+            });
+          }
+
+          section.appendChild(listContainer);
+          feed.appendChild(section);
+        }
+      });
+
+      if (totalRenderedCount === 0 && window.activeClassroomSubjectId === 'all') {
+        feed.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">No approved lessons in this classroom yet.</p>';
+      }
+    }
+
+    window.openCreateClassroomModal = () => {
+      document.getElementById('newClassroomName').value = '';
+      document.getElementById('newClassroomApproval').checked = false;
+      document.getElementById('createClassroomModal').classList.remove('hidden');
+    };
+
+    window.openAddClassroomSubjectModal = () => {
+      if (!currentUser || !classroomData || classroomData.ownerUid !== currentUser.uid) return;
+      document.getElementById('newClassSubjectTitle').value = '';
+      document.getElementById('classroomSubjectModal').classList.remove('hidden');
+    };
+
+    window.handleCreateClassroomSubject = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !userJoinedClassroomId || !classroomData || classroomData.ownerUid !== currentUser.uid) return;
+
+      const title = document.getElementById('newClassSubjectTitle').value.trim();
+      const color = document.getElementById('newClassSubjectColor').value;
+      if (!title) return;
+
+      const subObj = {
+        id: 'csub_' + Date.now().toString(36),
+        title,
+        color
+      };
+
+      try {
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          subjects: arrayUnion(subObj)
+        });
+        window.activeClassroomSubjectId = subObj.id;
+        closeModal('classroomSubjectModal');
+      } catch (err) {
+        alert('Failed to add classroom subject: ' + err.message);
+      }
+    };
+
+    window.handleDeleteClassroomSubject = async function(subObj) {
+      if (!currentUser || !userJoinedClassroomId || !classroomData || classroomData.ownerUid !== currentUser.uid) return;
+      if (!confirm(`Delete classroom subject "${subObj.title}"?`)) return;
+
+      try {
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          subjects: arrayRemove(subObj)
+        });
+        if (window.activeClassroomSubjectId === subObj.id) {
+          window.activeClassroomSubjectId = 'all';
+        }
+      } catch (err) {
+        alert('Failed to delete subject: ' + err.message);
+      }
+    };
+
+    window.openJoinClassroomModal = () => {
+      document.getElementById('joinClassroomCodeInput').value = '';
+      document.getElementById('joinClassroomModal').classList.remove('hidden');
+    };
+
+    window.handleCreateClassroom = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const name = document.getElementById('newClassroomName').value.trim();
+      const reqApproval = document.getElementById('newClassroomApproval').checked;
+      if (!name) return;
+
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let key = 'CLASS-';
+      for (let i = 0; i < 4; i++) key += chars.charAt(Math.floor(Math.random() * chars.length));
+
+      try {
+        const defaultClassroomSubjects = [
+          { id: 'csub_math', title: 'Math', color: '#3b82f6' },
+          { id: 'csub_science', title: 'Science', color: '#10b981' }
+        ];
+
+        const payload = {
+          classroomId: key,
+          name,
+          ownerUid: currentUser.uid,
+          requireApproval: Boolean(reqApproval),
+          subjects: defaultClassroomSubjects,
+          createdAt: serverTimestamp()
+        };
+
+        await setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', key), payload);
+        allClassroomDetailsMap[key] = { id: key, ...payload };
+
+        await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+          classroomIds: arrayUnion(key),
+          activeClassroomId: key
+        }, { merge: true });
+
+        userJoinedClassroomId = key;
+        window.activeClassroomSubjectId = 'all';
+        closeModal('createClassroomModal');
+        listenToClassroom(key);
+        enterActiveClassroomFeed();
+      } catch (err) {
+        alert('Failed to create classroom: ' + err.message);
+      }
+    };
+
+    window.handleJoinClassroom = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const code = document.getElementById('joinClassroomCodeInput').value.trim().toUpperCase();
+      if (!code) return;
+
+      try {
+        const snap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', code));
+        if (!snap.exists()) {
+          alert('Classroom code not found.');
+          return;
+        }
+
+        allClassroomDetailsMap[code] = { id: code, ...snap.data() };
+
+        await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+          classroomIds: arrayUnion(code),
+          activeClassroomId: code
+        }, { merge: true });
+
+        userJoinedClassroomId = code;
+        window.activeClassroomSubjectId = 'all';
+        closeModal('joinClassroomModal');
+        listenToClassroom(code);
+        enterActiveClassroomFeed();
+      } catch (err) {
+        alert('Failed to join classroom: ' + err.message);
+      }
+    };
+
+    window.leaveClassroomById = async function(targetId) {
+      if (!currentUser || !targetId) return;
+      const info = allClassroomDetailsMap[targetId];
+      const label = info ? `"${info.name}"` : 'this classroom';
+      if (!confirm(`Leave ${label}?`)) return;
+
+      try {
+        if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
+        if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+
+        userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
+        const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
+
+        if (userJoinedClassroomId === targetId) {
+          userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
+          classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
+          classroomLessonsData = [];
+        }
+
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+          classroomIds: arrayRemove(targetId),
+          activeClassroomId: userJoinedClassroomId || ''
+        });
+
+        if (userJoinedClassroomId && !unsubClassroom) {
+          listenToClassroom(userJoinedClassroomId);
+        }
+
+        if (!userJoinedClassroomId) {
+          openClassroomMenuHub();
+        }
+        updateHeader();
+        renderClassroomView();
+      } catch (err) {
+        alert('Failed to leave classroom: ' + err.message);
+      }
+    };
+
+    window.handleLeaveClassroom = async function() {
+      if (!userJoinedClassroomId) return;
+      await window.leaveClassroomById(userJoinedClassroomId);
+    };
+
+    async function purgeClassroomForEveryone(targetId) {
+      try {
+        const lessonsSnap = await getDocs(collection(db, 'artifacts', APP_ID, 'classrooms', targetId, 'lessons'));
+        for (const lessonDoc of lessonsSnap.docs) {
+          await deleteDoc(lessonDoc.ref);
+        }
+      } catch (_) {}
+
+      await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId));
+
+      try {
+        const usersSnap = await getDocs(collection(db, 'artifacts', APP_ID, 'users'));
+        for (const uDoc of usersSnap.docs) {
+          const uData = uDoc.data();
+          const uIds = Array.isArray(uData.classroomIds) ? uData.classroomIds : [];
+          if (uIds.includes(targetId) || uData.activeClassroomId === targetId || uData.classroomId === targetId) {
+            const nextIds = uIds.filter(id => id !== targetId);
+            const updates = {
+              classroomIds: arrayRemove(targetId)
+            };
+            if (uData.activeClassroomId === targetId) {
+              updates.activeClassroomId = nextIds.length ? nextIds[0] : '';
+            }
+            if (uData.classroomId === targetId) {
+              updates.classroomId = nextIds.length ? nextIds[0] : '';
+            }
+            await updateDoc(uDoc.ref, updates);
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.deleteClassroomForEveryoneById = async function(targetId) {
+      if (!currentUser || !targetId) return;
+      const info = allClassroomDetailsMap[targetId] || (userJoinedClassroomId === targetId ? classroomData : null);
+      if (!info || info.ownerUid !== currentUser.uid) return;
+
+      if (!confirm(`Delete "${info.name}" for everyone? This permanently deletes the classroom and removes it from all members.`)) return;
+
+      try {
+        if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
+        if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+
+        await purgeClassroomForEveryone(targetId);
+
+        userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
+        delete allClassroomDetailsMap[targetId];
+        const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
+
+        if (userJoinedClassroomId === targetId) {
+          userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
+          classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
+          classroomLessonsData = [];
+        }
+
+        if (userJoinedClassroomId && !unsubClassroom) {
+          listenToClassroom(userJoinedClassroomId);
+        }
+
+        openClassroomMenuHub();
+        updateHeader();
+        renderClassroomView();
+      } catch (err) {
+        alert('Failed to delete classroom for everyone: ' + err.message);
+      }
+    };
+
+    window.handleDeleteClassroom = async function() {
+      if (!userJoinedClassroomId) return;
+      await window.deleteClassroomForEveryoneById(userJoinedClassroomId);
+    };
+
+    window.openAddClassroomLessonModal = function(preselectedSubjectId = null) {
+      if (!classroomData) return;
+      const select = document.getElementById('classLessonSubjectSelect');
+      select.innerHTML = '';
+      const list = (classroomData.subjects && classroomData.subjects.length)
+        ? classroomData.subjects
+        : [{ id: 'general', title: 'General' }];
+      list.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.innerText = s.title;
+        select.appendChild(opt);
+      });
+
+      if (preselectedSubjectId && list.some(s => s.id === preselectedSubjectId)) {
+        select.value = preselectedSubjectId;
+      }
+
+      const isOwner = currentUser && currentUser.uid === classroomData.ownerUid;
+      const needsApproval = !isOwner && Boolean(classroomData.requireApproval);
+      document.getElementById('classroomLessonApprovalHint').innerText = needsApproval
+        ? 'The classroom creator enabled approval: your lesson will be sent for approval before appearing to the class.'
+        : 'Your lesson will be published directly to the selected subject.';
+      document.getElementById('submitClassroomLessonBtn').innerText = needsApproval ? 'Send for Approval' : 'Publish Lesson';
+
+      document.getElementById('classLessonTitle').value = '';
+      document.getElementById('classLessonContent').value = '';
+      window.clearClassroomLessonImages();
+      document.getElementById('classLessonDate').valueAsDate = new Date();
+      document.getElementById('classroomLessonModal').classList.remove('hidden');
+    };
+
+    window.handleSaveClassroomLesson = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !userJoinedClassroomId || !classroomData) return;
+
+      const isOwner = currentUser.uid === classroomData.ownerUid;
+      const status = (isOwner || !classroomData.requireApproval) ? 'approved' : 'pending';
+      const imagesToSave = [...window.classroomFormImages];
+
+      try {
+        await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons'), {
+          subjectId: document.getElementById('classLessonSubjectSelect').value,
+          date: document.getElementById('classLessonDate').value,
+          title: document.getElementById('classLessonTitle').value.trim(),
+          content: document.getElementById('classLessonContent').value.trim(),
+          imageUrls: imagesToSave,
+          authorUid: currentUser.uid,
+          authorName: currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Classmate'),
+          status,
+          createdAt: serverTimestamp()
+        });
+
+        closeModal('classroomLessonModal');
+      } catch (err) {
+        alert('Failed to post lesson: ' + err.message);
+      }
+    };
+
+    window.handleDeleteClassroomLesson = async function(id) {
+      if (!confirm('Delete this classroom lesson?')) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', id));
+      } catch (err) {
+        alert('Failed to delete lesson: ' + err.message);
+      }
+    };
+
+    window.approveClassroomLesson = async function(id) {
+      await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', id), { status: 'approved' });
+    };
+
+    window.rejectClassroomLesson = async function(id) {
+      await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', id));
+    };
+
+    window.copyClassroomCode = function() {
+      if (classroomData) {
+        navigator.clipboard.writeText(classroomData.classroomId);
+        alert('Classroom code copied!');
+      }
+    };
+
+    window.handleCreateSubject = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const docRef = await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'subjects'), {
+        title: document.getElementById('newSubjectTitle').value.trim(),
+        color: document.getElementById('newSubjectColor').value,
+        createdAt: serverTimestamp()
+      });
+      activeSubjectId = docRef.id;
+      closeModal('subjectModal');
+    };
+
+    window.handleDeletePrivateSubject = async function(subjectId) {
+      if (!currentUser) return;
+      const sub = subjectsData.find(s => s.id === subjectId);
+      if (!confirm(`Delete private subject "${sub ? sub.title : ''}" and its associated lessons?`)) return;
+
+      try {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'subjects', subjectId));
+        const relatedLessons = lessonsData.filter(l => l.subjectId === subjectId);
+        for (const l of relatedLessons) {
+          await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', l.id));
+        }
+      } catch (err) {
+        alert('Failed to delete subject: ' + err.message);
+      }
+    };
+
+    window.handleSaveLesson = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const imagesToSave = [...window.privateFormImages];
+
+      await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons'), {
+        subjectId: document.getElementById('lessonSubjectSelect').value,
+        date: document.getElementById('lessonDate').value,
+        title: document.getElementById('lessonTitle').value.trim(),
+        content: document.getElementById('lessonContent').value.trim(),
+        homework: document.getElementById('lessonHomework').value.trim() || null,
+        imageUrls: imagesToSave,
+        createdAt: serverTimestamp()
+      });
+      closeModal('lessonModal');
+    };
+
+    window.handleDeletePrivateLesson = async function(lessonId) {
+      if (!currentUser) return;
+      if (!confirm('Delete this private lesson?')) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', lessonId));
+      } catch (err) {
+        alert('Failed to delete lesson: ' + err.message);
+      }
+    };
+
+    window.handleSaveTest = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const testId = document.getElementById('editingTestId').value;
+      const payload = {
+        subjectId: document.getElementById('testSubjectSelect').value,
+        date: document.getElementById('testDate').value,
+        title: document.getElementById('testTitle').value.trim()
+      };
+
+      try {
+        if (testId) {
+          await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId), payload);
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests'), payload);
+        }
+        closeModal('testModal');
+      } catch (err) {
+        alert('Failed to save test: ' + err.message);
+      }
+    };
+
+    window.handleDeleteTest = async function() {
+      if (!currentUser) return;
+      const testId = document.getElementById('editingTestId').value;
+      if (!testId) return;
+      if (!confirm('Delete this test or quiz from your calendar?')) return;
+
+      try {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId));
+        closeModal('testModal');
+      } catch (err) {
+        alert('Failed to delete test: ' + err.message);
+      }
+    };
+
+    window.switchAuthTab = function(mode) {
+      authMode = mode;
+      document.getElementById('nameFieldGroup').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('authSubmitBtn').innerText = mode === 'signup' ? 'Sign Up' : 'Sign In';
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value;
+
+      try {
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        const errBox = document.getElementById('authError');
+        document.getElementById('authErrorMsg').innerText = err.message;
+        errBox.classList.remove('hidden');
+      }
+    };
+
+    window.openSignOutModal = () => document.getElementById('signOutModal').classList.remove('hidden');
+    window.confirmSignOut = () => { closeModal('signOutModal'); signOut(auth); };
+
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       if (user) {
-        syncRegisteredAccount(user).catch(() => {});
         const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
         localStorage.setItem(SESSION_KEY, JSON.stringify({ uid: user.uid, name: displayName, email: user.email || '' }));
 
@@ -770,876 +2173,41 @@
 
         activeMainView = 'home';
         applyMainViewState();
-        setupListeners(user.uid);
-      } else {
-        localStorage.removeItem(SESSION_KEY);
+
         if (unsubSubjects) unsubSubjects();
         if (unsubLessons) unsubLessons();
         if (unsubTests) unsubTests();
+
+        unsubSubjects = onSnapshot(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'subjects'), (snap) => {
+          subjectsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          ensureActiveSubject();
+          renderSubjects();
+          updateHeader();
+          if (activeMainView === 'home') window.renderCalendar();
+          else if (activeMainView === 'lessons') renderLessons();
+        });
+
+        unsubLessons = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'lessons'), orderBy('date', 'desc')), (snap) => {
+          lessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderSubjects();
+          if (activeMainView === 'lessons') renderLessons();
+        });
+
+        unsubTests = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'tests'), orderBy('date', 'asc')), (snap) => {
+          testsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          document.getElementById('badge-tests').innerText = testsData.length;
+          if (activeMainView === 'home') window.renderCalendar();
+        });
+
+        checkUserClassroom(user.uid);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
       }
     });
 
-    function setupListeners(uid) {
-      if (unsubSubjects) unsubSubjects();
-      if (unsubLessons) unsubLessons();
-      if (unsubTests) unsubTests();
-
-      unsubSubjects = onSnapshot(collection(db, `artifacts/${APP_ID}/users/${uid}/subjects`), (snap) => {
-        subjectsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        ensureActiveSubject();
-        renderSubjects();
-        updateHeader();
-        if (activeMainView === 'home') {
-          renderCalendar();
-          renderTestsList();
-        } else {
-          renderLessons();
-        }
-      });
-
-      unsubLessons = onSnapshot(query(collection(db, `artifacts/${APP_ID}/users/${uid}/lessons`), orderBy('date', 'desc')), (snap) => {
-        lessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderSubjects();
-        if (activeMainView === 'lessons') renderLessons();
-      });
-
-      unsubTests = onSnapshot(query(collection(db, `artifacts/${APP_ID}/users/${uid}/tests`), orderBy('date', 'asc')), (snap) => {
-        testsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        document.getElementById('badge-tests').innerText = testsData.length;
-        if (activeMainView === 'home') {
-          renderCalendar();
-          renderTestsList();
-        }
-      });
-    }
-
-    window.switchAuthTab = function(mode) {
-      authMode = mode;
-      const signIn = document.getElementById('tabSignIn');
-      const signUp = document.getElementById('tabSignUp');
-      const nameGroup = document.getElementById('nameFieldGroup');
-      const magicGroup = document.getElementById('magicLinkGroup');
-      const optionalPassLabel = document.getElementById('optionalPassLabel');
-      const passwordInput = document.getElementById('authPassword');
-      const btn = document.getElementById('authSubmitBtn');
-      clearAuthNotices();
-
-      const activeCls = 'flex-1 py-1.5 rounded-md transition text-slate-900 dark:text-white bg-white dark:bg-slate-700 font-semibold shadow-xs';
-      const idleCls = 'flex-1 py-1.5 rounded-md transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-
-      signIn.className = mode === 'signin' ? activeCls : idleCls;
-      signUp.className = mode === 'signup' ? activeCls : idleCls;
-
-      nameGroup.classList.toggle('hidden', mode !== 'signup');
-      document.getElementById('authName').required = (mode === 'signup');
-
-      magicGroup.classList.toggle('hidden', mode !== 'signin');
-      optionalPassLabel.classList.toggle('hidden', mode !== 'signin');
-      passwordInput.required = (mode === 'signup');
-
-      btn.querySelector('span').innerText = mode === 'signin' ? 'Sign In with Password' : 'Create Account';
-    };
-
-    window.sendPasswordlessLink = async function() {
-      const email = normalizeEmail(document.getElementById('authEmail').value);
-      clearAuthNotices();
-
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showAuthError('Enter a valid email address first.');
-        return;
-      }
-
-      const btn = document.getElementById('sendMagicLinkBtn');
-      btn.disabled = true;
-
-      const currentUrl = window.location.origin + window.location.pathname;
-
-      const actionCodeSettings = {
-        url: currentUrl,
-        handleCodeInApp: true
-      };
-
-      try {
-        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
-        window.localStorage.setItem(EMAIL_LINK_STORAGE_KEY, email);
-        showAuthInfo(`Sign-in link sent to ${email}. Open the link in your inbox (or spam folder) to sign in.`);
-      } catch (err) {
-        console.error('Error sending sign-in link:', err);
-        showAuthError(err.message.replace('Firebase: ', ''));
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    async function completeMagicLinkSignIn() {
-      if (!isSignInWithEmailLink(auth, window.location.href)) {
-        return;
-      }
-
-      document.getElementById('authScreen').classList.remove('hidden');
-      showAuthInfo('Verifying your sign-in link...');
-
-      let email = window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY);
-      if (!email) {
-        email = window.prompt('Please confirm your email address to complete sign-in:');
-      }
-
-      if (!email) {
-        showAuthError('Email confirmation is required to complete sign-in.');
-        return;
-      }
-
-      try {
-        const cleanEmail = normalizeEmail(email);
-        const cred = await signInWithEmailLink(auth, cleanEmail, window.location.href);
-        window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
-        window.history.replaceState({}, document.title, window.location.pathname);
-        await syncRegisteredAccount(cred.user).catch(() => {});
-        clearAuthNotices();
-      } catch (err) {
-        console.error('Magic link sign-in failed:', err);
-        showAuthError(err.message.replace('Firebase: ', ''));
-      }
-    }
-
-    window.handleAuthSubmit = async function(e) {
-      e.preventDefault();
-      const email = normalizeEmail(document.getElementById('authEmail').value);
-      const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('authName').value.trim();
-      clearAuthNotices();
-
-      try {
-        if (authMode === 'signup') {
-          if (!password || password.length < 6) {
-            showAuthError('Password must be at least 6 characters.');
-            return;
-          }
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          if (name) {
-            await updateProfile(cred.user, { displayName: name });
-            document.getElementById('userNameDisplay').innerText = name;
-            document.getElementById('userAvatar').innerText = name.slice(0, 1).toUpperCase();
-          }
-          await syncRegisteredAccount(cred.user);
-          return;
-        }
-
-        if (!password) {
-          showAuthError('Enter your password or click "Send Sign-In Link" above for passwordless login.');
-          return;
-        }
-
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        await syncRegisteredAccount(cred.user);
-      } catch (err) {
-        showAuthError(err.message.replace('Firebase: ', ''));
-      }
-    };
-
-    window.openSignOutModal = () => document.getElementById('signOutModal').classList.remove('hidden');
-    window.confirmSignOut = () => {
-      localStorage.removeItem(SESSION_KEY);
-      closeModal('signOutModal');
-      signOut(auth);
-    };
-
-    window.switchMainView = function(view) {
-      activeMainView = view;
-      if (view === 'lessons') {
-        ensureActiveSubject();
-        renderSubjects();
-      }
-      applyMainViewState();
-      if (view === 'home') {
-        renderCalendar();
-        renderTestsList();
-      } else {
-        renderLessons();
-      }
-    };
-
-    function updateHeader() {
-      const sub = subjectsData.find(s => s.id === activeSubjectId);
-      const title = document.getElementById('currentSubjectTitle');
-      const subtitle = document.getElementById('currentSubjectSubtitle');
-
-      if (activeMainView === 'home') {
-        title.innerText = 'Home';
-        subtitle.innerText = '• Tests & quizzes';
-      } else {
-        title.innerText = sub ? sub.title : 'Lessons';
-        subtitle.innerText = sub ? '• Private subject lessons' : '• Create a subject to start';
-      }
-    }
-
-    window.previewSelectedFile = function(input) {
-      const file = input.files[0];
-      if (!file) return;
-      pendingFileObj = file;
-      existingAttachmentData = null;
-      document.getElementById('filePreviewName').innerText = file.name;
-      document.getElementById('fileSizeLabel').innerText = formatFileSize(file.size);
-      document.getElementById('filePreviewContainer').classList.remove('hidden');
-    };
-
-    window.removeSelectedFile = function() {
-      pendingFileObj = null;
-      existingAttachmentData = null;
-      document.getElementById('lessonFileInput').value = '';
-      document.getElementById('fileSizeLabel').innerText = '';
-      document.getElementById('filePreviewContainer').classList.add('hidden');
-      setUploadStatus('', false);
-    };
-
-    async function uploadAttachmentFile(file) {
-      setUploadStatus(`Uploading ${file.name} (${formatFileSize(file.size)})...`, true);
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-      const res = await fetch(
-        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`,
-        { method: "POST", body: formData }
-      );
-      const data = await res.json();
-      if (!res.ok || !data.secure_url) {
-        throw new Error(data.error?.message || "Cloudinary upload failed.");
-      }
-
-      return {
-        name: file.name,
-        type: file.type || "application/octet-stream",
-        size: file.size,
-        url: data.secure_url
-      };
-    }
-
-    function renderSubjects() {
-      const list = document.getElementById('subjectsList');
-      const lSelect = document.getElementById('lessonSubjectSelect');
-      const tSelect = document.getElementById('testSubjectSelect');
-      list.innerHTML = '';
-      lSelect.innerHTML = '';
-      tSelect.innerHTML = '';
-
-      const validIds = new Set(subjectsData.map(s => s.id));
-      document.getElementById('badge-all').innerText = lessonsData.filter(l => validIds.has(l.subjectId)).length;
-
-      if (!subjectsData.length) {
-        list.innerHTML = '<p class="px-2.5 py-2 text-[11px] text-slate-500 dark:text-slate-400">No subjects yet. Click + Add.</p>';
-        return;
-      }
-
-      subjectsData.forEach(sub => {
-        const isActive = activeSubjectId === sub.id;
-        const count = lessonsData.filter(l => l.subjectId === sub.id).length;
-        const row = document.createElement('div');
-        row.className = 'group relative flex items-center';
-
-        const btn = document.createElement('button');
-        btn.onclick = () => selectSubject(sub.id);
-        btn.className = `w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition pr-12 ${
-          isActive
-            ? 'bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-blue-400 font-semibold shadow-2xs'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-        }`;
-        btn.innerHTML = `
-          <span class="flex items-center gap-2 truncate">
-            <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color || '#3b82f6'}"></span>
-            <span class="truncate">${sub.title}</span>
-          </span>
-          <span class="text-[10px] text-slate-500 dark:text-slate-400">${count}</span>
-        `;
-
-        const colorBtn = document.createElement('button');
-        colorBtn.type = 'button';
-        colorBtn.onclick = (e) => { e.stopPropagation(); openEditSubjectColorModal(sub.id); };
-        colorBtn.title = 'Change Subject Color';
-        colorBtn.className = 'absolute right-6 opacity-80 md:opacity-0 group-hover:opacity-100 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] p-1 transition';
-        colorBtn.innerHTML = '<i class="fa-solid fa-palette"></i>';
-
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.onclick = (e) => { e.stopPropagation(); openDeleteSubjectModal(sub); };
-        del.title = 'Delete Subject';
-        del.className = 'absolute right-1.5 opacity-80 md:opacity-0 group-hover:opacity-100 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-[11px] p-1 transition';
-        del.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
-
-        row.appendChild(btn);
-        row.appendChild(colorBtn);
-        row.appendChild(del);
-        list.appendChild(row);
-
-        const o1 = document.createElement('option'); o1.value = sub.id; o1.innerText = sub.title; lSelect.appendChild(o1);
-        const o2 = document.createElement('option'); o2.value = sub.id; o2.innerText = sub.title; tSelect.appendChild(o2);
-      });
-
-      if (activeSubjectId) {
-        lSelect.value = activeSubjectId;
-      }
-    }
-
-    window.openEditSubjectColorModal = function(subId) {
-      const sub = subjectsData.find(s => s.id === subId);
-      if (!sub) return;
-      document.getElementById('editingColorSubjectId').value = sub.id;
-      document.getElementById('editingColorSubjectName').innerText = sub.title;
-      document.getElementById('editSubjectColorInput').value = sub.color || '#3b82f6';
-      document.getElementById('editSubjectColorModal').classList.remove('hidden');
-    };
-
-    window.handleUpdateSubjectColor = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const subId = document.getElementById('editingColorSubjectId').value;
-      const newColor = document.getElementById('editSubjectColorInput').value;
-      if (!subId) return;
-
-      closeModal('editSubjectColorModal');
-      try {
-        await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/subjects`, subId), {
-          color: newColor
-        });
-      } catch (err) {
-        console.error('Error updating subject color:', err);
-        alert('Could not update subject color.');
-      }
-    };
-
-    function getAttachmentSrc(f) {
-      return f ? (f.url || f.data || '') : '';
-    }
-
-    function renderLessons() {
-      const box = document.getElementById('lessonsListInner');
-      box.innerHTML = '';
-
-      if (!activeSubjectId) {
-        box.innerHTML = '<p class="text-xs text-slate-600 dark:text-slate-400 text-center py-12">Create a subject to view and add private lessons.</p>';
-        return;
-      }
-
-      const sub = subjectsData.find(s => s.id === activeSubjectId);
-      if (!sub) {
-        box.innerHTML = '<p class="text-xs text-slate-600 dark:text-slate-400 text-center py-12">Select a subject from the sidebar.</p>';
-        return;
-      }
-
-      let items = lessonsData.filter(l => l.subjectId === activeSubjectId);
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        items = items.filter(l =>
-          l.title.toLowerCase().includes(q) ||
-          l.content.toLowerCase().includes(q) ||
-          (l.homework && l.homework.toLowerCase().includes(q)) ||
-          (l.fileAttachment && l.fileAttachment.name.toLowerCase().includes(q))
-        );
-      }
-
-      carouselImages = items
-        .filter(l => l.fileAttachment && l.fileAttachment.type && l.fileAttachment.type.startsWith('image/') && getAttachmentSrc(l.fileAttachment))
-        .map(l => ({
-          src: getAttachmentSrc(l.fileAttachment),
-          title: l.title,
-          lessonId: l.id
-        }));
-
-      if (!items.length) {
-        box.innerHTML = `<p class="text-xs text-slate-600 dark:text-slate-400 text-center py-12">No lessons in ${sub.title} yet.</p>`;
-        return;
-      }
-
-      items.forEach(lesson => {
-        let fileBlock = '';
-        if (lesson.fileAttachment) {
-          const f = lesson.fileAttachment;
-          const src = getAttachmentSrc(f);
-          const sizeBadge = f.size ? `<span class="text-[10px] text-slate-500 dark:text-slate-400">(${formatFileSize(f.size)})</span>` : '';
-          if (f.type && f.type.startsWith('image/') && src) {
-            const imgIdx = carouselImages.findIndex(ci => ci.lessonId === lesson.id);
-            fileBlock = `
-              <div class="relative group/img mt-3 inline-block overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <img src="${src}" onclick="openLightboxCarousel(${imgIdx})" class="h-36 sm:h-44 rounded-xl object-cover cursor-pointer transition transform group-hover/img:scale-[1.02]">
-                <div onclick="openLightboxCarousel(${imgIdx})" class="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold cursor-pointer gap-1.5">
-                  <i class="fa-solid fa-expand"></i> View
-                </div>
-              </div>`;
-          } else if (src) {
-            fileBlock = `<a href="${src}" target="_blank" rel="noopener noreferrer" download="${f.name}" class="mt-3 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 hover:border-blue-500 transition shadow-2xs"><i class="fa-solid fa-paperclip text-slate-500 dark:text-slate-400"></i><span class="truncate max-w-[200px] sm:max-w-[220px]">${f.name}</span>${sizeBadge}</a>`;
-          }
-        }
-
-        const card = document.createElement('div');
-        card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-md shadow-slate-900/5 dark:shadow-black/35';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2 mb-2.5">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold" style="background:${sub.color}18; color:${sub.color}">${sub.title}</span>
-                <span class="text-xs font-semibold text-blue-700 dark:text-blue-400">${formatClearDate(lesson.date)}</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">${lesson.title}</h3>
-            </div>
-            <div class="flex items-center gap-1">
-              <button onclick="openEditLessonModal('${lesson.id}')" title="Update Lesson" class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"><i class="fa-solid fa-pen-to-square"></i></button>
-              <button onclick="deleteLesson('${lesson.id}')" title="Delete Lesson" class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"><i class="fa-solid fa-trash-can"></i></button>
-            </div>
-          </div>
-          <p class="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">${lesson.content}</p>
-          ${lesson.homework ? `
-            <label class="mt-3 flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-              <input type="checkbox" ${lesson.homeworkDone ? 'checked' : ''} onchange="toggleHomework('${lesson.id}', this.checked)" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0">
-              <span class="${lesson.homeworkDone ? 'line-through opacity-60' : ''}">HW: ${lesson.homework}</span>
-            </label>
-          ` : ''}
-          ${fileBlock}
-        `;
-        box.appendChild(card);
-      });
-    }
-
-    function applyZoom() {
-      const img = document.getElementById('lightboxImg');
-      const label = document.getElementById('zoomResetBtn');
-      img.style.transform = `scale(${currentZoom})`;
-      img.classList.toggle('cursor-zoom-in', currentZoom === 1);
-      img.classList.toggle('cursor-zoom-out', currentZoom > 1);
-      label.innerText = `${Math.round(currentZoom * 100)}%`;
-    }
-
-    window.resetZoom = function() {
-      currentZoom = 1;
-      const stage = document.getElementById('lightboxStage');
-      if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
-      applyZoom();
-    };
-
-    window.adjustZoom = function(delta) {
-      currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number((currentZoom + delta).toFixed(2))));
-      applyZoom();
-    };
-
-    window.toggleQuickZoom = function() {
-      if (currentZoom > 1) {
-        resetZoom();
-      } else {
-        currentZoom = 2;
-        applyZoom();
-      }
-    };
-
-    window.handleLightboxWheel = function(e) {
-      e.preventDefault();
-      adjustZoom(e.deltaY < 0 ? 0.25 : -0.25);
-    };
-
-    window.closeLightboxModal = function() {
-      resetZoom();
-      closeModal('lightboxModal');
-    };
-
-    window.openLightboxCarousel = function(index) {
-      if (!carouselImages || carouselImages.length === 0) return;
-      currentCarouselIndex = (index >= 0 && index < carouselImages.length) ? index : 0;
-      resetZoom();
-      updateCarouselDisplay();
-      document.getElementById('lightboxModal').classList.remove('hidden');
-    };
-
-    window.navigateCarousel = function(step) {
-      if (!carouselImages || carouselImages.length === 0) return;
-      currentCarouselIndex = (currentCarouselIndex + step + carouselImages.length) % carouselImages.length;
-      resetZoom();
-      updateCarouselDisplay();
-    };
-
-    function updateCarouselDisplay() {
-      const item = carouselImages[currentCarouselIndex];
-      if (!item) return;
-      document.getElementById('lightboxImg').src = item.src;
-      document.getElementById('lightboxTitle').innerText = item.title || 'Lesson Image';
-      document.getElementById('lightboxCounter').innerText = `(${currentCarouselIndex + 1} of ${carouselImages.length})`;
-
-      const prevBtn = document.getElementById('carouselPrevBtn');
-      const nextBtn = document.getElementById('carouselNextBtn');
-      if (carouselImages.length <= 1) {
-        prevBtn.classList.add('hidden');
-        nextBtn.classList.add('hidden');
-      } else {
-        prevBtn.classList.remove('hidden');
-        nextBtn.classList.remove('hidden');
-      }
-    }
-
-    window.addEventListener('keydown', (e) => {
-      const lightbox = document.getElementById('lightboxModal');
-      if (lightbox && !lightbox.classList.contains('hidden')) {
-        if (e.key === 'ArrowLeft') {
-          navigateCarousel(-1);
-        } else if (e.key === 'ArrowRight') {
-          navigateCarousel(1);
-        } else if (e.key === '+' || e.key === '=') {
-          adjustZoom(0.25);
-        } else if (e.key === '-') {
-          adjustZoom(-0.25);
-        } else if (e.key === '0') {
-          resetZoom();
-        } else if (e.key === 'Escape') {
-          closeLightboxModal();
-        }
-      }
-    });
-
-    function renderCalendar() {
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-      document.getElementById('calendarMonthLabel').innerText = new Date(calendarYear, calendarMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
-      const totalDays = new Date(calendarYear, calendarMonth + 1, 0).getDate();
-      const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
-
-      for (let i = 0; i < firstDay; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'h-16 sm:h-24 md:h-28 rounded-xl bg-slate-50/40 dark:bg-slate-950/30';
-        grid.appendChild(empty);
-      }
-
-      for (let d = 1; d <= totalDays; d++) {
-        const iso = toIsoDate(calendarYear, calendarMonth, d);
-        const dayTests = testsData.filter(t => t.date === iso);
-        const isToday = iso === todayIso;
-
-        const cell = document.createElement('div');
-        cell.onclick = () => openAddTestModal(iso);
-        cell.className = `group/cell relative h-16 sm:h-24 md:h-28 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition shadow-2xs hover:shadow-md hover:shadow-slate-900/5 dark:hover:shadow-black/30 overflow-hidden cursor-pointer ${
-          isToday
-            ? 'border-blue-500/70 bg-blue-600/5 shadow-sm shadow-blue-600/10'
-            : 'border-slate-200/80 dark:border-slate-800/80 hover:border-blue-500/40 bg-slate-50/60 dark:bg-slate-950/50'
-        }`;
-
-        const pills = dayTests.slice(0, 2).map(t => {
-          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
-          return `
-            <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[11px] font-medium px-1 sm:px-1.5 py-0.5 rounded-md shadow-2xs ${t.completed ? 'line-through opacity-60' : ''}" style="background:${sub.color}20; color:${sub.color}">
-              <span class="truncate min-w-0">${t.title}</span>
-              <span class="flex items-center gap-0.5 flex-shrink-0">
-                <button type="button" onclick="event.stopPropagation(); openEditTestModal('${t.id}')" title="Edit" class="hover:opacity-75 px-0.5"><i class="fa-solid fa-pen text-[8px] sm:text-[9px]"></i></button>
-                <button type="button" onclick="event.stopPropagation(); deleteTest('${t.id}')" title="Remove" class="hover:text-rose-500 px-0.5"><i class="fa-solid fa-xmark text-[8px] sm:text-[9px]"></i></button>
-              </span>
-            </div>`;
-        }).join('');
-
-        const extra = dayTests.length > 2 ? `<span class="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 px-1">+${dayTests.length - 2}</span>` : '';
-
-        cell.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-semibold ${isToday ? 'text-blue-700 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}">${d}</span>
-            <button type="button" onclick="event.stopPropagation(); openAddTestModal('${iso}')" title="Add test on ${iso}" class="opacity-0 group-hover/cell:opacity-100 text-[10px] text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 px-1 transition"><i class="fa-solid fa-plus"></i></button>
-          </div>
-          <div class="space-y-0.5 sm:space-y-1 overflow-hidden">${pills}${extra}</div>
-        `;
-        grid.appendChild(cell);
-      }
-    }
-
-    function renderTestsList() {
-      const box = document.getElementById('testsList');
-      box.innerHTML = '';
-
-      if (!testsData.length) {
-        box.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 py-3">No tests or quizzes scheduled. Tap any date on the calendar or "New Test / Quiz".</p>';
-        return;
-      }
-
-      testsData.forEach(test => {
-        const sub = subjectsData.find(s => s.id === test.subjectId) || { title: 'General', color: '#3b82f6' };
-        const item = document.createElement('div');
-        item.className = 'py-2.5 flex items-center justify-between gap-3';
-        item.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <input type="checkbox" ${test.completed ? 'checked' : ''} onchange="toggleTestCompleted('${test.id}', this.checked)" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0 flex-shrink-0">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 text-[11px]">
-                <span class="font-semibold truncate" style="color:${sub.color}">${sub.title}</span>
-                <span class="text-slate-400">•</span>
-                <span class="text-slate-600 dark:text-slate-400 truncate">${formatClearDate(test.date)}</span>
-              </div>
-              <p class="text-xs font-semibold text-slate-900 dark:text-white truncate ${test.completed ? 'line-through opacity-50' : ''}">${test.title}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
-            <button type="button" onclick="openEditTestModal('${test.id}')" title="Edit Test or Quiz" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-xs p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-pen-to-square"></i></button>
-            <button type="button" onclick="deleteTest('${test.id}')" title="Remove" class="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-xs p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        `;
-        box.appendChild(item);
-      });
-    }
-
-    window.changeCalendarMonth = function(delta) {
-      calendarMonth += delta;
-      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
-      else if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
-      renderCalendar();
-    };
-
-    window.goToCurrentMonth = function() {
-      calendarYear = now.getFullYear();
-      calendarMonth = now.getMonth();
-      renderCalendar();
-    };
-
-    window.openAddTestModal = function(dateStr = null) {
-      if (!subjectsData.length) { alert('Create a subject first.'); openAddSubjectModal(); return; }
-      document.getElementById('editingTestId').value = '';
-      document.getElementById('testModalTitle').innerText = 'New Test or Quiz';
-      document.getElementById('saveTestBtnText').innerText = 'Save';
-      document.getElementById('testTitle').value = '';
-      document.getElementById('testNotes').value = '';
-      if (activeSubjectId) document.getElementById('testSubjectSelect').value = activeSubjectId;
-      if (dateStr) document.getElementById('testDate').value = dateStr;
-      else document.getElementById('testDate').valueAsDate = new Date();
-      document.getElementById('testModal').classList.remove('hidden');
-    };
-
-    window.openEditTestModal = function(id) {
-      const test = testsData.find(t => t.id === id);
-      if (!test) return;
-      document.getElementById('editingTestId').value = test.id;
-      document.getElementById('testModalTitle').innerText = 'Edit Test or Quiz';
-      document.getElementById('saveTestBtnText').innerText = 'Update';
-      if (test.subjectId && subjectsData.some(s => s.id === test.subjectId)) {
-        document.getElementById('testSubjectSelect').value = test.subjectId;
-      }
-      document.getElementById('testDate').value = test.date || '';
-      document.getElementById('testTitle').value = test.title || '';
-      document.getElementById('testNotes').value = test.notes || '';
-      document.getElementById('testModal').classList.remove('hidden');
-    };
-
-    window.handleSaveTest = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const editId = document.getElementById('editingTestId').value;
-      const date = document.getElementById('testDate').value;
-      const payload = {
-        subjectId: document.getElementById('testSubjectSelect').value,
-        date,
-        title: document.getElementById('testTitle').value,
-        notes: document.getElementById('testNotes').value || null
-      };
-      if (date) {
-        const [y, m] = date.split('-').map(Number);
-        if (!isNaN(y) && !isNaN(m)) {
-          calendarYear = y;
-          calendarMonth = m - 1;
-        }
-      }
-      document.getElementById('editingTestId').value = '';
-      document.getElementById('testTitle').value = '';
-      document.getElementById('testNotes').value = '';
-      closeModal('testModal');
-      try {
-        if (editId) {
-          await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, editId), {
-            ...payload,
-            updatedAt: serverTimestamp()
-          });
-        } else {
-          await addDoc(collection(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`), {
-            ...payload,
-            completed: false,
-            createdAt: serverTimestamp()
-          });
-        }
-      } catch (err) {
-        console.error('Error saving test:', err);
-        alert('Could not save test.');
-      }
-    };
-
-    window.toggleTestCompleted = async (id, completed) => {
-      if (currentUser) await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, id), { completed });
-    };
-
-    window.deleteTest = async (id) => {
-      if (!currentUser) return;
-      try {
-        await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, id));
-      } catch (err) {
-        console.error('Error removing test:', err);
-        alert('Could not remove test.');
-      }
-    };
-
-    window.selectSubject = function(id) {
-      activeSubjectId = id;
-      updateHeader();
-      renderSubjects();
-      renderLessons();
-    };
-
-    window.openDeleteSubjectModal = function(sub) {
-      targetSubjectToDelete = sub;
-      document.getElementById('deleteSubjectNameName').innerText = sub.title;
-      document.getElementById('deleteSubjectModal').classList.remove('hidden');
-    };
-
-    window.confirmDeleteSubject = async function() {
-      if (!currentUser || !targetSubjectToDelete) return;
-      const sid = targetSubjectToDelete.id;
-      await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/subjects`, sid));
-      for (const l of lessonsData.filter(x => x.subjectId === sid)) {
-        await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, l.id));
-      }
-      for (const t of testsData.filter(x => x.subjectId === sid)) {
-        await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/tests`, t.id));
-      }
-      if (activeSubjectId === sid) {
-        activeSubjectId = null;
-        ensureActiveSubject();
-      }
-      targetSubjectToDelete = null;
-      closeModal('deleteSubjectModal');
-      updateHeader();
-      renderSubjects();
-      renderLessons();
-    };
-
-    window.handleSearch = (v) => { searchQuery = v; renderLessons(); };
-    window.openAddSubjectModal = () => document.getElementById('subjectModal').classList.remove('hidden');
-    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
-
-    window.openAddLessonModal = function() {
-      if (!subjectsData.length) { alert('Create a subject first.'); openAddSubjectModal(); return; }
-      ensureActiveSubject();
-      document.getElementById('editingLessonId').value = '';
-      document.getElementById('lessonModalTitle').innerText = 'New Lesson';
-      document.getElementById('saveLessonBtnText').innerText = 'Save';
-      document.getElementById('lessonTitle').value = '';
-      document.getElementById('lessonContent').value = '';
-      document.getElementById('lessonHomework').value = '';
-      document.getElementById('lessonDate').valueAsDate = new Date();
-      if (activeSubjectId) document.getElementById('lessonSubjectSelect').value = activeSubjectId;
-      removeSelectedFile();
-      document.getElementById('lessonModal').classList.remove('hidden');
-    };
-
-    window.openEditLessonModal = function(id) {
-      const lesson = lessonsData.find(l => l.id === id);
-      if (!lesson) return;
-      document.getElementById('editingLessonId').value = lesson.id;
-      document.getElementById('lessonModalTitle').innerText = 'Update Lesson';
-      document.getElementById('saveLessonBtnText').innerText = 'Update';
-      document.getElementById('lessonSubjectSelect').value = lesson.subjectId;
-      document.getElementById('lessonDate').value = lesson.date || '';
-      document.getElementById('lessonTitle').value = lesson.title || '';
-      document.getElementById('lessonContent').value = lesson.content || '';
-      document.getElementById('lessonHomework').value = lesson.homework || '';
-      document.getElementById('lessonFileInput').value = '';
-      pendingFileObj = null;
-      setUploadStatus('', false);
-      if (lesson.fileAttachment) {
-        existingAttachmentData = { ...lesson.fileAttachment };
-        document.getElementById('filePreviewName').innerText = lesson.fileAttachment.name;
-        document.getElementById('fileSizeLabel').innerText = lesson.fileAttachment.size ? formatFileSize(lesson.fileAttachment.size) : '';
-        document.getElementById('filePreviewContainer').classList.remove('hidden');
-      } else {
-        removeSelectedFile();
-      }
-      document.getElementById('lessonModal').classList.remove('hidden');
-    };
-
-    window.handleCreateSubject = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const payload = {
-        title: document.getElementById('newSubjectTitle').value,
-        color: document.getElementById('newSubjectColor').value,
-        createdAt: serverTimestamp()
-      };
-      document.getElementById('newSubjectTitle').value = '';
-      closeModal('subjectModal');
-      try {
-        const docRef = await addDoc(collection(db, `artifacts/${APP_ID}/users/${currentUser.uid}/subjects`), payload);
-        activeSubjectId = docRef.id;
-      } catch (err) {
-        console.error('Error creating subject:', err);
-        alert('Could not create subject.');
-      }
-    };
-
-    window.handleSaveLesson = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const saveBtn = document.getElementById('saveLessonBtn');
-      saveBtn.disabled = true;
-
-      const editId = document.getElementById('editingLessonId').value;
-      const homework = document.getElementById('lessonHomework').value;
-      const selectedSubId = document.getElementById('lessonSubjectSelect').value;
-      const prev = editId ? lessonsData.find(x => x.id === editId) : null;
-
-      try {
-        let finalAttachment = existingAttachmentData || null;
-        if (pendingFileObj) {
-          finalAttachment = await uploadAttachmentFile(pendingFileObj);
-        }
-
-        const payload = {
-          subjectId: selectedSubId,
-          date: document.getElementById('lessonDate').value,
-          title: document.getElementById('lessonTitle').value,
-          content: document.getElementById('lessonContent').value,
-          homework: homework || null,
-          fileAttachment: finalAttachment
-        };
-
-        activeSubjectId = selectedSubId;
-        removeSelectedFile();
-        document.getElementById('editingLessonId').value = '';
-        document.getElementById('lessonTitle').value = '';
-        document.getElementById('lessonContent').value = '';
-        document.getElementById('lessonHomework').value = '';
-        closeModal('lessonModal');
-        updateHeader();
-        renderSubjects();
-
-        if (editId) {
-          await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, editId), {
-            ...payload,
-            homeworkDone: homework ? !!(prev && prev.homeworkDone) : false,
-            updatedAt: serverTimestamp()
-          });
-        } else {
-          await addDoc(collection(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`), {
-            ...payload,
-            homeworkDone: false,
-            createdAt: serverTimestamp()
-          });
-        }
-      } catch (err) {
-        console.error('Error saving lesson:', err);
-        alert(err.message || 'Could not save lesson.');
-      } finally {
-        saveBtn.disabled = false;
-        setUploadStatus('', false);
-      }
-    };
-
-    window.toggleHomework = async (id, homeworkDone) => {
-      if (currentUser) await updateDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, id), { homeworkDone });
-    };
-
-    window.deleteLesson = async (id) => {
-      if (currentUser && confirm('Delete this lesson?')) await deleteDoc(doc(db, `artifacts/${APP_ID}/users/${currentUser.uid}/lessons`, id));
-    };
-
-    completeMagicLinkSignIn();
+    window.renderCalendar();
   </script>
 </body>
 </html>
