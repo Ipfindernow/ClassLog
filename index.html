@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="overflow-hidden overscroll-none h-full w-full">
+<html lang="en" class="overflow-hidden overscroll-none h-full w-full select-none">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -31,12 +31,18 @@
       touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
     html { color-scheme: dark; }
 
+    /* Keep inputs selectable and editable without mobile auto-zoom */
     input, textarea, select {
       color: #f8fafc;
       font-size: 16px; /* Prevents iOS auto-zoom on input focus */
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: auto;
     }
     @media (min-width: 768px) {
       input, textarea, select {
@@ -64,7 +70,7 @@
     }
   </style>
 </head>
-<body class="dark bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white overflow-hidden h-full w-full">
+<body class="dark bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white overflow-hidden h-full w-full select-none">
 
   <!-- AUTH SCREEN -->
   <div id="authScreen" class="hidden h-full w-full overflow-hidden flex items-center justify-center p-4 bg-slate-950 text-slate-100">
@@ -463,6 +469,16 @@
           </div>
         </div>
 
+        <div class="space-y-2 pt-1 border-t border-slate-800/70">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-semibold uppercase text-slate-400">Attach PDF (Up to ~4.5 MB / ~8 MB total)</label>
+            <button type="button" onclick="clearClassroomLessonPdfs()" class="text-[10px] text-rose-400 hover:underline">Remove All</button>
+          </div>
+          <input type="file" id="classLessonPdfFiles" accept="application/pdf,.pdf" multiple onchange="handlePdfFilesChange(event, 'classroom')" class="w-full bg-slate-900 text-slate-300 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+          <input type="text" id="classLessonPdfUrl" onchange="syncPdfUrlsFromInput('classroom')" placeholder="Or paste PDF link(s) separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+          <div id="classLessonPdfPreviewList" class="hidden space-y-1.5 pt-1"></div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('classroomLessonModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
           <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save Lesson</button>
@@ -573,6 +589,16 @@
           </div>
         </div>
 
+        <div class="space-y-2 pt-1 border-t border-slate-800/70">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-semibold uppercase text-slate-400">Attach PDF (Up to ~4.5 MB / ~8 MB total)</label>
+            <button type="button" onclick="clearPrivateLessonPdfs()" class="text-[10px] text-rose-400 hover:underline">Remove All</button>
+          </div>
+          <input type="file" id="lessonPdfFiles" accept="application/pdf,.pdf" multiple onchange="handlePdfFilesChange(event, 'private')" class="w-full bg-slate-900 text-slate-300 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+          <input type="text" id="lessonPdfUrl" onchange="syncPdfUrlsFromInput('private')" placeholder="Or paste PDF link(s) separated by commas" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+          <div id="lessonPdfPreviewList" class="hidden space-y-1.5 pt-1"></div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-2 text-xs text-slate-400">Cancel</button>
           <button type="submit" id="saveLessonBtn" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Save</button>
@@ -658,6 +684,9 @@
 
     const APP_ID = 'classlog-v1';
     const SESSION_KEY = 'classlog_session_user';
+    const MAX_SINGLE_PDF_BYTES = Math.floor(4.5 * 1024 * 1024); // ~4.5 MB per PDF
+    const MAX_TOTAL_LESSON_PDF_BYTES = Math.floor(8 * 1024 * 1024); // ~8 MB total PDFs per lesson
+    const MAX_FIRESTORE_DOC_BYTES = 950000; // Keep Firestore document well below 1,048,576 byte limit
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -692,11 +721,37 @@
 
     window.privateFormImages = [];
     window.classroomFormImages = [];
+    window.privateFormPdfs = [];
+    window.classroomFormPdfs = [];
 
     // Lightbox State
     window.currentLightboxImages = [];
     window.currentLightboxIndex = 0;
     window.currentLightboxZoom = 1;
+
+    // Prevent touch gestures like double-tap zoom globally on mobile
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function (event) {
+      const now = (new Date()).getTime();
+      if (now - lastTouchEnd <= 300) {
+        // Prevent default zoom if touch target is not an editable input field
+        const targetTag = event.target.tagName ? event.target.tagName.toLowerCase() : '';
+        if (targetTag !== 'input' && targetTag !== 'textarea' && targetTag !== 'select') {
+          event.preventDefault();
+        }
+      }
+      lastTouchEnd = now;
+    }, false);
+
+    // Prevent multi-touch pinch zoom globally except inside Lightbox zoom control
+    document.addEventListener('touchmove', function (event) {
+      if (event.touches.length > 1) {
+        const lb = document.getElementById('lightboxModal');
+        if (!lb || lb.classList.contains('hidden')) {
+          event.preventDefault();
+        }
+      }
+    }, { passive: false });
 
     function applyZoomTransform() {
       const img = document.getElementById('lightboxImage');
@@ -762,9 +817,6 @@
     const lbContainer = document.getElementById('lightboxModal');
     if (lbContainer) {
       lbContainer.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
-      lbContainer.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 1) e.preventDefault();
-      }, { passive: false });
     }
 
     function isSafeImageUrl(val) {
@@ -779,6 +831,143 @@
         return false;
       }
     }
+
+    function isSafePdfUrl(val) {
+      if (!val || typeof val !== 'string') return false;
+      const trimmed = val.trim();
+      if (!trimmed) return false;
+      if (/^data:application\/pdf;base64,/i.test(trimmed)) return true;
+      try {
+        const u = new URL(trimmed);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function estimateUtf8Bytes(str) {
+      return new TextEncoder().encode(str || '').length;
+    }
+
+    function readPdfFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('Failed to read PDF file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handlePdfFilesChange = async function(event, targetForm) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const pdfFiles = files.filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+      if (!pdfFiles.length) {
+        alert('Please select valid PDF files.');
+        event.target.value = '';
+        return;
+      }
+
+      const targetArr = targetForm === 'private' ? window.privateFormPdfs : window.classroomFormPdfs;
+      let currentTotalBytes = targetArr.reduce((acc, item) => acc + (item.size || estimateUtf8Bytes(item.url)), 0);
+
+      for (const file of pdfFiles) {
+        if (file.size > MAX_SINGLE_PDF_BYTES) {
+          alert(`"${file.name}" (${formatFileSize(file.size)}) exceeds the ~4.5 MB per-PDF limit. Host it online and paste its URL instead.`);
+          continue;
+        }
+        if (currentTotalBytes + file.size > MAX_TOTAL_LESSON_PDF_BYTES) {
+          alert(`Adding "${file.name}" would exceed the ~8 MB total PDF limit per lesson.`);
+          continue;
+        }
+        try {
+          const dataUrl = await readPdfFileAsDataUrl(file);
+          targetArr.push({ name: file.name, url: dataUrl, size: file.size });
+          currentTotalBytes += file.size;
+        } catch (err) {
+          console.error('PDF read error:', err);
+        }
+      }
+
+      event.target.value = '';
+      renderPdfPreviews(targetForm);
+    };
+
+    window.syncPdfUrlsFromInput = function(targetForm) {
+      const inputId = targetForm === 'private' ? 'lessonPdfUrl' : 'classLessonPdfUrl';
+      const targetArr = targetForm === 'private' ? window.privateFormPdfs : window.classroomFormPdfs;
+      const val = document.getElementById(inputId).value;
+      const urls = val.split(',').map(u => u.trim()).filter(u => isSafePdfUrl(u));
+
+      urls.forEach(u => {
+        if (!targetArr.some(p => p.url === u)) {
+          let label = 'Document.pdf';
+          try {
+            const pathname = new URL(u).pathname.split('/').pop();
+            if (pathname) label = decodeURIComponent(pathname);
+          } catch (_) {}
+          targetArr.push({ name: label, url: u, size: 0 });
+        }
+      });
+
+      renderPdfPreviews(targetForm);
+    };
+
+    function renderPdfPreviews(targetForm) {
+      const isPrivate = targetForm === 'private';
+      const listEl = document.getElementById(isPrivate ? 'lessonPdfPreviewList' : 'classLessonPdfPreviewList');
+      const arr = isPrivate ? window.privateFormPdfs : window.classroomFormPdfs;
+      listEl.innerHTML = '';
+
+      if (!arr.length) {
+        listEl.classList.add('hidden');
+        return;
+      }
+
+      listEl.classList.remove('hidden');
+      arr.forEach((pdf, idx) => {
+        const sizeLabel = pdf.size ? ` (${formatFileSize(pdf.size)})` : '';
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs';
+        row.innerHTML = `
+          <span class="flex items-center gap-2 text-slate-200 truncate">
+            <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
+            <span class="truncate">${pdf.name || 'PDF Document'}${sizeLabel}</span>
+          </span>
+          <button type="button" onclick="removeFormPdf('${targetForm}', ${idx})" class="text-slate-400 hover:text-rose-400 p-0.5 flex-shrink-0">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    window.removeFormPdf = function(targetForm, idx) {
+      const arr = targetForm === 'private' ? window.privateFormPdfs : window.classroomFormPdfs;
+      arr.splice(idx, 1);
+      renderPdfPreviews(targetForm);
+    };
+
+    window.clearPrivateLessonPdfs = function() {
+      window.privateFormPdfs = [];
+      document.getElementById('lessonPdfFiles').value = '';
+      document.getElementById('lessonPdfUrl').value = '';
+      renderPdfPreviews('private');
+    };
+
+    window.clearClassroomLessonPdfs = function() {
+      window.classroomFormPdfs = [];
+      document.getElementById('classLessonPdfFiles').value = '';
+      document.getElementById('classLessonPdfUrl').value = '';
+      renderPdfPreviews('classroom');
+    };
 
     function compressImageFile(file, maxWidth = 1400, maxHeight = 1400, quality = 0.8) {
       return new Promise((resolve, reject) => {
@@ -972,7 +1161,6 @@
         primaryBtn.setAttribute('onclick', 'openAddLessonModal()');
         primaryText.innerText = 'New Lesson';
       } else if (activeMainView === 'classroom') {
-        // Keep header clean; single + Lesson button lives inside active classroom card
         primaryBtn.classList.add('hidden');
       }
     }
@@ -1093,6 +1281,7 @@
       document.getElementById('lessonContent').value = '';
       document.getElementById('lessonHomework').value = '';
       window.clearPrivateLessonImages();
+      window.clearPrivateLessonPdfs();
       document.getElementById('lessonDate').valueAsDate = new Date();
       document.getElementById('lessonModal').classList.remove('hidden');
     };
@@ -1238,28 +1427,63 @@
       return [];
     }
 
-    function buildLessonAttachmentsHtml(imgs) {
-      if (!imgs || !imgs.length) return '';
-      if (imgs.length === 1) {
-        return `
-          <div class="pt-2">
-            <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-56 sm:max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
+    function getLessonPdfsArray(l) {
+      if (Array.isArray(l.pdfFiles) && l.pdfFiles.length) {
+        return l.pdfFiles.filter(p => p && isSafePdfUrl(p.url));
+      }
+      return [];
+    }
+
+    function buildLessonAttachmentsHtml(imgs, pdfs = []) {
+      let html = '';
+
+      if (imgs && imgs.length) {
+        if (imgs.length === 1) {
+          html += `
+            <div class="pt-2">
+              <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-56 sm:max-h-60 rounded-xl border border-slate-800 object-cover cursor-zoom-in hover:opacity-90 transition">
+            </div>
+          `;
+        } else {
+          const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
+          const itemsHtml = imgs.map((imgUrl, i) => `
+            <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+              <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
+            </div>
+          `).join('');
+
+          html += `
+            <div class="pt-2 space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
+              <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
+            </div>
+          `;
+        }
+      }
+
+      if (pdfs && pdfs.length) {
+        const pdfItemsHtml = pdfs.map((pdf, idx) => {
+          const sizeBadge = pdf.size ? ` • ${formatFileSize(pdf.size)}` : '';
+          return `
+            <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" download="${(pdf.name || `document-${idx + 1}.pdf`).replace(/"/g, '')}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              <span class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
+                <span class="truncate font-medium">${pdf.name || `PDF ${idx + 1}`}${sizeBadge}</span>
+              </span>
+              <span class="text-[10px] font-semibold text-blue-400 flex-shrink-0">Open <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></span>
+            </a>
+          `;
+        }).join('');
+
+        html += `
+          <div class="pt-2 space-y-1.5">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PDF Attachments (${pdfs.length})</span>
+            <div class="space-y-1.5">${pdfItemsHtml}</div>
           </div>
         `;
       }
-      const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
-      const itemsHtml = imgs.map((imgUrl, i) => `
-        <div class="aspect-square rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-          <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
-        </div>
-      `).join('');
 
-      return `
-        <div class="pt-2 space-y-1">
-          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
-          <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
-        </div>
-      `;
+      return html;
     }
 
     function renderLessons() {
@@ -1281,6 +1505,7 @@
 
       items.forEach(lesson => {
         const imgs = getLessonImagesArray(lesson);
+        const pdfs = getLessonPdfsArray(lesson);
         const card = document.createElement('div');
         card.className = 'bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2 relative group';
 
@@ -1294,7 +1519,7 @@
           <h3 class="text-sm font-bold text-white">${lesson.title}</h3>
           <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
           ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
-          ${buildLessonAttachmentsHtml(imgs)}
+          ${buildLessonAttachmentsHtml(imgs, pdfs)}
         `;
         box.appendChild(card);
       });
@@ -1598,6 +1823,7 @@
         filteredLessons.forEach(lesson => {
           const sub = classSubjects.find(s => s.id === lesson.subjectId) || { title: 'General', color: '#3b82f6' };
           const imgs = getLessonImagesArray(lesson);
+          const pdfs = getLessonPdfsArray(lesson);
           const canDelete = currentUser && (isOwner || lesson.authorUid === currentUser.uid);
 
           const card = document.createElement('div');
@@ -1618,7 +1844,7 @@
             <h4 class="text-sm font-bold text-white">${lesson.title}</h4>
             <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
             ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
-            ${buildLessonAttachmentsHtml(imgs)}
+            ${buildLessonAttachmentsHtml(imgs, pdfs)}
           `;
           listBox.appendChild(card);
         });
@@ -1650,6 +1876,7 @@
       document.getElementById('classLessonHomework').value = '';
       document.getElementById('classLessonDate').valueAsDate = new Date();
       window.clearClassroomLessonImages();
+      window.clearClassroomLessonPdfs();
       document.getElementById('classroomLessonModal').classList.remove('hidden');
     };
 
@@ -1658,6 +1885,7 @@
       if (!currentUser || !userJoinedClassroomId) return;
 
       const imagesToSave = [...window.classroomFormImages];
+      const pdfsToSave = [...window.classroomFormPdfs];
       const payload = {
         subjectId: document.getElementById('classLessonSubjectSelect').value,
         date: document.getElementById('classLessonDate').value,
@@ -1665,9 +1893,15 @@
         content: document.getElementById('classLessonContent').value.trim(),
         homework: document.getElementById('classLessonHomework').value.trim() || null,
         imageUrls: imagesToSave,
+        pdfFiles: pdfsToSave,
         authorUid: currentUser.uid,
         createdAt: serverTimestamp()
       };
+
+      if (estimateUtf8Bytes(JSON.stringify(payload)) > MAX_FIRESTORE_DOC_BYTES) {
+        alert('Total lesson size with attachments exceeds the database limit. Remove a large file or use a PDF link instead.');
+        return;
+      }
 
       try {
         await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons'), payload);
@@ -1972,16 +2206,25 @@
       e.preventDefault();
       if (!currentUser) return;
       const imagesToSave = [...window.privateFormImages];
+      const pdfsToSave = [...window.privateFormPdfs];
 
-      await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons'), {
+      const payload = {
         subjectId: document.getElementById('lessonSubjectSelect').value,
         date: document.getElementById('lessonDate').value,
         title: document.getElementById('lessonTitle').value.trim(),
         content: document.getElementById('lessonContent').value.trim(),
         homework: document.getElementById('lessonHomework').value.trim() || null,
         imageUrls: imagesToSave,
+        pdfFiles: pdfsToSave,
         createdAt: serverTimestamp()
-      });
+      };
+
+      if (estimateUtf8Bytes(JSON.stringify(payload)) > MAX_FIRESTORE_DOC_BYTES) {
+        alert('Total lesson size with attachments exceeds the database limit. Remove a large file or use a PDF link instead.');
+        return;
+      }
+
+      await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons'), payload);
       closeModal('lessonModal');
     };
 
