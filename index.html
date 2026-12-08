@@ -847,7 +847,7 @@
     let authMode = 'signin';
     let activeMainView = 'home';
     let activeSubjectId = null;
-    window.activeClassroomSubjectId = 'all';
+    window.activeClassroomSubjectId = null;
     window.activeClassroomSection = 'lessons';
 
     let userJoinedClassrooms = [];
@@ -1408,6 +1408,17 @@
       }
     }
 
+    function ensureActiveClassroomSubject() {
+      const classSubjects = (classroomData && Array.isArray(classroomData.subjects)) ? classroomData.subjects : [];
+      if (!classSubjects.length) {
+        window.activeClassroomSubjectId = null;
+        return;
+      }
+      if (!window.activeClassroomSubjectId || !classSubjects.some(s => s.id === window.activeClassroomSubjectId)) {
+        window.activeClassroomSubjectId = classSubjects[0].id;
+      }
+    }
+
     function syncHeaderActionButton() {
       const primaryBtn = document.getElementById('headerPrimaryBtn');
       const primaryText = document.getElementById('headerPrimaryBtnText');
@@ -1865,6 +1876,7 @@
 
     function checkUserClassroom(uid) {
       hydrateClassroomFromCache(uid);
+      ensureActiveClassroomSubject();
       if (activeMainView === 'classroom') {
         updateHeader();
         renderClassroomView();
@@ -1897,6 +1909,7 @@
           if (!classroomData && allClassroomDetailsMap[userJoinedClassroomId]) {
             classroomData = allClassroomDetailsMap[userJoinedClassroomId];
           }
+          ensureActiveClassroomSubject();
           updateHeader();
           renderClassroomView();
           listenToClassroom(userJoinedClassroomId);
@@ -1907,6 +1920,7 @@
           classroomData = null;
           classroomLessonsData = [];
           classroomChatMessages = [];
+          window.activeClassroomSubjectId = null;
           updateHeader();
           renderClassroomView();
         }
@@ -1981,10 +1995,7 @@
           classroomData = snap.data();
           allClassroomDetailsMap[classroomId] = { id: classroomId, ...classroomData };
           if (currentUser) writeClassroomCache(currentUser.uid);
-          const cSubs = classroomData.subjects || [];
-          if (window.activeClassroomSubjectId !== 'all' && !cSubs.some(s => s.id === window.activeClassroomSubjectId)) {
-            window.activeClassroomSubjectId = 'all';
-          }
+          ensureActiveClassroomSubject();
           updateHeader();
           renderClassroomView();
           if (!document.getElementById('classroomInfoModal').classList.contains('hidden')) {
@@ -2015,7 +2026,7 @@
             classroomData = null;
           }
 
-          window.activeClassroomSubjectId = 'all';
+          window.activeClassroomSubjectId = null;
           window.activeClassroomSection = 'lessons';
           openClassroomMenuHub();
           updateHeader();
@@ -2026,6 +2037,9 @@
 
     window.switchClassroomTab = function(tabName) {
       window.activeClassroomSection = tabName;
+      if (tabName === 'lessons') {
+        ensureActiveClassroomSubject();
+      }
       renderClassroomView();
       if (tabName === 'chat') scrollChatToBottom();
     };
@@ -2463,6 +2477,7 @@
       if (!currentUser || !userJoinedClassrooms.includes(classroomId)) return;
       userJoinedClassroomId = classroomId;
       classroomData = allClassroomDetailsMap[classroomId] || classroomData;
+      ensureActiveClassroomSubject();
       const cached = readClassroomCache(currentUser.uid);
       classroomLessonsData = (cached && cached.lessonsByClassroom && Array.isArray(cached.lessonsByClassroom[classroomId]))
         ? cached.lessonsByClassroom[classroomId]
@@ -2488,18 +2503,15 @@
       if (!pillsBox || !classroomData) return;
 
       addSubBtn.classList.toggle('hidden', !canManageSubs);
+      ensureActiveClassroomSubject();
 
       const classSubjects = classroomData.subjects || [];
       pillsBox.innerHTML = '';
 
-      const allBtn = document.createElement('button');
-      const isAll = window.activeClassroomSection === 'lessons' && window.activeClassroomSubjectId === 'all';
-      allBtn.onclick = () => window.selectClassroomSubject('all');
-      allBtn.className = `px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 ${
-        isAll ? 'bg-indigo-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-      }`;
-      allBtn.innerHTML = `<span>All Subjects</span>`;
-      pillsBox.appendChild(allBtn);
+      if (!classSubjects.length) {
+        pillsBox.innerHTML = '<span class="text-[11px] text-slate-500 italic px-1">No subjects yet</span>';
+        return;
+      }
 
       classSubjects.forEach(sub => {
         const active = window.activeClassroomSection === 'lessons' && window.activeClassroomSubjectId === sub.id;
@@ -2588,6 +2600,7 @@
       }
 
       syncHeaderActionButton();
+      ensureActiveClassroomSubject();
 
       const isAdmin = isClassroomAdmin();
       const canPost = canPostClassroomLessons();
@@ -2617,15 +2630,19 @@
       const listBox = document.getElementById('classroomLessonsList');
       listBox.innerHTML = '';
       const classSubjects = classroomData.subjects || [];
-      const filteredLessons = window.activeClassroomSubjectId === 'all'
-        ? classroomLessonsData
-        : classroomLessonsData.filter(l => l.subjectId === window.activeClassroomSubjectId);
+      const activeSubObj = classSubjects.find(s => s.id === window.activeClassroomSubjectId);
+
+      if (!activeSubObj) {
+        listBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Add a classroom subject to view or post lessons.</p>';
+        return;
+      }
+
+      const filteredLessons = classroomLessonsData.filter(l => l.subjectId === activeSubObj.id);
 
       if (!filteredLessons.length) {
-        listBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No classroom lessons in this view yet.</p>';
+        listBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No classroom lessons in ${activeSubObj.title} yet.</p>`;
       } else {
         filteredLessons.forEach(lesson => {
-          const sub = classSubjects.find(s => s.id === lesson.subjectId) || { title: 'General', color: '#6366f1' };
           const imgs = getLessonImagesArray(lesson);
           const pdfs = getLessonPdfsArray(lesson);
           const canDelete = currentUser && (isAdmin || canMod || lesson.authorUid === currentUser.uid);
@@ -2635,8 +2652,8 @@
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color || '#6366f1'}"></span>
-                <span class="text-xs font-bold text-indigo-400">${sub.title}</span>
+                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${activeSubObj.color || '#6366f1'}"></span>
+                <span class="text-xs font-bold text-indigo-400">${activeSubObj.title}</span>
                 <span class="text-[11px] text-slate-400">• ${formatClearDate(lesson.date)}</span>
               </div>
               ${canDelete ? `
@@ -2657,19 +2674,21 @@
 
     window.openAddClassroomLessonModal = function() {
       if (!userJoinedClassroomId || !classroomData || !canPostClassroomLessons()) return;
+      ensureActiveClassroomSubject();
       const select = document.getElementById('classLessonSubjectSelect');
       select.innerHTML = '';
 
-      let classSubjects = classroomData.subjects || [];
+      const classSubjects = classroomData.subjects || [];
       if (!classSubjects.length) {
-        classSubjects = [{ id: 'csub_general', title: 'General', color: '#6366f1' }];
+        alert('Please add a classroom subject first.');
+        return;
       }
 
       classSubjects.forEach(sub => {
         const opt = document.createElement('option');
         opt.value = sub.id;
         opt.innerText = sub.title;
-        if (window.activeClassroomSubjectId !== 'all' && window.activeClassroomSubjectId === sub.id) {
+        if (window.activeClassroomSubjectId === sub.id) {
           opt.selected = true;
         }
         select.appendChild(opt);
@@ -2707,7 +2726,7 @@
       }
 
       window.activeClassroomSection = 'lessons';
-      window.activeClassroomSubjectId = subjectId || 'all';
+      window.activeClassroomSubjectId = subjectId;
       closeModal('classroomLessonModal');
       document.getElementById('classLessonTitle').value = '';
       document.getElementById('classLessonContent').value = '';
@@ -2807,7 +2826,7 @@
             allClassroomDetailsMap[userJoinedClassroomId] = { ...allClassroomDetailsMap[userJoinedClassroomId], subjects: nextSubjects };
           }
           if (window.activeClassroomSubjectId === subjectId) {
-            window.activeClassroomSubjectId = 'all';
+            window.activeClassroomSubjectId = nextSubjects.length ? nextSubjects[0].id : null;
           }
           if (currentUser) writeClassroomCache(currentUser.uid);
           renderClassroomView();
@@ -2874,7 +2893,7 @@
       if (!userJoinedClassrooms.includes(key)) userJoinedClassrooms.push(key);
       classroomData = payload;
       allClassroomDetailsMap[key] = { id: key, ...payload };
-      window.activeClassroomSubjectId = 'all';
+      ensureActiveClassroomSubject();
       window.activeClassroomSection = 'lessons';
       closeModal('createClassroomModal');
       updateHeader();
@@ -2914,7 +2933,7 @@
         if (!userJoinedClassrooms.includes(code)) userJoinedClassrooms.push(code);
         classroomData = existingData;
         allClassroomDetailsMap[code] = { id: code, ...existingData };
-        window.activeClassroomSubjectId = 'all';
+        ensureActiveClassroomSubject();
         window.activeClassroomSection = 'lessons';
         closeModal('joinClassroomModal');
         updateHeader();
@@ -2974,6 +2993,7 @@
               classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
               classroomLessonsData = [];
               classroomChatMessages = [];
+              ensureActiveClassroomSubject();
             }
             writeClassroomCache(currentUser.uid);
 
@@ -3055,6 +3075,7 @@
               classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
               classroomLessonsData = [];
               classroomChatMessages = [];
+              ensureActiveClassroomSubject();
             }
             writeClassroomCache(currentUser.uid);
 
