@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>ClassLog</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +86,7 @@
       </div>
 
       <div class="glass-panel border border-slate-800/80 rounded-2xl p-5 shadow-xl">
-        <div id="authTabsHeader" class="flex rounded-xl bg-slate-900 p-1 mb-4 text-xs font-medium">
+        <div class="flex rounded-xl bg-slate-900 p-1 mb-4 text-xs font-medium">
           <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600">Sign In</button>
           <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200">Sign Up</button>
         </div>
@@ -97,7 +96,6 @@
           <span id="authErrorMsg">Error</span>
         </div>
 
-        <!-- CREDENTIALS FORM -->
         <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div id="nameFieldGroup" class="hidden">
             <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Full Name</label>
@@ -119,26 +117,6 @@
           </button>
         </form>
 
-        <!-- SIGN-UP EMAIL OTP VERIFICATION VIEW -->
-        <div id="signUpOtpContainer" class="hidden space-y-3">
-          <div class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 text-xs text-indigo-200">
-            <p class="font-semibold text-indigo-300 mb-0.5">Enter Verification Code</p>
-            <p class="text-[11px] text-slate-300">We sent a 6-digit code to <span id="signUpTargetEmailLabel" class="underline font-medium text-white"></span></p>
-          </div>
-
-          <form onsubmit="handleVerifySignUpOtp(event)" class="space-y-3">
-            <input type="text" id="signUpOtpInput" inputmode="numeric" maxlength="6" required placeholder="000000" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2.5 font-mono text-center tracking-[0.35em] text-white focus:outline-none focus:border-indigo-500">
-            <button type="submit" id="signUpVerifyBtn" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs transition shadow-md shadow-emerald-600/20">
-              <span id="signUpVerifyBtnText">Verify &amp; Complete Sign Up</span>
-            </button>
-          </form>
-
-          <div class="flex items-center justify-between text-[11px] pt-1">
-            <button type="button" onclick="handleResendSignUpOtp()" class="text-indigo-400 hover:text-indigo-300 font-semibold">Resend Code</button>
-            <button type="button" onclick="cancelSignUpOtpStep()" class="text-slate-400 hover:text-rose-400">Back</button>
-          </div>
-        </div>
-
         <div class="mt-4 pt-3 border-t border-slate-800/80 text-center">
           <button type="button" id="authToggleFooterBtn" onclick="toggleAuthMode()" class="text-xs text-slate-400 hover:text-indigo-400 transition">
             Don't have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign Up</span>
@@ -153,22 +131,18 @@
 
     <!-- DESKTOP SIDEBAR -->
     <aside class="hidden md:flex w-64 glass-panel border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
-      <div class="px-3 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-1.5">
-        <button type="button" onclick="openProfileModal()" title="Profile Settings" class="flex items-center gap-2.5 overflow-hidden min-w-0 flex-1 text-left p-1.5 rounded-xl hover:bg-slate-800/60 transition group">
-          <div class="relative w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden ring-2 ring-transparent group-hover:ring-indigo-500/60 transition">
-            <img id="userAvatarImg" src="" alt="Profile" class="hidden w-full h-full object-cover">
+      <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 overflow-hidden min-w-0">
+          <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
             <span id="userAvatar">U</span>
           </div>
-          <div class="overflow-hidden min-w-0 flex-1">
-            <div class="flex items-center gap-1">
-              <p id="userNameDisplay" class="text-xs font-semibold truncate text-white group-hover:text-indigo-300 transition">User</p>
-              <i class="fa-solid fa-pen text-[9px] text-slate-500 group-hover:text-indigo-400 transition flex-shrink-0"></i>
-            </div>
+          <div class="overflow-hidden min-w-0">
+            <p id="userNameDisplay" class="text-xs font-semibold truncate text-white">User</p>
             <p id="userEmail" class="text-[10px] text-slate-400 truncate">user@example.com</p>
           </div>
-        </button>
+        </div>
 
-        <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800/60 transition flex-shrink-0">
+        <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800/60 transition">
           <i class="fa-solid fa-right-from-bracket text-xs"></i>
         </button>
       </div>
@@ -222,10 +196,6 @@
             <i class="fa-solid fa-plus text-[10px]"></i>
             <span id="headerPrimaryBtnText">New Test</span>
           </button>
-          <button type="button" onclick="openProfileModal()" title="Profile Settings" class="md:hidden w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden ring-1 ring-slate-700 hover:ring-indigo-400 transition">
-            <img id="mobileUserAvatarImg" src="" alt="Profile" class="hidden w-full h-full object-cover">
-            <span id="mobileUserAvatar">U</span>
-          </button>
           <button onclick="openSignOutModal()" title="Sign Out" class="md:hidden w-8 h-8 rounded-full bg-slate-800/80 text-slate-300 hover:text-rose-400 flex items-center justify-center transition">
             <i class="fa-solid fa-right-from-bracket text-xs"></i>
           </button>
@@ -274,6 +244,8 @@
 
       <!-- CLASSROOM VIEW -->
       <div id="classroomContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-2.5 sm:p-5 max-w-4xl mx-auto w-full">
+
+        <!-- CLASSROOM MENU HUB -->
         <div id="classroomMenuHub" class="overflow-y-auto custom-scrollbar glass-panel border border-slate-800/80 rounded-2xl p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -315,7 +287,10 @@
           </div>
         </div>
 
+        <!-- ACTIVE CLASSROOM CARD -->
         <div id="activeClassroomCard" class="hidden flex-1 min-h-0 glass-panel border border-slate-800/80 rounded-2xl flex flex-col overflow-hidden">
+
+          <!-- TOP GROUP BAR -->
           <div class="px-3 sm:px-5 py-2.5 sm:py-3 border-b border-slate-800/80 bg-slate-900/60 flex items-center justify-between gap-2 flex-shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <button onclick="openClassroomMenuHub()" title="Switch Classroom" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0">
@@ -352,6 +327,7 @@
             </div>
           </div>
 
+          <!-- SUBJECTS + CHAT SEGMENTED BAR -->
           <div class="px-3 sm:px-5 py-2 border-b border-slate-800/80 bg-slate-950/40 flex items-center justify-between gap-2 flex-shrink-0">
             <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 py-0.5">
               <button onclick="switchClassroomTab('chat')" id="classroomTab-chat" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700">
@@ -369,6 +345,7 @@
             </button>
           </div>
 
+          <!-- SUBJECT LESSONS TAB PANEL -->
           <div id="classroomLessonsPanel" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-5 space-y-2.5 sm:space-y-3">
             <div id="classroomPermissionBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between gap-2">
               <span class="flex items-center gap-2">
@@ -379,8 +356,14 @@
             <div id="classroomLessonsList" class="space-y-2.5 sm:space-y-3"></div>
           </div>
 
+          <!-- CHAT TAB PANEL -->
           <div id="classroomChatPanel" class="hidden flex-1 min-h-0 flex flex-col bg-slate-950/30">
             <div id="classroomChatMessages" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-5 space-y-2.5"></div>
+
+            <div id="chatErrorBanner" class="hidden px-3.5 py-2 bg-rose-950/70 border-t border-rose-500/30 text-rose-200 text-[11px] flex items-center justify-between gap-2">
+              <span id="chatErrorBannerText" class="truncate"></span>
+              <button type="button" onclick="copyFirestoreRulesSnippet()" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 font-semibold flex-shrink-0">Copy Rules</button>
+            </div>
 
             <div id="chatDisabledNotice" class="hidden px-4 py-2.5 bg-amber-950/50 border-t border-amber-500/30 text-amber-300 text-xs text-center">
               Sending messages is currently disabled for your account.
@@ -393,6 +376,7 @@
               </button>
             </form>
           </div>
+
         </div>
       </div>
     </main>
@@ -416,108 +400,7 @@
     </nav>
   </div>
 
-  <!-- USER PROFILE SETTINGS MODAL -->
-  <div id="profileModal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel border border-slate-800/80 w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-base text-white">Profile Settings</h3>
-          <p class="text-[11px] text-slate-400">Manage your avatar, display name, and password</p>
-        </div>
-        <button type="button" onclick="closeModal('profileModal')" class="w-8 h-8 rounded-full bg-slate-800/70 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-      </div>
-
-      <div id="profileAlertBox" class="hidden p-3 rounded-xl text-xs flex items-center gap-2">
-        <i id="profileAlertIcon" class="fa-solid fa-circle-info flex-shrink-0"></i>
-        <span id="profileAlertMsg">Status</span>
-      </div>
-
-      <form onsubmit="handleSaveProfile(event)" class="space-y-4">
-        <!-- PROFILE PICTURE -->
-        <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800/80 flex flex-col items-center gap-3">
-          <div class="relative group">
-            <div class="w-20 h-20 rounded-full bg-indigo-600 text-white font-bold text-2xl flex items-center justify-center overflow-hidden ring-4 ring-slate-800 shadow-lg">
-              <img id="profileModalAvatarImg" src="" alt="Avatar Preview" class="hidden w-full h-full object-cover">
-              <span id="profileModalAvatarFallback">U</span>
-            </div>
-            <label for="profilePhotoInput" title="Upload Photo" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center cursor-pointer shadow-md border-2 border-[#131622] transition">
-              <i class="fa-solid fa-camera text-[10px]"></i>
-            </label>
-          </div>
-
-          <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfilePhotoFileChange(event)" class="hidden">
-
-          <div class="flex items-center gap-2">
-            <label for="profilePhotoInput" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold cursor-pointer transition flex items-center gap-1.5">
-              <i class="fa-solid fa-upload text-[10px] text-indigo-400"></i>
-              <span>Upload Photo</span>
-            </label>
-            <button type="button" id="removeProfilePhotoBtn" onclick="handleRemoveProfilePhoto()" class="hidden px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-[11px] font-semibold transition">
-              Remove
-            </button>
-          </div>
-
-          <div class="w-full">
-            <input type="text" id="profilePhotoUrlInput" oninput="handleProfilePhotoUrlInput(this.value)" placeholder="Or paste profile image URL..." class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] focus:outline-none focus:border-indigo-500">
-          </div>
-        </div>
-
-        <!-- READ-ONLY EMAIL -->
-        <div>
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Email Address (Read-Only)</label>
-          <div class="relative opacity-70">
-            <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-            <input type="email" id="profileEmailInputDisplay" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-slate-400 cursor-not-allowed">
-          </div>
-        </div>
-
-        <!-- USERNAME -->
-        <div>
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Display Name</label>
-          <div class="relative">
-            <i class="fa-regular fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-            <input type="text" id="profileUsernameInput" required minlength="2" maxlength="40" placeholder="Your name" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:border-indigo-500">
-          </div>
-        </div>
-
-        <!-- PASSWORD CHANGE SECTION -->
-        <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-3">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-key text-xs"></i> Change Password
-          </p>
-
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">Current Password</label>
-            <input type="password" id="profileOldPasswordInput" placeholder="••••••••" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
-          </div>
-
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">New Password</label>
-            <input type="password" id="profileNewPasswordInput" minlength="6" placeholder="At least 6 characters" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-          <button type="button" onclick="closeModal('profileModal'); openSignOutModal();" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-950/50 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
-            <span>Sign Out</span>
-          </button>
-
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal('profileModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800 transition">Cancel</button>
-            <button type="submit" id="saveProfileBtn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-indigo-600/25 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-check text-[11px]"></i>
-              <span id="saveProfileBtnText">Save Changes</span>
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- CONFIRMATION MODAL -->
+  <!-- CUSTOM DELETE / ACTION CONFIRMATION MODAL -->
   <div id="appleConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel border border-slate-800/90 border-l-4 border-l-rose-500 w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-start gap-3.5">
@@ -540,7 +423,7 @@
     </div>
   </div>
 
-  <!-- CLASSROOM INFO MODAL -->
+  <!-- CLASSROOM INFO & PERMISSIONS MODAL -->
   <div id="classroomInfoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel border border-slate-800/80 w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-center justify-between">
@@ -594,7 +477,7 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX MODAL -->
+  <!-- LIGHTBOX MODAL WITH ZOOM & ARROW NAVIGATION -->
   <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6 pt-safe pb-safe select-none">
     <div class="flex items-center justify-between text-white z-10 flex-shrink-0">
       <span id="lightboxCounter" class="text-xs font-mono text-slate-300 bg-slate-900/90 px-3 py-1 rounded-full border border-slate-800">1 / 1</span>
@@ -618,6 +501,10 @@
       <button onclick="navigateLightbox(1)" id="lightboxNextBtn" title="Next Image" class="absolute right-1 sm:right-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-white flex items-center justify-center transition">
         <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
       </button>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 z-10 flex-shrink-0">
+      <span class="hidden sm:inline">Use zoom buttons to scale • Arrow keys or buttons to step through images</span>
     </div>
   </div>
 
@@ -666,6 +553,7 @@
     </div>
   </div>
 
+  <!-- CLASSROOM LESSON MODAL -->
   <div id="classroomLessonModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel border border-slate-800/80 w-full max-w-md rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-center justify-between">
@@ -902,9 +790,6 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
-      updatePassword,
-      EmailAuthProvider,
-      reauthenticateWithCredential,
       signOut,
       onAuthStateChanged
     } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
@@ -917,6 +802,7 @@
       addDoc,
       setDoc,
       getDoc,
+      getDocs,
       onSnapshot,
       doc,
       updateDoc,
@@ -938,22 +824,6 @@
       appId: "1:185209174378:web:40ed74ae1f3bdf25840d13"
     };
 
-    const EMAILJS_PUBLIC_KEY = 'jIZgOpAvbbRndoO8x';
-    const EMAILJS_SERVICE_ID = 'service_y4ojo6r';
-    const EMAILJS_TEMPLATE_ID = 'template_ewfj87f';
-
-    function ensureEmailJsReady() {
-      if (!window.emailjs || typeof window.emailjs.send !== 'function') {
-        return false;
-      }
-      if (typeof window.emailjs.init === 'function') {
-        window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-      }
-      return true;
-    }
-
-    ensureEmailJsReady();
-
     const APP_ID = 'classlog-v1';
     const SESSION_KEY = 'classlog_session_user';
     const CLASSROOM_CACHE_PREFIX = 'classlog_classroom_cache_v1_';
@@ -961,7 +831,6 @@
     const MAX_SINGLE_PDF_BYTES = Math.floor(4.5 * 1024 * 1024);
     const MAX_TOTAL_LESSON_PDF_BYTES = Math.floor(8 * 1024 * 1024);
     const MAX_FIRESTORE_DOC_BYTES = 950000;
-    const OTP_TTL_MS = 10 * 60 * 1000;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -975,11 +844,7 @@
     }
 
     let currentUser = null;
-    let userProfileData = { name: '', email: '', photoUrl: '' };
-    let pendingProfilePhotoUrl = '';
     let authMode = 'signin';
-    let pendingSignUpData = null;
-
     let activeMainView = 'home';
     let activeSubjectId = null;
     window.activeClassroomSubjectId = null;
@@ -1018,39 +883,17 @@
     window.currentLightboxIndex = 0;
     window.currentLightboxZoom = 1;
 
-    function refreshAllViewsInstant() {
-      applyUserProfileToChrome();
-      ensureActiveSubject();
-      ensureActiveClassroomSubject();
-      renderSubjects();
-      applyMainViewState();
-      updateHeader();
-      window.renderCalendar();
-      renderLessons();
-      renderClassroomView();
-      if (window.activeClassroomSection === 'chat') {
-        renderClassroomChat();
-      }
-      if (!document.getElementById('classroomInfoModal').classList.contains('hidden')) {
-        renderClassroomInfoModal();
-      }
-    }
+    document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    }, { passive: false });
 
-    window.refreshAllViewsInstant = refreshAllViewsInstant;
+    document.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+    }, { passive: false });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && currentUser) {
-        if (currentUser.uid) {
-          hydrateCalendarFromCache(currentUser.uid);
-          hydrateClassroomFromCache(currentUser.uid);
-        }
-        refreshAllViewsInstant();
-      }
-    });
-
-    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-    document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', (e) => {
+      e.preventDefault();
+    }, { passive: false });
 
     document.addEventListener('touchmove', function (event) {
       if (event.touches.length > 1) {
@@ -1065,7 +908,9 @@
     let lastTouchEnd = 0;
     document.addEventListener('touchend', function (event) {
       const t = Date.now();
-      if (t - lastTouchEnd <= 300) event.preventDefault();
+      if (t - lastTouchEnd <= 300) {
+        event.preventDefault();
+      }
       lastTouchEnd = t;
     }, { passive: false });
 
@@ -1099,581 +944,39 @@
     };
 
     function getCurrentUserDisplayName() {
-      if (userProfileData && userProfileData.name) return userProfileData.name;
       if (!currentUser) return 'Member';
       return currentUser.displayName || currentUser.name || (currentUser.email ? currentUser.email.split('@')[0] : 'Member');
     }
-
-    function getCurrentUserEmail() {
-      if (userProfileData && userProfileData.email) return userProfileData.email;
-      return (currentUser && currentUser.email) || '';
-    }
-
-    function getCurrentUserPhotoUrl() {
-      if (userProfileData && isSafeImageUrl(userProfileData.photoUrl)) return userProfileData.photoUrl;
-      if (currentUser && isSafeImageUrl(currentUser.photoURL)) return currentUser.photoURL;
-      return '';
-    }
-
-    function applyUserProfileToChrome() {
-      const displayName = getCurrentUserDisplayName() || 'User';
-      const email = getCurrentUserEmail() || 'user@example.com';
-      const photoUrl = getCurrentUserPhotoUrl();
-      const initial = displayName.slice(0, 1).toUpperCase();
-
-      const nameEl = document.getElementById('userNameDisplay');
-      const emailEl = document.getElementById('userEmail');
-      if (nameEl) nameEl.innerText = displayName;
-      if (emailEl) emailEl.innerText = email;
-
-      const desktopImg = document.getElementById('userAvatarImg');
-      const desktopLetter = document.getElementById('userAvatar');
-      if (desktopImg && desktopLetter) {
-        if (photoUrl) {
-          desktopImg.src = photoUrl;
-          desktopImg.classList.remove('hidden');
-          desktopLetter.classList.add('hidden');
-        } else {
-          desktopImg.src = '';
-          desktopImg.classList.add('hidden');
-          desktopLetter.innerText = initial;
-          desktopLetter.classList.remove('hidden');
-        }
-      }
-
-      const mobileImg = document.getElementById('mobileUserAvatarImg');
-      const mobileLetter = document.getElementById('mobileUserAvatar');
-      if (mobileImg && mobileLetter) {
-        if (photoUrl) {
-          mobileImg.src = photoUrl;
-          mobileImg.classList.remove('hidden');
-          mobileLetter.classList.add('hidden');
-        } else {
-          mobileImg.src = '';
-          mobileImg.classList.add('hidden');
-          mobileLetter.innerText = initial;
-          mobileLetter.classList.remove('hidden');
-        }
-      }
-    }
-
-    function compressSquareAvatar(file, size = 320, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = () => reject(new Error('Could not decode selected image.'));
-          img.src = e.target.result;
-        };
-        reader.onerror = () => reject(new Error('Could not read selected file.'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function updateProfileModalAvatarPreview() {
-      const previewImg = document.getElementById('profileModalAvatarImg');
-      const fallbackEl = document.getElementById('profileModalAvatarFallback');
-      const removeBtn = document.getElementById('removeProfilePhotoBtn');
-      const nameVal = (document.getElementById('profileUsernameInput').value || getCurrentUserDisplayName() || 'U').trim();
-      const initial = nameVal.slice(0, 1).toUpperCase();
-
-      if (pendingProfilePhotoUrl && isSafeImageUrl(pendingProfilePhotoUrl)) {
-        previewImg.src = pendingProfilePhotoUrl;
-        previewImg.classList.remove('hidden');
-        fallbackEl.classList.add('hidden');
-        removeBtn.classList.remove('hidden');
-      } else {
-        previewImg.src = '';
-        previewImg.classList.add('hidden');
-        fallbackEl.innerText = initial;
-        fallbackEl.classList.remove('hidden');
-        removeBtn.classList.add('hidden');
-      }
-    }
-
-    function showProfileAlert(type, message) {
-      const box = document.getElementById('profileAlertBox');
-      const icon = document.getElementById('profileAlertIcon');
-      const msg = document.getElementById('profileAlertMsg');
-      box.classList.remove('hidden', 'bg-rose-950/70', 'border-rose-500/30', 'text-rose-200', 'bg-emerald-950/70', 'border-emerald-500/30', 'text-emerald-200');
-      if (type === 'error') {
-        box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/30', 'text-rose-200');
-        icon.className = 'fa-solid fa-circle-exclamation flex-shrink-0';
-      } else {
-        box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/30', 'text-emerald-200');
-        icon.className = 'fa-solid fa-circle-check flex-shrink-0';
-      }
-      msg.innerText = message;
-    }
-
-    function generateSixDigitOtp() {
-      return String(Math.floor(100000 + Math.random() * 900000));
-    }
-
-    async function sendVerificationOtpViaEmailJS(targetEmail, otpCode, userName) {
-      if (!ensureEmailJsReady()) {
-        throw new Error('EmailJS SDK did not load. Check network connection or disable ad blockers.');
-      }
-
-      const templateParams = {
-        to_email: targetEmail,
-        email: targetEmail,
-        recipient: targetEmail,
-        to_name: userName || 'User',
-        user_name: userName || 'User',
-        otp_code: otpCode,
-        verification_code: otpCode,
-        passcode: otpCode
-      };
-
-      try {
-        return await window.emailjs.send(
-          EMAILJS_SERVICE_ID,
-          EMAILJS_TEMPLATE_ID,
-          templateParams,
-          { publicKey: EMAILJS_PUBLIC_KEY }
-        );
-      } catch (err) {
-        const detail = err && (err.text || err.message) ? (err.text || err.message) : JSON.stringify(err);
-        const status = err && err.status ? ` (HTTP ${err.status})` : '';
-        throw new Error(`EmailJS send failed${status}: ${detail}`);
-      }
-    }
-
-    window.openProfileModal = function() {
-      if (!currentUser) return;
-      document.getElementById('profileAlertBox').classList.add('hidden');
-      document.getElementById('profileOldPasswordInput').value = '';
-      document.getElementById('profileNewPasswordInput').value = '';
-
-      const currentName = getCurrentUserDisplayName();
-      const currentEmail = getCurrentUserEmail();
-      pendingProfilePhotoUrl = getCurrentUserPhotoUrl();
-
-      document.getElementById('profileUsernameInput').value = currentName;
-      document.getElementById('profileEmailInputDisplay').value = currentEmail;
-      document.getElementById('profilePhotoUrlInput').value = pendingProfilePhotoUrl.startsWith('data:') ? '' : pendingProfilePhotoUrl;
-      updateProfileModalAvatarPreview();
-
-      document.getElementById('profileUsernameInput').oninput = updateProfileModalAvatarPreview;
-      document.getElementById('profileModal').classList.remove('hidden');
-    };
-
-    window.handleProfilePhotoFileChange = async function(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        showProfileAlert('error', 'Please select a valid image file.');
-        event.target.value = '';
-        return;
-      }
-      try {
-        const compressedAvatar = await compressSquareAvatar(file, 320, 0.82);
-        pendingProfilePhotoUrl = compressedAvatar;
-        document.getElementById('profilePhotoUrlInput').value = '';
-        updateProfileModalAvatarPreview();
-      } catch (err) {
-        showProfileAlert('error', err.message || 'Failed to process image.');
-      } finally {
-        event.target.value = '';
-      }
-    };
-
-    window.handleProfilePhotoUrlInput = function(val) {
-      const trimmed = (val || '').trim();
-      if (!trimmed) {
-        if (!pendingProfilePhotoUrl.startsWith('data:')) pendingProfilePhotoUrl = '';
-      } else if (isSafeImageUrl(trimmed)) {
-        pendingProfilePhotoUrl = trimmed;
-      }
-      updateProfileModalAvatarPreview();
-    };
-
-    window.handleRemoveProfilePhoto = function() {
-      pendingProfilePhotoUrl = '';
-      document.getElementById('profilePhotoInput').value = '';
-      document.getElementById('profilePhotoUrlInput').value = '';
-      updateProfileModalAvatarPreview();
-    };
-
-    async function syncProfileToDatabase(uid, activeEmail, newName, photoUrl) {
-      const cleanEmail = activeEmail.trim();
-      const cleanName = newName.trim();
-      const cleanPhoto = photoUrl || '';
-
-      await setDoc(doc(db, 'artifacts', APP_ID, 'users', uid), {
-        name: cleanName,
-        email: cleanEmail,
-        photoUrl: cleanPhoto,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-
-      const joinedIds = Array.isArray(userJoinedClassrooms) ? userJoinedClassrooms : [];
-      await Promise.all(
-        joinedIds.map(cid =>
-          setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', cid), {
-            membersMeta: {
-              [uid]: {
-                name: cleanName,
-                email: cleanEmail,
-                photoUrl: cleanPhoto
-              }
-            }
-          }, { merge: true }).catch(() => {})
-        )
-      );
-    }
-
-    window.handleSaveProfile = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const saveBtn = document.getElementById('saveProfileBtn');
-      const saveBtnText = document.getElementById('saveProfileBtnText');
-      const newName = document.getElementById('profileUsernameInput').value.trim();
-      const oldPassword = document.getElementById('profileOldPasswordInput').value;
-      const newPassword = document.getElementById('profileNewPasswordInput').value;
-
-      if (!newName) {
-        showProfileAlert('error', 'Please enter a username.');
-        return;
-      }
-
-      saveBtn.disabled = true;
-      saveBtnText.innerText = 'Saving...';
-
-      try {
-        const authUser = auth.currentUser;
-        const activeEmail = getCurrentUserEmail();
-
-        if (newPassword) {
-          if (!oldPassword) {
-            throw new Error('Please enter your current password to set a new password.');
-          }
-          if (newPassword.length < 6) {
-            throw new Error('New password must be at least 6 characters.');
-          }
-          const cred = EmailAuthProvider.credential(activeEmail, oldPassword);
-          await reauthenticateWithCredential(authUser, cred);
-          await updatePassword(authUser, newPassword);
-        }
-
-        if (authUser && authUser.displayName !== newName) {
-          await updateProfile(authUser, { displayName: newName }).catch(() => {});
-        }
-
-        userProfileData = {
-          ...userProfileData,
-          name: newName,
-          photoUrl: pendingProfilePhotoUrl || ''
-        };
-
-        await syncProfileToDatabase(
-          currentUser.uid,
-          activeEmail,
-          newName,
-          pendingProfilePhotoUrl || ''
-        );
-
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
-          uid: currentUser.uid,
-          name: newName,
-          email: activeEmail,
-          photoUrl: pendingProfilePhotoUrl || ''
-        }));
-
-        refreshAllViewsInstant();
-        showProfileAlert('success', 'Profile updated successfully.');
-        setTimeout(() => closeModal('profileModal'), 600);
-      } catch (err) {
-        console.error('Save profile error:', err);
-        let msg = err.message || 'Failed to update profile.';
-        if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-          msg = 'Incorrect current password.';
-        }
-        showProfileAlert('error', msg);
-      } finally {
-        saveBtn.disabled = false;
-        saveBtnText.innerText = 'Save Changes';
-      }
-    };
-
-    window.switchAuthTab = function(mode) {
-      authMode = mode;
-      document.getElementById('authError').classList.add('hidden');
-      cancelSignUpOtpStep();
-
-      const tabSignIn = document.getElementById('tabSignIn');
-      const tabSignUp = document.getElementById('tabSignUp');
-      const nameGroup = document.getElementById('nameFieldGroup');
-      const nameInput = document.getElementById('authName');
-      const submitText = document.getElementById('authSubmitBtnText');
-      const subtitle = document.getElementById('authSubtitle');
-      const footerBtn = document.getElementById('authToggleFooterBtn');
-
-      if (mode === 'signup') {
-        tabSignIn.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200';
-        tabSignUp.className = 'flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600';
-        nameGroup.classList.remove('hidden');
-        nameInput.required = true;
-        submitText.innerText = 'Send Verification Code';
-        subtitle.innerText = 'Create a new account';
-        footerBtn.innerHTML = 'Already have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign In</span>';
-      } else {
-        tabSignIn.className = 'flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600';
-        tabSignUp.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200';
-        nameGroup.classList.add('hidden');
-        nameInput.required = false;
-        submitText.innerText = 'Sign In';
-        subtitle.innerText = 'Sign in to your workspace';
-        footerBtn.innerHTML = 'Don\'t have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign Up</span>';
-      }
-    };
-
-    window.toggleAuthMode = function() {
-      window.switchAuthTab(authMode === 'signin' ? 'signup' : 'signin');
-    };
-
-    function showAuthError(msg) {
-      const errBox = document.getElementById('authError');
-      document.getElementById('authErrorMsg').innerText = msg;
-      errBox.classList.remove('hidden');
-    }
-
-    window.handleAuthSubmit = async function(e) {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('authName').value.trim();
-      document.getElementById('authError').classList.add('hidden');
-
-      if (authMode === 'signup') {
-        const submitBtn = document.getElementById('authSubmitBtn');
-        submitBtn.disabled = true;
-        document.getElementById('authSubmitBtnText').innerText = 'Sending Code...';
-
-        try {
-          const otp = generateSixDigitOtp();
-          await sendVerificationOtpViaEmailJS(email, otp, name || 'User');
-
-          pendingSignUpData = {
-            name: name || email.split('@')[0],
-            email,
-            password,
-            otp,
-            expiresAt: Date.now() + OTP_TTL_MS
-          };
-
-          document.getElementById('authForm').classList.add('hidden');
-          document.getElementById('authTabsHeader').classList.add('hidden');
-          document.getElementById('signUpTargetEmailLabel').innerText = email;
-          document.getElementById('signUpOtpInput').value = '';
-          document.getElementById('signUpOtpContainer').classList.remove('hidden');
-          document.getElementById('signUpOtpInput').focus();
-        } catch (err) {
-          showAuthError(err.message || 'Failed to send verification email.');
-        } finally {
-          submitBtn.disabled = false;
-          document.getElementById('authSubmitBtnText').innerText = 'Send Verification Code';
-        }
-      } else {
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-        } catch (err) {
-          showAuthError(err.message || 'Invalid email or password.');
-        }
-      }
-    };
-
-    window.handleVerifySignUpOtp = async function(e) {
-      e.preventDefault();
-      if (!pendingSignUpData) {
-        showAuthError('Sign up session expired. Please try again.');
-        cancelSignUpOtpStep();
-        return;
-      }
-
-      const inputCode = document.getElementById('signUpOtpInput').value.trim();
-      if (!inputCode) {
-        showAuthError('Please enter the 6-digit code.');
-        return;
-      }
-
-      if (Date.now() > pendingSignUpData.expiresAt) {
-        showAuthError('Verification code has expired. Click Resend Code.');
-        return;
-      }
-
-      if (inputCode !== pendingSignUpData.otp) {
-        showAuthError('Incorrect verification code. Please check your email.');
-        return;
-      }
-
-      const verifyBtn = document.getElementById('signUpVerifyBtn');
-      const verifyBtnText = document.getElementById('signUpVerifyBtnText');
-      verifyBtn.disabled = true;
-      verifyBtnText.innerText = 'Creating Account...';
-
-      try {
-        const { email, password, name } = pendingSignUpData;
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        if (name) await updateProfile(cred.user, { displayName: name });
-        await setDoc(doc(db, 'artifacts', APP_ID, 'users', cred.user.uid), {
-          name,
-          email,
-          photoUrl: ''
-        }, { merge: true });
-
-        pendingSignUpData = null;
-      } catch (err) {
-        showAuthError(err.message || 'Failed to create account after verification.');
-        verifyBtn.disabled = false;
-        verifyBtnText.innerText = 'Verify & Complete Sign Up';
-      }
-    };
-
-    window.handleResendSignUpOtp = async function() {
-      if (!pendingSignUpData) return;
-      document.getElementById('authError').classList.add('hidden');
-      try {
-        const newOtp = generateSixDigitOtp();
-        await sendVerificationOtpViaEmailJS(pendingSignUpData.email, newOtp, pendingSignUpData.name);
-        pendingSignUpData.otp = newOtp;
-        pendingSignUpData.expiresAt = Date.now() + OTP_TTL_MS;
-        alert(`A new verification code was sent to ${pendingSignUpData.email}`);
-      } catch (err) {
-        showAuthError(err.message || 'Failed to resend code.');
-      }
-    };
-
-    window.cancelSignUpOtpStep = function() {
-      pendingSignUpData = null;
-      document.getElementById('authForm').classList.remove('hidden');
-      document.getElementById('authTabsHeader').classList.remove('hidden');
-      document.getElementById('signUpOtpContainer').classList.add('hidden');
-      document.getElementById('authError').classList.add('hidden');
-    };
-
-    window.openSignOutModal = () => document.getElementById('signOutModal').classList.remove('hidden');
-    window.confirmSignOut = () => {
-      closeModal('signOutModal');
-      signOut(auth);
-    };
-
-    function mountAuthenticatedUI(userObj) {
-      const displayName = userObj.displayName || userObj.name || (userObj.email ? userObj.email.split('@')[0] : 'User');
-      userProfileData = {
-        name: displayName,
-        email: userObj.email || userProfileData.email || '',
-        photoUrl: userObj.photoUrl || userProfileData.photoUrl || ''
-      };
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      if (userObj.uid) {
-        hydrateCalendarFromCache(userObj.uid);
-        hydrateClassroomFromCache(userObj.uid);
-      }
-      refreshAllViewsInstant();
-    }
-
-    try {
-      const cachedRaw = localStorage.getItem(SESSION_KEY);
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && cached.uid) {
-          currentUser = { uid: cached.uid, displayName: cached.name, email: cached.email, photoUrl: cached.photoUrl || '' };
-          mountAuthenticatedUI(currentUser);
-        }
-      }
-    } catch (_) {}
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (user) {
-        let savedEmail = '';
-        let savedName = '';
-        let savedPhoto = '';
-
-        try {
-          const userSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'users', user.uid));
-          if (userSnap.exists()) {
-            const uData = userSnap.data();
-            if (typeof uData.email === 'string' && uData.email.trim()) savedEmail = uData.email.trim();
-            if (typeof uData.name === 'string' && uData.name.trim()) savedName = uData.name.trim();
-            if (typeof uData.photoUrl === 'string') savedPhoto = uData.photoUrl;
-          }
-        } catch (_) {}
-
-        const displayName = savedName || userProfileData.name || user.displayName || (user.email ? user.email.split('@')[0] : 'User');
-        const email = user.email || savedEmail || userProfileData.email || '';
-        const photoUrl = savedPhoto || userProfileData.photoUrl || '';
-
-        userProfileData = { name: displayName, email, photoUrl };
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ uid: user.uid, name: displayName, email, photoUrl }));
-        mountAuthenticatedUI({ uid: user.uid, displayName, email, photoUrl });
-
-        if (unsubSubjects) unsubSubjects();
-        if (unsubLessons) unsubLessons();
-        if (unsubTests) unsubTests();
-
-        unsubSubjects = onSnapshot(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'subjects'), (snap) => {
-          subjectsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          ensureActiveSubject();
-          writeCalendarCache(user.uid);
-          refreshAllViewsInstant();
-        });
-
-        unsubLessons = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'lessons'), orderBy('date', 'desc')), (snap) => {
-          lessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderSubjects();
-          if (activeMainView === 'lessons') renderLessons();
-        });
-
-        unsubTests = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'tests'), orderBy('date', 'asc')), (snap) => {
-          testsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          document.getElementById('badge-tests').innerText = testsData.length;
-          writeCalendarCache(user.uid);
-          if (activeMainView === 'home') window.renderCalendar();
-        });
-
-        checkUserClassroom(user.uid);
-      } else {
-        userProfileData = { name: '', email: '', photoUrl: '' };
-        localStorage.removeItem(SESSION_KEY);
-        document.getElementById('mainApp').classList.add('hidden');
-        document.getElementById('authScreen').classList.remove('hidden');
-      }
-    });
-
-    // --- SUPPORTING CLASSROOM & CALENDAR LOGIC ---
 
     async function postClassroomSystemNotice(classroomId, text, icon = 'fa-circle-info') {
       if (!currentUser || !classroomId || !text) return;
       try {
         await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'messages'), {
-          type: 'system', icon, text, actorUid: currentUser.uid, senderUid: currentUser.uid, senderName: getCurrentUserDisplayName(), createdAt: serverTimestamp()
+          type: 'system',
+          icon,
+          text,
+          actorUid: currentUser.uid,
+          senderUid: currentUser.uid,
+          senderName: getCurrentUserDisplayName(),
+          createdAt: serverTimestamp()
         });
-      } catch (_) {}
+      } catch (err) {
+        console.warn('Could not post classroom notice:', err.message);
+      }
     }
 
-    function getCalendarCacheKey(uid) { return `${CALENDAR_CACHE_PREFIX}${uid}`; }
+    function getCalendarCacheKey(uid) {
+      return `${CALENDAR_CACHE_PREFIX}${uid}`;
+    }
+
     function writeCalendarCache(uid) {
       if (!uid) return;
       try {
+        const cleanSubjects = subjectsData.map(({ createdAt, ...rest }) => rest);
+        const cleanTests = testsData.map(({ createdAt, ...rest }) => rest);
         localStorage.setItem(getCalendarCacheKey(uid), JSON.stringify({
-          subjects: subjectsData.map(({ createdAt, ...rest }) => rest),
-          tests: testsData.map(({ createdAt, ...rest }) => rest)
+          subjects: cleanSubjects,
+          tests: cleanTests
         }));
       } catch (_) {}
     }
@@ -1684,18 +987,32 @@
         const raw = localStorage.getItem(getCalendarCacheKey(uid));
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.subjects)) { subjectsData = parsed.subjects; ensureActiveSubject(); }
-        if (Array.isArray(parsed.tests)) { testsData = parsed.tests; document.getElementById('badge-tests').innerText = testsData.length; }
+        if (Array.isArray(parsed.subjects)) {
+          subjectsData = parsed.subjects;
+          ensureActiveSubject();
+        }
+        if (Array.isArray(parsed.tests)) {
+          testsData = parsed.tests;
+          document.getElementById('badge-tests').innerText = testsData.length;
+        }
         return true;
-      } catch (_) { return false; }
+      } catch (_) {
+        return false;
+      }
     }
 
-    function getClassroomCacheKey(uid) { return `${CLASSROOM_CACHE_PREFIX}${uid}`; }
+    function getClassroomCacheKey(uid) {
+      return `${CLASSROOM_CACHE_PREFIX}${uid}`;
+    }
+
     function readClassroomCache(uid) {
+      if (!uid) return null;
       try {
         const raw = localStorage.getItem(getClassroomCacheKey(uid));
         return raw ? JSON.parse(raw) : null;
-      } catch (_) { return null; }
+      } catch (_) {
+        return null;
+      }
     }
 
     function writeClassroomCache(uid) {
@@ -1703,17 +1020,26 @@
       try {
         const compactDetails = {};
         for (const [cid, info] of Object.entries(allClassroomDetailsMap)) {
-          if (!leavingClassroomIds.has(cid) && info) {
+          if (!leavingClassroomIds.has(cid) && info && typeof info === 'object') {
             const { createdAt, ...rest } = info;
             compactDetails[cid] = rest;
           }
         }
+        const compactActive = (classroomData && !leavingClassroomIds.has(userJoinedClassroomId))
+          ? (() => {
+              const { createdAt, ...rest } = classroomData;
+              return rest;
+            })()
+          : null;
+
         localStorage.setItem(getClassroomCacheKey(uid), JSON.stringify({
           userJoinedClassrooms: userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid)),
           userJoinedClassroomId: leavingClassroomIds.has(userJoinedClassroomId) ? null : userJoinedClassroomId,
-          classroomData: (classroomData && !leavingClassroomIds.has(userJoinedClassroomId)) ? (() => { const { createdAt, ...rest } = classroomData; return rest; })() : null,
+          classroomData: compactActive,
           allClassroomDetailsMap: compactDetails,
-          lessonsByClassroom: (userJoinedClassroomId && !leavingClassroomIds.has(userJoinedClassroomId)) ? { [userJoinedClassroomId]: classroomLessonsData.slice(0, 30) } : {}
+          lessonsByClassroom: (userJoinedClassroomId && !leavingClassroomIds.has(userJoinedClassroomId))
+            ? { [userJoinedClassroomId]: classroomLessonsData.slice(0, 30) }
+            : {}
         }));
       } catch (_) {}
     }
@@ -1721,8 +1047,17 @@
     function hydrateClassroomFromCache(uid) {
       const cached = readClassroomCache(uid);
       if (!cached) return false;
-      if (Array.isArray(cached.userJoinedClassrooms)) userJoinedClassrooms = cached.userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid));
-      if (cached.allClassroomDetailsMap) allClassroomDetailsMap = { ...cached.allClassroomDetailsMap, ...allClassroomDetailsMap };
+
+      if (Array.isArray(cached.userJoinedClassrooms)) {
+        userJoinedClassrooms = cached.userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid));
+      }
+      if (cached.allClassroomDetailsMap && typeof cached.allClassroomDetailsMap === 'object') {
+        const filteredCachedMap = {};
+        for (const [cid, info] of Object.entries(cached.allClassroomDetailsMap)) {
+          if (!leavingClassroomIds.has(cid)) filteredCachedMap[cid] = info;
+        }
+        allClassroomDetailsMap = { ...filteredCachedMap, ...allClassroomDetailsMap };
+      }
       if (cached.userJoinedClassroomId && !leavingClassroomIds.has(cached.userJoinedClassroomId)) {
         userJoinedClassroomId = cached.userJoinedClassroomId;
         classroomData = cached.classroomData || allClassroomDetailsMap[userJoinedClassroomId] || null;
@@ -1784,18 +1119,33 @@
       nextBtn.classList.toggle('hidden', hideNav);
     }
 
+    const lbContainer = document.getElementById('lightboxModal');
+    if (lbContainer) lbContainer.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+
     function isSafeImageUrl(val) {
       if (!val || typeof val !== 'string') return false;
       const trimmed = val.trim();
+      if (!trimmed) return false;
       if (/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(trimmed)) return true;
-      try { const u = new URL(trimmed); return u.protocol === 'https:' || u.protocol === 'http:'; } catch (_) { return false; }
+      try {
+        const u = new URL(trimmed);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
     }
 
     function isSafePdfUrl(val) {
       if (!val || typeof val !== 'string') return false;
       const trimmed = val.trim();
+      if (!trimmed) return false;
       if (/^data:application\/pdf;base64,/i.test(trimmed)) return true;
-      try { const u = new URL(trimmed); return u.protocol === 'https:' || u.protocol === 'http:'; } catch (_) { return false; }
+      try {
+        const u = new URL(trimmed);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
     }
 
     function formatFileSize(bytes) {
@@ -1804,7 +1154,9 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    function estimateUtf8Bytes(str) { return new TextEncoder().encode(str || '').length; }
+    function estimateUtf8Bytes(str) {
+      return new TextEncoder().encode(str || '').length;
+    }
 
     function readPdfFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -1819,18 +1171,30 @@
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
       const pdfFiles = files.filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
-      if (!pdfFiles.length) { alert('Please select valid PDF files.'); event.target.value = ''; return; }
+      if (!pdfFiles.length) {
+        alert('Please select valid PDF files.');
+        event.target.value = '';
+        return;
+      }
       const targetArr = targetForm === 'private' ? window.privateFormPdfs : window.classroomFormPdfs;
       let currentTotalBytes = targetArr.reduce((acc, item) => acc + (item.size || estimateUtf8Bytes(item.url)), 0);
 
       for (const file of pdfFiles) {
-        if (file.size > MAX_SINGLE_PDF_BYTES) { alert(`"${file.name}" exceeds limits.`); continue; }
-        if (currentTotalBytes + file.size > MAX_TOTAL_LESSON_PDF_BYTES) { alert(`Exceeds total PDF limit per lesson.`); continue; }
+        if (file.size > MAX_SINGLE_PDF_BYTES) {
+          alert(`"${file.name}" (${formatFileSize(file.size)}) exceeds the ~4.5 MB per-PDF limit.`);
+          continue;
+        }
+        if (currentTotalBytes + file.size > MAX_TOTAL_LESSON_PDF_BYTES) {
+          alert(`Adding "${file.name}" would exceed the ~8 MB total PDF limit per lesson.`);
+          continue;
+        }
         try {
           const dataUrl = await readPdfFileAsDataUrl(file);
           targetArr.push({ name: file.name, url: dataUrl, size: file.size });
           currentTotalBytes += file.size;
-        } catch (_) {}
+        } catch (err) {
+          console.error('PDF read error:', err);
+        }
       }
       event.target.value = '';
       renderPdfPreviews(targetForm);
@@ -1844,7 +1208,10 @@
       urls.forEach(u => {
         if (!targetArr.some(p => p.url === u)) {
           let label = 'Document.pdf';
-          try { label = decodeURIComponent(new URL(u).pathname.split('/').pop()); } catch (_) {}
+          try {
+            const pathname = new URL(u).pathname.split('/').pop();
+            if (pathname) label = decodeURIComponent(pathname);
+          } catch (_) {}
           targetArr.push({ name: label, url: u, size: 0 });
         }
       });
@@ -1856,17 +1223,23 @@
       const listEl = document.getElementById(isPrivate ? 'lessonPdfPreviewList' : 'classLessonPdfPreviewList');
       const arr = isPrivate ? window.privateFormPdfs : window.classroomFormPdfs;
       listEl.innerHTML = '';
-      if (!arr.length) { listEl.classList.add('hidden'); return; }
+      if (!arr.length) {
+        listEl.classList.add('hidden');
+        return;
+      }
       listEl.classList.remove('hidden');
       arr.forEach((pdf, idx) => {
+        const sizeLabel = pdf.size ? ` (${formatFileSize(pdf.size)})` : '';
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs';
         row.innerHTML = `
           <span class="flex items-center gap-2 text-slate-200 truncate">
             <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
-            <span class="truncate">${pdf.name || 'PDF Document'}${pdf.size ? ` (${formatFileSize(pdf.size)})` : ''}</span>
+            <span class="truncate">${pdf.name || 'PDF Document'}${sizeLabel}</span>
           </span>
-          <button type="button" onclick="removeFormPdf('${targetForm}', ${idx})" class="text-slate-400 hover:text-rose-400 p-0.5 flex-shrink-0"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" onclick="removeFormPdf('${targetForm}', ${idx})" class="text-slate-400 hover:text-rose-400 p-0.5 flex-shrink-0">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         `;
         listEl.appendChild(row);
       });
@@ -1912,13 +1285,14 @@
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
-          img.onerror = () => reject(new Error('Failed image parse.'));
+          img.onerror = () => reject(new Error('Failed to parse image.'));
           img.src = e.target.result;
         };
-        reader.onerror = () => reject(new Error('Failed file read.'));
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
         reader.readAsDataURL(file);
       });
     }
@@ -1927,12 +1301,19 @@
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
       const validFiles = files.filter(f => f.type.startsWith('image/'));
+      if (!validFiles.length) {
+        alert('Please select valid image files.');
+        event.target.value = '';
+        return;
+      }
       for (const file of validFiles) {
         try {
           const compressed = await compressImageFile(file);
           if (targetForm === 'private') window.privateFormImages.push(compressed);
           else window.classroomFormImages.push(compressed);
-        } catch (_) {}
+        } catch (err) {
+          console.error('Image compression error:', err);
+        }
       }
       event.target.value = '';
       if (targetForm === 'private') renderPrivateImagePreviews();
@@ -1942,7 +1323,9 @@
     window.syncPrivateImageUrlsFromInput = function() {
       const val = document.getElementById('lessonImageUrl').value;
       const urls = val.split(',').map(u => u.trim()).filter(u => isSafeImageUrl(u));
-      urls.forEach(u => { if (!window.privateFormImages.includes(u)) window.privateFormImages.push(u); });
+      urls.forEach(u => {
+        if (!window.privateFormImages.includes(u)) window.privateFormImages.push(u);
+      });
       renderPrivateImagePreviews();
     };
 
@@ -1950,14 +1333,19 @@
       const grid = document.getElementById('lessonImagePreviewGrid');
       const box = document.getElementById('lessonImagePreviewBox');
       grid.innerHTML = '';
-      if (!window.privateFormImages.length) { box.classList.add('hidden'); return; }
+      if (!window.privateFormImages.length) {
+        box.classList.add('hidden');
+        return;
+      }
       box.classList.remove('hidden');
       window.privateFormImages.forEach((imgSrc, idx) => {
         const item = document.createElement('div');
         item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950';
         item.innerHTML = `
           <img src="${imgSrc}" class="w-full h-full object-cover">
-          <button type="button" onclick="removePrivateFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center shadow"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" onclick="removePrivateFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center shadow">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         `;
         grid.appendChild(item);
       });
@@ -1978,7 +1366,9 @@
     window.syncClassroomImageUrlsFromInput = function() {
       const val = document.getElementById('classLessonImageUrl').value;
       const urls = val.split(',').map(u => u.trim()).filter(u => isSafeImageUrl(u));
-      urls.forEach(u => { if (!window.classroomFormImages.includes(u)) window.classroomFormImages.push(u); });
+      urls.forEach(u => {
+        if (!window.classroomFormImages.includes(u)) window.classroomFormImages.push(u);
+      });
       renderClassroomImagePreviews();
     };
 
@@ -1986,14 +1376,19 @@
       const grid = document.getElementById('classLessonImagePreviewGrid');
       const box = document.getElementById('classLessonImagePreviewBox');
       grid.innerHTML = '';
-      if (!window.classroomFormImages.length) { box.classList.add('hidden'); return; }
+      if (!window.classroomFormImages.length) {
+        box.classList.add('hidden');
+        return;
+      }
       box.classList.remove('hidden');
       window.classroomFormImages.forEach((imgSrc, idx) => {
         const item = document.createElement('div');
         item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950';
         item.innerHTML = `
           <img src="${imgSrc}" class="w-full h-full object-cover">
-          <button type="button" onclick="removeClassroomFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center shadow"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" onclick="removeClassroomFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center shadow">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         `;
         grid.appendChild(item);
       });
@@ -2031,20 +1426,31 @@
     }
 
     function ensureActiveSubject() {
-      if (!subjectsData.length) { activeSubjectId = null; return; }
-      if (!activeSubjectId || !subjectsData.some(s => s.id === activeSubjectId)) activeSubjectId = subjectsData[0].id;
+      if (!subjectsData.length) {
+        activeSubjectId = null;
+        return;
+      }
+      if (!activeSubjectId || !subjectsData.some(s => s.id === activeSubjectId)) {
+        activeSubjectId = subjectsData[0].id;
+      }
     }
 
     function ensureActiveClassroomSubject() {
       const classSubjects = (classroomData && Array.isArray(classroomData.subjects)) ? classroomData.subjects : [];
-      if (!classSubjects.length) { window.activeClassroomSubjectId = null; return; }
-      if (!window.activeClassroomSubjectId || !classSubjects.some(s => s.id === window.activeClassroomSubjectId)) window.activeClassroomSubjectId = classSubjects[0].id;
+      if (!classSubjects.length) {
+        window.activeClassroomSubjectId = null;
+        return;
+      }
+      if (!window.activeClassroomSubjectId || !classSubjects.some(s => s.id === window.activeClassroomSubjectId)) {
+        window.activeClassroomSubjectId = classSubjects[0].id;
+      }
     }
 
     function syncHeaderActionButton() {
       const primaryBtn = document.getElementById('headerPrimaryBtn');
       const primaryText = document.getElementById('headerPrimaryBtnText');
       if (!primaryBtn) return;
+
       if (activeMainView === 'home') {
         primaryBtn.classList.remove('hidden');
         primaryBtn.setAttribute('onclick', 'openAddTestModal()');
@@ -2053,7 +1459,7 @@
         primaryBtn.classList.remove('hidden');
         primaryBtn.setAttribute('onclick', 'openAddLessonModal()');
         primaryText.innerText = 'New Lesson';
-      } else {
+      } else if (activeMainView === 'classroom') {
         primaryBtn.classList.add('hidden');
       }
     }
@@ -2064,7 +1470,9 @@
       if (!grid || !upcomingBox) return;
 
       document.getElementById('badge-tests').innerText = testsData.length;
-      grid.innerHTML = ''; upcomingBox.innerHTML = '';
+      grid.innerHTML = '';
+      upcomingBox.innerHTML = '';
+
       document.getElementById('calendarMonthLabel').innerText = new Date(window.calendarYear, window.calendarMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
       const sortedTests = [...testsData].sort((a, b) => a.date.localeCompare(b.date));
@@ -2128,12 +1536,20 @@
 
     window.switchMainView = function(view) {
       activeMainView = view;
-      if (currentUser && currentUser.uid) {
-        if (view === 'home') hydrateCalendarFromCache(currentUser.uid);
-        else if (view === 'lessons') { ensureActiveSubject(); renderSubjects(); }
-        else if (view === 'classroom') hydrateClassroomFromCache(currentUser.uid);
+      if (currentUser) {
+        if (view === 'home') {
+          hydrateCalendarFromCache(currentUser.uid);
+        } else if (view === 'lessons') {
+          ensureActiveSubject();
+          renderSubjects();
+        } else if (view === 'classroom') {
+          hydrateClassroomFromCache(currentUser.uid);
+        }
       }
-      refreshAllViewsInstant();
+      applyMainViewState();
+      if (view === 'home') window.renderCalendar();
+      else if (view === 'lessons') renderLessons();
+      else if (view === 'classroom') renderClassroomView();
     };
 
     window.openAddTestModal = (dateStr) => {
@@ -2162,7 +1578,9 @@
 
     window.openAddLessonModal = () => {
       ensureActiveSubject();
-      if (activeSubjectId) document.getElementById('lessonSubjectSelect').value = activeSubjectId;
+      if (activeSubjectId) {
+        document.getElementById('lessonSubjectSelect').value = activeSubjectId;
+      }
       document.getElementById('editingLessonId').value = '';
       document.getElementById('lessonTitle').value = '';
       document.getElementById('lessonContent').value = '';
@@ -2202,8 +1620,11 @@
       mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
       mClassBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
 
-      calBox.classList.add('hidden'); lesBox.classList.add('hidden'); classBox.classList.add('hidden');
-      lessonsSidebar.classList.add('hidden'); mobileSubjectBar.classList.add('hidden');
+      calBox.classList.add('hidden');
+      lesBox.classList.add('hidden');
+      classBox.classList.add('hidden');
+      lessonsSidebar.classList.add('hidden');
+      mobileSubjectBar.classList.add('hidden');
 
       if (activeMainView === 'home') {
         homeBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400';
@@ -2212,7 +1633,9 @@
       } else if (activeMainView === 'lessons') {
         lesBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400';
         mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-indigo-400 bg-indigo-600/10';
-        lessonsSidebar.classList.remove('hidden'); mobileSubjectBar.classList.remove('hidden'); lesBox.classList.remove('hidden');
+        lessonsSidebar.classList.remove('hidden');
+        mobileSubjectBar.classList.remove('hidden');
+        lesBox.classList.remove('hidden');
       } else if (activeMainView === 'classroom') {
         classBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400';
         mClassBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-indigo-400 bg-indigo-600/10';
@@ -2229,7 +1652,8 @@
       const subtitle = document.getElementById('currentSubjectSubtitle');
 
       if (activeMainView === 'home') {
-        title.innerText = 'Home'; subtitle.innerText = '• Overview & Tests';
+        title.innerText = 'Home';
+        subtitle.innerText = '• Overview & Tests';
       } else if (activeMainView === 'lessons') {
         title.innerText = sub ? sub.title : 'Lessons';
         subtitle.innerText = sub ? '• Private subject lessons' : '• Create a subject to start';
@@ -2248,7 +1672,10 @@
       const prevLessonSel = lSelect.value || activeSubjectId;
       const prevTestSel = tSelect.value;
 
-      list.innerHTML = ''; pills.innerHTML = ''; lSelect.innerHTML = ''; tSelect.innerHTML = '';
+      list.innerHTML = '';
+      pills.innerHTML = '';
+      lSelect.innerHTML = '';
+      tSelect.innerHTML = '';
 
       const validIds = new Set(subjectsData.map(s => s.id));
       document.getElementById('badge-all').innerText = lessonsData.filter(l => validIds.has(l.subjectId)).length;
@@ -2336,15 +1763,18 @@
       }
 
       if (pdfs && pdfs.length) {
-        const pdfItemsHtml = pdfs.map((pdf, idx) => `
-          <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" download="${(pdf.name || `document-${idx + 1}.pdf`).replace(/"/g, '')}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 transition">
-            <span class="flex items-center gap-2 min-w-0">
-              <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
-              <span class="truncate font-medium">${pdf.name || `PDF ${idx + 1}`}${pdf.size ? ` • ${formatFileSize(pdf.size)}` : ''}</span>
-            </span>
-            <span class="text-[10px] font-semibold text-indigo-400 flex-shrink-0">Open <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></span>
-          </a>
-        `).join('');
+        const pdfItemsHtml = pdfs.map((pdf, idx) => {
+          const sizeBadge = pdf.size ? ` • ${formatFileSize(pdf.size)}` : '';
+          return `
+            <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" download="${(pdf.name || `document-${idx + 1}.pdf`).replace(/"/g, '')}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 transition">
+              <span class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
+                <span class="truncate font-medium">${pdf.name || `PDF ${idx + 1}`}${sizeBadge}</span>
+              </span>
+              <span class="text-[10px] font-semibold text-indigo-400 flex-shrink-0">Open <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></span>
+            </a>
+          `;
+        }).join('');
         html += `
           <div class="pt-2 space-y-1.5">
             <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">PDF Attachments (${pdfs.length})</span>
@@ -2358,10 +1788,12 @@
     function renderLessons() {
       const box = document.getElementById('lessonsListInner');
       box.innerHTML = '';
+
       if (!activeSubjectId) {
         box.innerHTML = '<p class="text-xs text-slate-400 text-center py-12">Create a private subject to start adding lessons.</p>';
         return;
       }
+
       const sub = subjectsData.find(s => s.id === activeSubjectId);
       const items = lessonsData.filter(l => l.subjectId === activeSubjectId);
 
@@ -2391,18 +1823,31 @@
       });
     }
 
-    function isClassroomOwner(uid = currentUser && currentUser.uid) { return Boolean(uid && classroomData && classroomData.ownerUid === uid); }
+    function isClassroomOwner(uid = currentUser && currentUser.uid) {
+      return Boolean(uid && classroomData && classroomData.ownerUid === uid);
+    }
+
     function isClassroomAdmin(uid = currentUser && currentUser.uid) {
       if (!uid || !classroomData) return false;
       if (classroomData.ownerUid === uid) return true;
-      return Array.isArray(classroomData.adminUids) && classroomData.adminUids.includes(uid);
+      const admins = Array.isArray(classroomData.adminUids) ? classroomData.adminUids : [];
+      return admins.includes(uid);
     }
+
     function getMemberPerms(uid) {
       if (!classroomData || !classroomData.memberPermissions || !uid) return {};
       return classroomData.memberPermissions[uid] || {};
     }
-    function allowAllSendChatSetting() { return classroomData ? classroomData.allowAllSendChat !== false : true; }
-    function allowAllPostLessonsSetting() { return classroomData ? Boolean(classroomData.allowAllPostLessons) : false; }
+
+    function allowAllSendChatSetting() {
+      if (!classroomData) return true;
+      return classroomData.allowAllSendChat !== false;
+    }
+
+    function allowAllPostLessonsSetting() {
+      if (!classroomData) return false;
+      return Boolean(classroomData.allowAllPostLessons);
+    }
 
     function isEffectiveChatAllowed(uid) {
       if (!uid || !classroomData) return false;
@@ -2426,8 +1871,16 @@
       return Boolean(getMemberPerms(currentUser.uid).canManageSubjects);
     }
 
-    function canPostClassroomLessons() { return currentUser && classroomData ? isEffectiveLessonsAllowed(currentUser.uid) : false; }
-    function canSendClassroomChat() { return currentUser && classroomData ? isEffectiveChatAllowed(currentUser.uid) : false; }
+    function canPostClassroomLessons() {
+      if (!currentUser || !classroomData) return false;
+      return isEffectiveLessonsAllowed(currentUser.uid);
+    }
+
+    function canSendClassroomChat() {
+      if (!currentUser || !classroomData) return false;
+      return isEffectiveChatAllowed(currentUser.uid);
+    }
+
     function canModerateClassroom() {
       if (!currentUser || !classroomData) return false;
       if (isClassroomAdmin(currentUser.uid)) return true;
@@ -2436,13 +1889,13 @@
 
     function backgroundSyncMemberMeta(classroomId) {
       if (!currentUser || !classroomId || leavingClassroomIds.has(classroomId)) return;
+      const displayName = getCurrentUserDisplayName();
       setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', classroomId), {
         memberIds: arrayUnion(currentUser.uid),
         membersMeta: {
           [currentUser.uid]: {
-            name: getCurrentUserDisplayName(),
-            email: getCurrentUserEmail(),
-            photoUrl: getCurrentUserPhotoUrl()
+            name: displayName,
+            email: currentUser.email || ''
           }
         }
       }, { merge: true }).catch(() => {});
@@ -2451,40 +1904,52 @@
     function checkUserClassroom(uid) {
       hydrateClassroomFromCache(uid);
       ensureActiveClassroomSubject();
-      if (activeMainView === 'classroom') { updateHeader(); renderClassroomView(); }
+      if (activeMainView === 'classroom') {
+        updateHeader();
+        renderClassroomView();
+      }
 
       if (unsubUserDoc) unsubUserDoc();
       unsubUserDoc = onSnapshot(doc(db, 'artifacts', APP_ID, 'users', uid), (userSnap) => {
         if (userSnap.exists()) {
           const data = userSnap.data();
-          if (typeof data.name === 'string' && data.name.trim()) userProfileData.name = data.name.trim();
-          if (typeof data.email === 'string' && data.email.trim()) userProfileData.email = data.email.trim();
-          if (typeof data.photoUrl === 'string') userProfileData.photoUrl = data.photoUrl;
-
-          applyUserProfileToChrome();
-
           let ids = Array.isArray(data.classroomIds) ? data.classroomIds : [];
           if (!ids.length && data.classroomId) ids = [data.classroomId];
           userJoinedClassrooms = ids.filter(id => !leavingClassroomIds.has(id));
 
           const preferredActive = (!leavingClassroomIds.has(data.activeClassroomId)) ? data.activeClassroomId : null;
-          if (preferredActive && userJoinedClassrooms.includes(preferredActive)) userJoinedClassroomId = preferredActive;
-          else if (userJoinedClassrooms.length) userJoinedClassroomId = userJoinedClassrooms[0];
-          else userJoinedClassroomId = null;
+          if (preferredActive && userJoinedClassrooms.includes(preferredActive)) {
+            userJoinedClassroomId = preferredActive;
+          } else if (userJoinedClassrooms.length) {
+            if (!userJoinedClassroomId || !userJoinedClassrooms.includes(userJoinedClassroomId)) {
+              userJoinedClassroomId = userJoinedClassrooms[0];
+            }
+          } else {
+            userJoinedClassroomId = null;
+          }
         } else {
-          userJoinedClassrooms = []; userJoinedClassroomId = null;
+          userJoinedClassrooms = [];
+          userJoinedClassroomId = null;
         }
 
         if (userJoinedClassroomId && !leavingClassroomIds.has(userJoinedClassroomId)) {
-          if (!classroomData && allClassroomDetailsMap[userJoinedClassroomId]) classroomData = allClassroomDetailsMap[userJoinedClassroomId];
-          ensureActiveClassroomSubject(); updateHeader(); renderClassroomView();
+          if (!classroomData && allClassroomDetailsMap[userJoinedClassroomId]) {
+            classroomData = allClassroomDetailsMap[userJoinedClassroomId];
+          }
+          ensureActiveClassroomSubject();
+          updateHeader();
+          renderClassroomView();
           listenToClassroom(userJoinedClassroomId);
         } else {
           if (unsubClassroom) { unsubClassroom(); unsubClassroom = null; }
           if (unsubClassroomLessons) { unsubClassroomLessons(); unsubClassroomLessons = null; }
           if (unsubClassroomChat) { unsubClassroomChat(); unsubClassroomChat = null; }
-          classroomData = null; classroomLessonsData = []; classroomChatMessages = [];
-          window.activeClassroomSubjectId = null; updateHeader(); renderClassroomView();
+          classroomData = null;
+          classroomLessonsData = [];
+          classroomChatMessages = [];
+          window.activeClassroomSubjectId = null;
+          updateHeader();
+          renderClassroomView();
         }
 
         writeClassroomCache(uid);
@@ -2500,10 +1965,14 @@
           try {
             if (leavingClassroomIds.has(cid)) return null;
             const cSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', cid));
+            if (leavingClassroomIds.has(cid)) return null;
             return cSnap.exists() ? { cid, data: { id: cid, ...cSnap.data() } } : null;
-          } catch (_) { return null; }
+          } catch (_) {
+            return null;
+          }
         })
       );
+
       let changed = false;
       for (const item of results) {
         if (item && !leavingClassroomIds.has(item.cid)) {
@@ -2537,7 +2006,12 @@
         (snap) => {
           if (leavingClassroomIds.has(classroomId)) return;
           classroomChatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (activeMainView === 'classroom' && window.activeClassroomSection === 'chat') renderClassroomChat();
+          if (activeMainView === 'classroom' && window.activeClassroomSection === 'chat') {
+            renderClassroomChat();
+          }
+        },
+        (err) => {
+          console.warn('Chat listener notice:', err.message);
         }
       );
     }
@@ -2555,12 +2029,17 @@
           classroomData = snap.data();
           allClassroomDetailsMap[classroomId] = { id: classroomId, ...classroomData };
           if (currentUser) writeClassroomCache(currentUser.uid);
-          ensureActiveClassroomSubject(); updateHeader(); renderClassroomView();
-          if (!document.getElementById('classroomInfoModal').classList.contains('hidden')) renderClassroomInfoModal();
+          ensureActiveClassroomSubject();
+          updateHeader();
+          renderClassroomView();
+          if (!document.getElementById('classroomInfoModal').classList.contains('hidden')) {
+            renderClassroomInfoModal();
+          }
         } else {
           if (unsubClassroomLessons) { unsubClassroomLessons(); unsubClassroomLessons = null; }
           if (unsubClassroomChat) { unsubClassroomChat(); unsubClassroomChat = null; }
-          classroomLessonsData = []; classroomChatMessages = [];
+          classroomLessonsData = [];
+          classroomChatMessages = [];
           userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== classroomId);
           delete allClassroomDetailsMap[classroomId];
 
@@ -2571,22 +2050,31 @@
             writeClassroomCache(currentUser.uid);
             try {
               await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
-                classroomIds: arrayRemove(classroomId), activeClassroomId: nextId || '', classroomId: nextId || ''
+                classroomIds: arrayRemove(classroomId),
+                activeClassroomId: nextId || '',
+                classroomId: nextId || ''
               });
             } catch (_) {}
             if (nextId) listenToClassroom(nextId);
           } else {
-            userJoinedClassroomId = null; classroomData = null;
+            userJoinedClassroomId = null;
+            classroomData = null;
           }
-          window.activeClassroomSubjectId = null; window.activeClassroomSection = 'lessons';
-          openClassroomMenuHub(); updateHeader(); renderClassroomView();
+
+          window.activeClassroomSubjectId = null;
+          window.activeClassroomSection = 'lessons';
+          openClassroomMenuHub();
+          updateHeader();
+          renderClassroomView();
         }
       });
     }
 
     window.switchClassroomTab = function(tabName) {
       window.activeClassroomSection = tabName;
-      if (tabName === 'lessons') ensureActiveClassroomSubject();
+      if (tabName === 'lessons') {
+        ensureActiveClassroomSubject();
+      }
       renderClassroomView();
       if (tabName === 'chat') scrollChatToBottom();
     };
@@ -2611,8 +2099,18 @@
 
     function scrollChatToBottom() {
       const box = document.getElementById('classroomChatMessages');
-      if (box) requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+      if (box) {
+        requestAnimationFrame(() => {
+          box.scrollTop = box.scrollHeight;
+        });
+      }
     }
+
+    window.copyFirestoreRulesSnippet = function() {
+      const rules = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /artifacts/classlog-v1/classrooms/{classroomId} {\n      allow read, create: if request.auth != null;\n      allow update, delete: if request.auth != null;\n      match /{subcollection}/{docId} {\n        allow read, write: if request.auth != null;\n      }\n    }\n    match /artifacts/classlog-v1/users/{userId}/{document=**} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n  }\n}`;
+      navigator.clipboard.writeText(rules);
+      alert('Copied Firestore Security Rules to clipboard! Paste them in Firebase Console -> Firestore -> Rules -> Publish.');
+    };
 
     function renderClassroomChat() {
       const box = document.getElementById('classroomChatMessages');
@@ -2674,7 +2172,9 @@
             ` : ''}
           </div>
           <div class="px-3.5 py-2 rounded-2xl text-xs leading-relaxed break-words ${
-            isMe ? 'bg-indigo-600 text-white rounded-br-sm' : 'glass-panel text-slate-100 border border-slate-800/80 rounded-bl-sm'
+            isMe
+              ? 'bg-indigo-600 text-white rounded-br-sm'
+              : 'glass-panel text-slate-100 border border-slate-800/80 rounded-bl-sm'
           }">
             ${msg.text}
           </div>
@@ -2691,21 +2191,32 @@
 
       const input = document.getElementById('classroomChatInput');
       const btn = document.getElementById('sendChatBtn');
+      const errBanner = document.getElementById('chatErrorBanner');
+      const errText = document.getElementById('chatErrorBannerText');
       const text = input.value.trim();
       if (!text) return;
 
+      if (errBanner) errBanner.classList.add('hidden');
       const displayName = getCurrentUserDisplayName();
       input.value = '';
       if (btn) btn.disabled = true;
 
       try {
         await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'messages'), {
-          type: 'text', text, senderUid: currentUser.uid, senderName: displayName, createdAt: serverTimestamp()
+          type: 'text',
+          text,
+          senderUid: currentUser.uid,
+          senderName: displayName,
+          createdAt: serverTimestamp()
         });
         backgroundSyncMemberMeta(userJoinedClassroomId);
         scrollChatToBottom();
       } catch (err) {
         input.value = text;
+        if (errBanner && errText) {
+          errText.innerText = `Firestore blocked write on messages (${err.message}). Update rules in Firebase Console.`;
+          errBanner.classList.remove('hidden');
+        }
         alert('Failed to send message: ' + err.message);
       } finally {
         if (btn) btn.disabled = false;
@@ -2723,14 +2234,19 @@
 
       window.requestAppleConfirm({
         title: 'Delete Message?',
-        message: 'This message will be permanently removed.',
+        message: 'This message will be permanently removed and a deletion note will appear in chat.',
         confirmText: 'Delete',
         icon: 'fa-comment-slash',
         onConfirm: async () => {
+          const prevMessages = [...classroomChatMessages];
+          classroomChatMessages = classroomChatMessages.filter(m => m.id !== msgId);
+          renderClassroomChat();
           try {
             await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'messages', msgId));
             await postClassroomSystemNotice(userJoinedClassroomId, noticeText, 'fa-trash-can');
           } catch (err) {
+            classroomChatMessages = prevMessages;
+            renderClassroomChat();
             alert('Failed to delete message: ' + err.message);
           }
         }
@@ -2743,11 +2259,153 @@
       document.getElementById('classroomInfoModal').classList.remove('hidden');
     };
 
+    function buildResetMemberPermissionsForKey(permKey) {
+      const existingMap = classroomData && classroomData.memberPermissions && typeof classroomData.memberPermissions === 'object'
+        ? classroomData.memberPermissions
+        : {};
+      const nextMap = {};
+      for (const [uid, perms] of Object.entries(existingMap)) {
+        if (perms && typeof perms === 'object') {
+          const { [permKey]: _removed, ...rest } = perms;
+          if (Object.keys(rest).length > 0) {
+            nextMap[uid] = rest;
+          }
+        }
+      }
+      return nextMap;
+    }
+
+    window.toggleAllowAllSendChat = async function() {
+      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
+      const nextVal = !allowAllSendChatSetting();
+      const nextMemberPerms = buildResetMemberPermissionsForKey('canChat');
+      const prevData = { ...classroomData };
+
+      classroomData = {
+        ...classroomData,
+        allowAllSendChat: nextVal,
+        memberPermissions: nextMemberPerms
+      };
+      if (allClassroomDetailsMap[userJoinedClassroomId]) {
+        allClassroomDetailsMap[userJoinedClassroomId] = { ...classroomData, id: userJoinedClassroomId };
+      }
+      renderClassroomInfoModal();
+      renderClassroomView();
+
+      try {
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          allowAllSendChat: nextVal,
+          memberPermissions: nextMemberPerms
+        });
+      } catch (err) {
+        classroomData = prevData;
+        renderClassroomInfoModal();
+        renderClassroomView();
+        alert('Failed to update chat policy: ' + err.message);
+      }
+    };
+
+    window.toggleAllowAllPostLessons = async function() {
+      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
+      const nextVal = !allowAllPostLessonsSetting();
+      const nextMemberPerms = buildResetMemberPermissionsForKey('canPostLessons');
+      const prevData = { ...classroomData };
+
+      classroomData = {
+        ...classroomData,
+        allowAllPostLessons: nextVal,
+        memberPermissions: nextMemberPerms
+      };
+      if (allClassroomDetailsMap[userJoinedClassroomId]) {
+        allClassroomDetailsMap[userJoinedClassroomId] = { ...classroomData, id: userJoinedClassroomId };
+      }
+      renderClassroomInfoModal();
+      renderClassroomView();
+
+      try {
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          allowAllPostLessons: nextVal,
+          memberPermissions: nextMemberPerms
+        });
+      } catch (err) {
+        classroomData = prevData;
+        renderClassroomInfoModal();
+        renderClassroomView();
+        alert('Failed to update lesson policy: ' + err.message);
+      }
+    };
+
+    window.toggleMemberAdminRole = async function(memberUid) {
+      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
+      if (memberUid === classroomData.ownerUid) return;
+
+      const currentlyAdmin = isClassroomAdmin(memberUid);
+      try {
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          adminUids: currentlyAdmin ? arrayRemove(memberUid) : arrayUnion(memberUid)
+        });
+      } catch (err) {
+        alert('Failed to update admin role: ' + err.message);
+      }
+    };
+
+    window.toggleMemberPermission = async function(memberUid, permKey) {
+      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
+      if (memberUid === classroomData.ownerUid || isClassroomAdmin(memberUid)) return;
+
+      const currentPerms = getMemberPerms(memberUid);
+      let nextVal;
+      if (permKey === 'canChat') {
+        nextVal = !isEffectiveChatAllowed(memberUid);
+      } else if (permKey === 'canPostLessons') {
+        nextVal = !isEffectiveLessonsAllowed(memberUid);
+      } else {
+        nextVal = !Boolean(currentPerms[permKey]);
+      }
+
+      const nextMemberPerms = {
+        ...(classroomData.memberPermissions || {}),
+        [memberUid]: {
+          ...currentPerms,
+          [permKey]: nextVal
+        }
+      };
+      const prevData = { ...classroomData };
+
+      classroomData = {
+        ...classroomData,
+        memberPermissions: nextMemberPerms
+      };
+      if (allClassroomDetailsMap[userJoinedClassroomId]) {
+        allClassroomDetailsMap[userJoinedClassroomId] = { ...classroomData, id: userJoinedClassroomId };
+      }
+      renderClassroomInfoModal();
+      renderClassroomView();
+
+      try {
+        await setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          memberPermissions: {
+            [memberUid]: {
+              ...currentPerms,
+              [permKey]: nextVal
+            }
+          }
+        }, { merge: true });
+      } catch (err) {
+        classroomData = prevData;
+        renderClassroomInfoModal();
+        renderClassroomView();
+        alert('Failed to update member permission: ' + err.message);
+      }
+    };
+
     function renderClassroomInfoModal() {
       if (!classroomData) return;
       const isAdmin = isClassroomAdmin();
       const isOwner = isClassroomOwner();
-      const memberIds = Array.isArray(classroomData.memberIds) && classroomData.memberIds.length ? classroomData.memberIds : [classroomData.ownerUid].filter(Boolean);
+      const memberIds = Array.isArray(classroomData.memberIds) && classroomData.memberIds.length
+        ? classroomData.memberIds
+        : [classroomData.ownerUid].filter(Boolean);
       const membersMeta = classroomData.membersMeta || {};
 
       document.getElementById('infoModalClassName').innerText = classroomData.name;
@@ -2755,12 +2413,16 @@
       document.getElementById('infoModalMemberCount').innerText = `${memberIds.length} ${memberIds.length === 1 ? 'member' : 'members'}`;
 
       const globalBox = document.getElementById('adminGlobalPolicyBox');
+      const toggleAllChatBtn = document.getElementById('toggleAllChatBtn');
+      const toggleAllPostBtn = document.getElementById('toggleAllPostBtn');
       globalBox.classList.toggle('hidden', !isAdmin);
+
       if (isAdmin) {
         const chatAll = allowAllSendChatSetting();
-        document.getElementById('toggleAllChatBtn').className = `w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 ${chatAll ? 'bg-emerald-600 justify-end' : 'bg-slate-700 justify-start'}`;
+        toggleAllChatBtn.className = `w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 ${chatAll ? 'bg-emerald-600 justify-end' : 'bg-slate-700 justify-start'}`;
+
         const postAll = allowAllPostLessonsSetting();
-        document.getElementById('toggleAllPostBtn').className = `w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 ${postAll ? 'bg-emerald-600 justify-end' : 'bg-slate-700 justify-start'}`;
+        toggleAllPostBtn.className = `w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 ${postAll ? 'bg-emerald-600 justify-end' : 'bg-slate-700 justify-start'}`;
       }
 
       document.getElementById('infoModalDeleteClassBtn').classList.toggle('hidden', !isOwner);
@@ -2772,23 +2434,24 @@
         const isCreatorRow = uid === classroomData.ownerUid;
         const isMemberAdmin = isClassroomAdmin(uid);
         const meta = membersMeta[uid] || {};
-        const fallbackLabel = uid === (currentUser && currentUser.uid) ? (getCurrentUserDisplayName() || getCurrentUserEmail() || 'You') : `Member (${uid.slice(0, 6)})`;
+        const fallbackLabel = uid === (currentUser && currentUser.uid)
+          ? (getCurrentUserDisplayName() || currentUser.email || 'You')
+          : `Member (${uid.slice(0, 6)})`;
         const nameLabel = meta.name || fallbackLabel;
-        const avatarPhoto = isSafeImageUrl(meta.photoUrl) ? meta.photoUrl : (uid === (currentUser && currentUser.uid) ? getCurrentUserPhotoUrl() : '');
         const perms = getMemberPerms(uid);
 
         const canLessons = isEffectiveLessonsAllowed(uid);
+        const canSubjects = isMemberAdmin || Boolean(perms.canManageSubjects);
         const canChat = isEffectiveChatAllowed(uid);
 
         const row = document.createElement('div');
         row.className = 'p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-2.5';
-        const avatarHtml = avatarPhoto ? `<img src="${avatarPhoto}" alt="${nameLabel}" class="w-full h-full object-cover">` : nameLabel.slice(0, 1).toUpperCase();
 
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-indigo-600/25 text-indigo-300 font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
-                ${avatarHtml}
+              <div class="w-8 h-8 rounded-full bg-indigo-600/25 text-indigo-300 font-bold text-xs flex items-center justify-center flex-shrink-0">
+                ${nameLabel.slice(0, 1).toUpperCase()}
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-semibold text-white truncate">${nameLabel}</p>
@@ -2799,52 +2462,62 @@
               ${isCreatorRow ? 'Owner' : (isMemberAdmin ? 'Admin' : 'Member')}
             </span>
           </div>
+
           ${isAdmin && !isCreatorRow ? `
             <div class="pt-2 border-t border-slate-800/70 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Role &amp; Access</span>
                 <button type="button" onclick="toggleMemberAdminRole('${uid}')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
-                  isMemberAdmin ? 'bg-amber-950/60 text-amber-300 border-amber-500/30' : 'bg-slate-800 text-slate-200 border-slate-700'
+                  isMemberAdmin
+                    ? 'bg-amber-950/60 text-amber-300 border-amber-500/30 hover:bg-amber-900/50'
+                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
                 }">
                   <i class="fa-solid fa-shield-halved mr-1"></i>${isMemberAdmin ? 'Revoke Admin' : 'Make Admin'}
                 </button>
               </div>
+
+              ${!isMemberAdmin ? `
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" onclick="toggleMemberPermission('${uid}', 'canPostLessons')" class="px-2 py-1.5 rounded-xl text-[10px] font-semibold border text-center transition ${
+                    canLessons
+                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                  }">
+                    <span class="block text-[9px] uppercase tracking-wider opacity-75">Lessons</span>
+                    ${canLessons ? 'Allowed' : 'No'}
+                  </button>
+
+                  <button type="button" onclick="toggleMemberPermission('${uid}', 'canManageSubjects')" class="px-2 py-1.5 rounded-xl text-[10px] font-semibold border text-center transition ${
+                    canSubjects
+                      ? 'bg-indigo-950/60 text-indigo-300 border-indigo-500/30'
+                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                  }">
+                    <span class="block text-[9px] uppercase tracking-wider opacity-75">Subjects</span>
+                    ${canSubjects ? 'Allowed' : 'No'}
+                  </button>
+
+                  <button type="button" onclick="toggleMemberPermission('${uid}', 'canChat')" class="px-2 py-1.5 rounded-xl text-[10px] font-semibold border text-center transition ${
+                    canChat
+                      ? 'bg-indigo-950/60 text-indigo-300 border-indigo-500/30'
+                      : 'bg-rose-950/60 text-rose-300 border-rose-500/30'
+                  }">
+                    <span class="block text-[9px] uppercase tracking-wider opacity-75">Chat</span>
+                    ${canChat ? 'Allowed' : 'Muted'}
+                  </button>
+                </div>
+              ` : `
+                <p class="text-[10px] text-slate-400">Full admin permissions (lessons, subjects, and moderation)</p>
+              `}
             </div>
           ` : `
             <p class="text-[10px] text-slate-400">
-              ${isMemberAdmin ? 'Full admin permissions' : `Lessons: ${canLessons ? 'Yes' : 'No'} • Chat: ${canChat ? 'Allowed' : 'Muted'}`}
+              ${isMemberAdmin ? 'Full admin permissions' : `Lessons: ${canLessons ? 'Yes' : 'No'} • Subjects: ${canSubjects ? 'Yes' : 'No'} • Chat: ${canChat ? 'Allowed' : 'Muted'}`}
             </p>
           `}
         `;
         listEl.appendChild(row);
       });
     }
-
-    window.toggleAllowAllSendChat = async function() {
-      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
-      const nextVal = !allowAllSendChatSetting();
-      try {
-        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), { allowAllSendChat: nextVal });
-      } catch (err) { alert('Failed to update: ' + err.message); }
-    };
-
-    window.toggleAllowAllPostLessons = async function() {
-      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
-      const nextVal = !allowAllPostLessonsSetting();
-      try {
-        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), { allowAllPostLessons: nextVal });
-      } catch (err) { alert('Failed to update: ' + err.message); }
-    };
-
-    window.toggleMemberAdminRole = async function(memberUid) {
-      if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData || memberUid === classroomData.ownerUid) return;
-      const currentlyAdmin = isClassroomAdmin(memberUid);
-      try {
-        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
-          adminUids: currentlyAdmin ? arrayRemove(memberUid) : arrayUnion(memberUid)
-        });
-      } catch (err) { alert('Failed to update role: ' + err.message); }
-    };
 
     window.openClassroomMenuHub = function() {
       document.getElementById('classroomMenuHub').classList.remove('hidden');
@@ -2856,13 +2529,8 @@
       if (!userJoinedClassroomId || !classroomData) return;
       document.getElementById('classroomMenuHub').classList.add('hidden');
       document.getElementById('activeClassroomCard').classList.remove('hidden');
-      ensureActiveClassroomSubject();
-      renderClassroomView();
       applyClassroomSectionVisibility();
       syncHeaderActionButton();
-      if (window.activeClassroomSection === 'chat') {
-        renderClassroomChat();
-      }
     };
 
     window.switchActiveUserClassroom = async function(classroomId) {
@@ -2870,8 +2538,13 @@
       userJoinedClassroomId = classroomId;
       classroomData = allClassroomDetailsMap[classroomId] || classroomData;
       ensureActiveClassroomSubject();
+      const cached = readClassroomCache(currentUser.uid);
+      classroomLessonsData = (cached && cached.lessonsByClassroom && Array.isArray(cached.lessonsByClassroom[classroomId]))
+        ? cached.lessonsByClassroom[classroomId]
+        : [];
       window.activeClassroomSection = 'lessons';
-      refreshAllViewsInstant();
+      updateHeader();
+      renderClassroomView();
       enterActiveClassroomFeed();
       writeClassroomCache(currentUser.uid);
       listenToClassroom(classroomId);
@@ -2888,11 +2561,13 @@
       const pillsBox = document.getElementById('classroomSubjectsPills');
       const addSubBtn = document.getElementById('ownerAddClassSubjectBtn');
       if (!pillsBox || !classroomData) return;
+
       addSubBtn.classList.toggle('hidden', !canManageSubs);
       ensureActiveClassroomSubject();
 
       const classSubjects = classroomData.subjects || [];
       pillsBox.innerHTML = '';
+
       if (!classSubjects.length) {
         pillsBox.innerHTML = '<span class="text-[11px] text-slate-500 italic px-1">No subjects yet</span>';
         return;
@@ -2902,6 +2577,7 @@
         const active = window.activeClassroomSection === 'lessons' && window.activeClassroomSubjectId === sub.id;
         const wrapper = document.createElement('div');
         wrapper.className = 'flex items-center gap-1 flex-shrink-0';
+
         const btn = document.createElement('button');
         btn.onclick = () => window.selectClassroomSubject(sub.id);
         btn.className = `px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 ${
@@ -2919,6 +2595,7 @@
           delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
           wrapper.appendChild(delBtn);
         }
+
         pillsBox.appendChild(wrapper);
       });
     }
@@ -2937,6 +2614,7 @@
           const info = allClassroomDetailsMap[cid];
           const isActive = userJoinedClassroomId === cid;
           const isCreator = currentUser && info.ownerUid === currentUser.uid;
+          const isAdminRow = currentUser && (isCreator || (Array.isArray(info.adminUids) && info.adminUids.includes(currentUser.uid)));
           const mCount = Array.isArray(info.memberIds) && info.memberIds.length ? info.memberIds.length : 1;
 
           const card = document.createElement('div');
@@ -2949,7 +2627,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-sm text-white truncate">${info.name}</span>
-                  <span class="px-2 py-0.5 text-[9px] font-semibold uppercase rounded-full ${isCreator ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Owner' : 'Member'}</span>
+                  <span class="px-2 py-0.5 text-[9px] font-semibold uppercase rounded-full ${isAdminRow ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Owner' : (isAdminRow ? 'Admin' : 'Member')}</span>
                 </div>
                 <p class="text-[11px] text-slate-400 mt-0.5">${mCount} ${mCount === 1 ? 'member' : 'members'} • Code: <span class="font-mono text-indigo-300">${info.classroomId || cid}</span></p>
               </div>
@@ -2960,6 +2638,14 @@
               } transition">
                 ${isActive ? 'Enter' : 'Switch'}
               </button>
+              <button type="button" onclick="leaveClassroomById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+                Leave
+              </button>
+              ${isCreator ? `
+                <button type="button" onclick="deleteClassroomForEveryoneById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 transition">
+                  Delete
+                </button>
+              ` : ''}
             </div>
           `;
           hubList.appendChild(card);
@@ -2980,7 +2666,9 @@
       const canPost = canPostClassroomLessons();
       const canManageSubs = canManageClassroomSubjects();
       const canMod = canModerateClassroom();
-      const memberIds = Array.isArray(classroomData.memberIds) && classroomData.memberIds.length ? classroomData.memberIds : [classroomData.ownerUid].filter(Boolean);
+      const memberIds = Array.isArray(classroomData.memberIds) && classroomData.memberIds.length
+        ? classroomData.memberIds
+        : [classroomData.ownerUid].filter(Boolean);
 
       document.getElementById('classroomAvatarLetter').innerText = (classroomData.name || 'C').slice(0, 1).toUpperCase();
       document.getElementById('classroomNameTitle').innerText = classroomData.name;
@@ -3010,6 +2698,7 @@
       }
 
       const filteredLessons = classroomLessonsData.filter(l => l.subjectId === activeSubObj.id);
+
       if (!filteredLessons.length) {
         listBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No classroom lessons in ${activeSubObj.title} yet.</p>`;
       } else {
@@ -3048,13 +2737,20 @@
       ensureActiveClassroomSubject();
       const select = document.getElementById('classLessonSubjectSelect');
       select.innerHTML = '';
+
       const classSubjects = classroomData.subjects || [];
-      if (!classSubjects.length) { alert('Please add a classroom subject first.'); return; }
+      if (!classSubjects.length) {
+        alert('Please add a classroom subject first.');
+        return;
+      }
 
       classSubjects.forEach(sub => {
         const opt = document.createElement('option');
-        opt.value = sub.id; opt.innerText = sub.title;
-        if (window.activeClassroomSubjectId === sub.id) opt.selected = true;
+        opt.value = sub.id;
+        opt.innerText = sub.title;
+        if (window.activeClassroomSubjectId === sub.id) {
+          opt.selected = true;
+        }
         select.appendChild(opt);
       });
 
@@ -3062,7 +2758,8 @@
       document.getElementById('classLessonContent').value = '';
       document.getElementById('classLessonHomework').value = '';
       document.getElementById('classLessonDate').valueAsDate = new Date();
-      window.clearClassroomLessonImages(); window.clearClassroomLessonPdfs();
+      window.clearClassroomLessonImages();
+      window.clearClassroomLessonPdfs();
       document.getElementById('classroomLessonModal').classList.remove('hidden');
     };
 
@@ -3084,7 +2781,8 @@
       };
 
       if (estimateUtf8Bytes(JSON.stringify(payload)) > MAX_FIRESTORE_DOC_BYTES) {
-        alert('Lesson exceeds limit. Remove large attachments.'); return;
+        alert('Total lesson size with attachments exceeds the database limit. Remove a large file or use a PDF link instead.');
+        return;
       }
 
       window.activeClassroomSection = 'lessons';
@@ -3093,26 +2791,39 @@
       document.getElementById('classLessonTitle').value = '';
       document.getElementById('classLessonContent').value = '';
       document.getElementById('classLessonHomework').value = '';
-      window.clearClassroomLessonImages(); window.clearClassroomLessonPdfs();
+      window.clearClassroomLessonImages();
+      window.clearClassroomLessonPdfs();
       renderClassroomView();
 
       try {
         await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons'), payload);
         backgroundSyncMemberMeta(userJoinedClassroomId);
-      } catch (err) { alert('Failed to save lesson: ' + err.message); }
+      } catch (err) {
+        alert('Failed to save classroom lesson: ' + err.message);
+      }
     };
 
     window.handleDeleteClassroomLesson = function(lessonId) {
       if (!currentUser || !userJoinedClassroomId || !lessonId) return;
+      const targetLesson = classroomLessonsData.find(l => l.id === lessonId);
       window.requestAppleConfirm({
         title: 'Delete Classroom Lesson?',
-        message: 'This classroom lesson will be permanently deleted.',
+        message: targetLesson ? `Remove "${targetLesson.title}" from this classroom?` : 'This classroom lesson will be permanently deleted.',
         confirmText: 'Delete',
         icon: 'fa-book',
         onConfirm: async () => {
+          const prevLessons = [...classroomLessonsData];
+          classroomLessonsData = classroomLessonsData.filter(l => l.id !== lessonId);
+          if (currentUser) writeClassroomCache(currentUser.uid);
+          renderClassroomView();
           try {
             await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', lessonId));
-          } catch (err) { alert('Failed to delete lesson: ' + err.message); }
+          } catch (err) {
+            classroomLessonsData = prevLessons;
+            if (currentUser) writeClassroomCache(currentUser.uid);
+            renderClassroomView();
+            alert('Failed to delete classroom lesson: ' + err.message);
+          }
         }
       });
     };
@@ -3136,15 +2847,24 @@
       const color = document.getElementById('newClassSubjectColor').value;
       if (!title) return;
 
-      const subObj = { id: 'csub_' + Date.now().toString(36), title, color };
+      const subObj = {
+        id: 'csub_' + Date.now().toString(36),
+        title,
+        color
+      };
+
       closeModal('classroomSubjectModal');
       document.getElementById('newClassSubjectTitle').value = '';
 
       try {
-        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), { subjects: arrayUnion(subObj) });
+        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+          subjects: arrayUnion(subObj)
+        });
         window.activeClassroomSubjectId = subObj.id;
         window.activeClassroomSection = 'lessons';
-      } catch (err) { alert('Failed to add subject: ' + err.message); }
+      } catch (err) {
+        alert('Failed to add classroom subject: ' + err.message);
+      }
     };
 
     window.handleDeleteClassroomSubjectById = function(subjectId) {
@@ -3159,10 +2879,31 @@
         confirmText: 'Delete',
         icon: 'fa-folder-minus',
         onConfirm: async () => {
+          const prevClassroom = { ...classroomData, subjects: [...currentSubjects] };
           const nextSubjects = currentSubjects.filter(s => s.id !== subjectId);
+          classroomData = { ...classroomData, subjects: nextSubjects };
+          if (allClassroomDetailsMap[userJoinedClassroomId]) {
+            allClassroomDetailsMap[userJoinedClassroomId] = { ...allClassroomDetailsMap[userJoinedClassroomId], subjects: nextSubjects };
+          }
+          if (window.activeClassroomSubjectId === subjectId) {
+            window.activeClassroomSubjectId = nextSubjects.length ? nextSubjects[0].id : null;
+          }
+          if (currentUser) writeClassroomCache(currentUser.uid);
+          renderClassroomView();
+
           try {
-            await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), { subjects: nextSubjects });
-          } catch (err) { alert('Failed to delete subject: ' + err.message); }
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+              subjects: nextSubjects
+            });
+          } catch (err) {
+            classroomData = prevClassroom;
+            if (allClassroomDetailsMap[userJoinedClassroomId]) {
+              allClassroomDetailsMap[userJoinedClassroomId] = { ...allClassroomDetailsMap[userJoinedClassroomId], subjects: prevClassroom.subjects };
+            }
+            if (currentUser) writeClassroomCache(currentUser.uid);
+            renderClassroomView();
+            alert('Failed to delete subject: ' + err.message);
+          }
         }
       });
     };
@@ -3175,6 +2916,7 @@
     window.handleCreateClassroom = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
+
       const name = document.getElementById('newClassroomName').value.trim();
       if (!name) return;
 
@@ -3184,28 +2926,52 @@
 
       leavingClassroomIds.delete(key);
       const displayName = getCurrentUserDisplayName();
+      const defaultClassroomSubjects = [
+        { id: 'csub_math', title: 'Math', color: '#6366f1' },
+        { id: 'csub_science', title: 'Science', color: '#10b981' }
+      ];
+
       const payload = {
-        classroomId: key, name, ownerUid: currentUser.uid, adminUids: [currentUser.uid], memberIds: [currentUser.uid],
-        membersMeta: { [currentUser.uid]: { name: displayName, email: getCurrentUserEmail(), photoUrl: getCurrentUserPhotoUrl() } },
-        memberPermissions: {}, allowAllSendChat: true, allowAllPostLessons: false,
-        subjects: [ { id: 'csub_math', title: 'Math', color: '#6366f1' }, { id: 'csub_science', title: 'Science', color: '#10b981' } ],
+        classroomId: key,
+        name,
+        ownerUid: currentUser.uid,
+        adminUids: [currentUser.uid],
+        memberIds: [currentUser.uid],
+        membersMeta: {
+          [currentUser.uid]: {
+            name: displayName,
+            email: currentUser.email || ''
+          }
+        },
+        memberPermissions: {},
+        allowAllSendChat: true,
+        allowAllPostLessons: false,
+        subjects: defaultClassroomSubjects,
         createdAt: serverTimestamp()
       };
 
       userJoinedClassroomId = key;
       if (!userJoinedClassrooms.includes(key)) userJoinedClassrooms.push(key);
-      classroomData = payload; allClassroomDetailsMap[key] = { id: key, ...payload };
-      ensureActiveClassroomSubject(); window.activeClassroomSection = 'lessons';
-      closeModal('createClassroomModal'); refreshAllViewsInstant(); enterActiveClassroomFeed();
+      classroomData = payload;
+      allClassroomDetailsMap[key] = { id: key, ...payload };
+      ensureActiveClassroomSubject();
+      window.activeClassroomSection = 'lessons';
+      closeModal('createClassroomModal');
+      updateHeader();
+      renderClassroomView();
+      enterActiveClassroomFeed();
       writeClassroomCache(currentUser.uid);
 
       try {
         await setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', key), payload);
         await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
-          classroomIds: arrayUnion(key), activeClassroomId: key
+          classroomIds: arrayUnion(key),
+          activeClassroomId: key
         }, { merge: true });
         listenToClassroom(key);
-      } catch (err) { alert('Failed to create classroom: ' + err.message); }
+      } catch (err) {
+        alert('Failed to create classroom: ' + err.message);
+      }
     };
 
     window.handleJoinClassroom = async function(e) {
@@ -3215,47 +2981,124 @@
       if (!code) return;
 
       const displayName = getCurrentUserDisplayName();
+
       try {
         const snap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', code));
-        if (!snap.exists()) { alert('Classroom code not found.'); return; }
+        if (!snap.exists()) {
+          alert('Classroom code not found.');
+          return;
+        }
 
         leavingClassroomIds.delete(code);
+        const existingData = snap.data();
         userJoinedClassroomId = code;
         if (!userJoinedClassrooms.includes(code)) userJoinedClassrooms.push(code);
-        classroomData = snap.data(); allClassroomDetailsMap[code] = { id: code, ...classroomData };
-        ensureActiveClassroomSubject(); window.activeClassroomSection = 'lessons';
-        closeModal('joinClassroomModal'); refreshAllViewsInstant(); enterActiveClassroomFeed();
+        classroomData = existingData;
+        allClassroomDetailsMap[code] = { id: code, ...existingData };
+        ensureActiveClassroomSubject();
+        window.activeClassroomSection = 'lessons';
+        closeModal('joinClassroomModal');
+        updateHeader();
+        renderClassroomView();
+        enterActiveClassroomFeed();
         writeClassroomCache(currentUser.uid);
         listenToClassroom(code);
 
         await setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', code), {
           memberIds: arrayUnion(currentUser.uid),
-          membersMeta: { [currentUser.uid]: { name: displayName, email: getCurrentUserEmail(), photoUrl: getCurrentUserPhotoUrl() } }
+          membersMeta: {
+            [currentUser.uid]: {
+              name: displayName,
+              email: currentUser.email || ''
+            }
+          }
         }, { merge: true });
 
         await postClassroomSystemNotice(code, `${displayName} joined the classroom`, 'fa-user-plus');
-        setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), { classroomIds: arrayUnion(code), activeClassroomId: code }, { merge: true }).catch(() => {});
-      } catch (err) { alert('Failed to join classroom: ' + err.message); }
+
+        setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+          classroomIds: arrayUnion(code),
+          activeClassroomId: code
+        }, { merge: true }).catch(() => {});
+      } catch (err) {
+        alert('Failed to join classroom: ' + err.message);
+      }
     };
 
-    window.handleLeaveClassroom = function() {
-      if (!currentUser || !userJoinedClassroomId) return;
-      const targetId = userJoinedClassroomId;
+    window.leaveClassroomById = function(targetId) {
+      if (!currentUser || !targetId) return;
+      const info = allClassroomDetailsMap[targetId] || (userJoinedClassroomId === targetId ? classroomData : null);
+      const label = info && info.name ? `"${info.name}"` : 'this classroom';
       const leavingName = getCurrentUserDisplayName();
+      const isLeavingOwner = Boolean(info && info.ownerUid === currentUser.uid);
+      const currentMembers = info && Array.isArray(info.memberIds) ? info.memberIds.filter(id => id !== currentUser.uid) : [];
+
       window.requestAppleConfirm({
         title: 'Leave Classroom?',
-        message: 'You will leave this classroom and notify the chat.',
+        message: isLeavingOwner && currentMembers.length > 0
+          ? `You are the owner of ${label}. Leaving will transfer ownership to another member and notify the chat.`
+          : `You will leave ${label} and notify the classroom chat.`,
         confirmText: 'Leave',
         icon: 'fa-right-from-bracket',
         onConfirm: async () => {
           leavingClassroomIds.add(targetId);
-          closeModal('classroomInfoModal');
           try {
+            closeModal('classroomInfoModal');
+
+            // Post chat notice while still a member so rules/permissions allow the write
             await postClassroomSystemNotice(targetId, `${leavingName} left the classroom`, 'fa-right-from-bracket');
-            await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId), { memberIds: arrayRemove(currentUser.uid) });
+
+            if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
+            if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+            if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
+
+            const nextAdmins = Array.isArray(info && info.adminUids)
+              ? info.adminUids.filter(id => id !== currentUser.uid)
+              : [];
+            const nextPerms = { ...((info && info.memberPermissions) || {}) };
+            delete nextPerms[currentUser.uid];
+
+            const classUpdate = {
+              memberIds: currentMembers,
+              adminUids: nextAdmins,
+              memberPermissions: nextPerms
+            };
+            if (isLeavingOwner && currentMembers.length > 0) {
+              const nextOwnerUid = currentMembers[0];
+              classUpdate.ownerUid = nextOwnerUid;
+              if (!classUpdate.adminUids.includes(nextOwnerUid)) {
+                classUpdate.adminUids.push(nextOwnerUid);
+              }
+              const nextOwnerName = (info.membersMeta && info.membersMeta[nextOwnerUid] && info.membersMeta[nextOwnerUid].name)
+                || `Member (${nextOwnerUid.slice(0, 6)})`;
+              await postClassroomSystemNotice(targetId, `${nextOwnerName} is now the classroom owner`, 'fa-crown');
+            }
+
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId), classUpdate);
+
             userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
-            userJoinedClassroomId = userJoinedClassrooms.length ? userJoinedClassrooms[0] : null;
-            openClassroomMenuHub(); renderClassroomView();
+            delete allClassroomDetailsMap[targetId];
+            const remainingExisting = userJoinedClassrooms.filter(id => !leavingClassroomIds.has(id) && Boolean(allClassroomDetailsMap[id]));
+
+            if (userJoinedClassroomId === targetId) {
+              userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
+              classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
+              classroomLessonsData = [];
+              classroomChatMessages = [];
+              ensureActiveClassroomSubject();
+            }
+            writeClassroomCache(currentUser.uid);
+
+            await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+              classroomIds: userJoinedClassrooms,
+              activeClassroomId: userJoinedClassroomId || '',
+              classroomId: userJoinedClassroomId || ''
+            }, { merge: true });
+
+            if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
+            if (!userJoinedClassroomId) openClassroomMenuHub();
+            updateHeader();
+            renderClassroomView();
           } catch (err) {
             leavingClassroomIds.delete(targetId);
             alert('Failed to leave classroom: ' + err.message);
@@ -3264,32 +3107,95 @@
       });
     };
 
-    window.handleDeleteClassroom = function() {
-      if (!currentUser || !userJoinedClassroomId || !isClassroomOwner()) return;
-      const targetId = userJoinedClassroomId;
+    window.handleLeaveClassroom = function() {
+      if (!userJoinedClassroomId) return;
+      window.leaveClassroomById(userJoinedClassroomId);
+    };
+
+    async function purgeClassroomForEveryone(targetId) {
+      try {
+        const lessonsSnap = await getDocs(collection(db, 'artifacts', APP_ID, 'classrooms', targetId, 'lessons'));
+        for (const lessonDoc of lessonsSnap.docs) await deleteDoc(lessonDoc.ref);
+      } catch (_) {}
+
+      try {
+        const msgsSnap = await getDocs(collection(db, 'artifacts', APP_ID, 'classrooms', targetId, 'messages'));
+        for (const msgDoc of msgsSnap.docs) await deleteDoc(msgDoc.ref);
+      } catch (_) {}
+
+      await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId));
+
+      try {
+        const usersSnap = await getDocs(collection(db, 'artifacts', APP_ID, 'users'));
+        for (const uDoc of usersSnap.docs) {
+          const uData = uDoc.data();
+          const uIds = Array.isArray(uData.classroomIds) ? uData.classroomIds : [];
+          if (uIds.includes(targetId) || uData.activeClassroomId === targetId || uData.classroomId === targetId) {
+            const nextIds = uIds.filter(id => id !== targetId);
+            const updates = { classroomIds: nextIds };
+            if (uData.activeClassroomId === targetId) updates.activeClassroomId = nextIds.length ? nextIds[0] : '';
+            if (uData.classroomId === targetId) updates.classroomId = nextIds.length ? nextIds[0] : '';
+            await setDoc(uDoc.ref, updates, { merge: true });
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.deleteClassroomForEveryoneById = function(targetId) {
+      if (!currentUser || !targetId) return;
+      const info = allClassroomDetailsMap[targetId] || (userJoinedClassroomId === targetId ? classroomData : null);
+      if (!info || info.ownerUid !== currentUser.uid) return;
+
       window.requestAppleConfirm({
         title: 'Delete Classroom?',
-        message: 'Permanently delete this classroom for everyone?',
+        message: `Permanently delete "${info.name}" and all its lessons and messages for everyone?`,
         confirmText: 'Delete',
         icon: 'fa-trash',
         onConfirm: async () => {
           leavingClassroomIds.add(targetId);
-          closeModal('classroomInfoModal');
           try {
-            await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId));
+            closeModal('classroomInfoModal');
+            if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
+            if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+            if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
+
+            await purgeClassroomForEveryone(targetId);
+
             userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
-            userJoinedClassroomId = userJoinedClassrooms.length ? userJoinedClassrooms[0] : null;
-            openClassroomMenuHub(); renderClassroomView();
+            delete allClassroomDetailsMap[targetId];
+            const remainingExisting = userJoinedClassrooms.filter(id => !leavingClassroomIds.has(id) && Boolean(allClassroomDetailsMap[id]));
+
+            if (userJoinedClassroomId === targetId) {
+              userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
+              classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
+              classroomLessonsData = [];
+              classroomChatMessages = [];
+              ensureActiveClassroomSubject();
+            }
+            writeClassroomCache(currentUser.uid);
+
+            if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
+            openClassroomMenuHub();
+            updateHeader();
+            renderClassroomView();
           } catch (err) {
             leavingClassroomIds.delete(targetId);
-            alert('Failed to delete classroom: ' + err.message);
+            alert('Failed to delete classroom for everyone: ' + err.message);
           }
         }
       });
     };
 
+    window.handleDeleteClassroom = function() {
+      if (!userJoinedClassroomId) return;
+      window.deleteClassroomForEveryoneById(userJoinedClassroomId);
+    };
+
     window.copyClassroomCode = function() {
-      if (classroomData) { navigator.clipboard.writeText(classroomData.classroomId); alert('Classroom code copied!'); }
+      if (classroomData) {
+        navigator.clipboard.writeText(classroomData.classroomId);
+        alert('Classroom code copied!');
+      }
     };
 
     window.handleCreateSubject = async function(e) {
@@ -3300,37 +3206,86 @@
       closeModal('subjectModal');
       document.getElementById('newSubjectTitle').value = '';
       const docRef = await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'subjects'), {
-        title, color, createdAt: serverTimestamp()
+        title,
+        color,
+        createdAt: serverTimestamp()
       });
       activeSubjectId = docRef.id;
     };
 
     window.handleDeletePrivateSubject = function(subjectId) {
       if (!currentUser || !subjectId) return;
+      const sub = subjectsData.find(s => s.id === subjectId);
+      const subName = sub ? `"${sub.title}"` : 'this subject';
+
       window.requestAppleConfirm({
         title: 'Delete Subject?',
-        message: 'Delete this subject and all its private lessons?',
+        message: `Delete ${subName} and all of its private lessons?`,
         confirmText: 'Delete',
         icon: 'fa-folder-minus',
         onConfirm: async () => {
+          const prevSubjects = [...subjectsData];
+          const prevLessons = [...lessonsData];
+          const prevActiveSubjectId = activeSubjectId;
+
+          subjectsData = subjectsData.filter(s => s.id !== subjectId);
+          lessonsData = lessonsData.filter(l => l.subjectId !== subjectId);
+          if (activeSubjectId === subjectId) {
+            activeSubjectId = subjectsData.length ? subjectsData[0].id : null;
+          }
+          writeCalendarCache(currentUser.uid);
+          renderSubjects();
+          updateHeader();
+          if (activeMainView === 'lessons') renderLessons();
+          if (activeMainView === 'home') window.renderCalendar();
+
           try {
             await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'subjects', subjectId));
-          } catch (err) { alert('Failed to delete subject: ' + err.message); }
+            const relatedLessons = prevLessons.filter(l => l.subjectId === subjectId);
+            for (const l of relatedLessons) {
+              if (!l.id.startsWith('temp_')) {
+                await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', l.id));
+              }
+            }
+          } catch (err) {
+            subjectsData = prevSubjects;
+            lessonsData = prevLessons;
+            activeSubjectId = prevActiveSubjectId;
+            writeCalendarCache(currentUser.uid);
+            renderSubjects();
+            updateHeader();
+            if (activeMainView === 'lessons') renderLessons();
+            alert('Failed to delete subject: ' + err.message);
+          }
         }
       });
     };
 
     window.handleDeletePrivateLesson = function(lessonId) {
       if (!currentUser || !lessonId) return;
+      const targetLesson = lessonsData.find(l => l.id === lessonId);
+
       window.requestAppleConfirm({
         title: 'Delete Lesson?',
-        message: 'This lesson will be permanently deleted.',
+        message: targetLesson ? `Remove "${targetLesson.title}" from your notes?` : 'This lesson will be permanently deleted.',
         confirmText: 'Delete',
         icon: 'fa-book',
         onConfirm: async () => {
+          const prevLessons = [...lessonsData];
+          lessonsData = lessonsData.filter(l => l.id !== lessonId);
+          renderSubjects();
+          if (activeMainView === 'lessons') renderLessons();
+
           try {
-            await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', lessonId));
-          } catch (err) { alert('Failed to delete lesson: ' + err.message); }
+            if (!lessonId.startsWith('temp_')) {
+              await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', lessonId));
+            }
+          } catch (err) {
+            lessonsData = prevLessons;
+            renderSubjects();
+            if (activeMainView === 'lessons') renderLessons();
+            alert('Failed to delete lesson: ' + err.message);
+          }
         }
       });
     };
@@ -3338,6 +3293,7 @@
     window.handleSaveLesson = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
+
       const chosenSubjectId = document.getElementById('lessonSubjectSelect').value;
       const payload = {
         subjectId: chosenSubjectId,
@@ -3350,16 +3306,29 @@
         createdAt: serverTimestamp()
       };
 
+      if (estimateUtf8Bytes(JSON.stringify(payload)) > MAX_FIRESTORE_DOC_BYTES) {
+        alert('Total lesson size with attachments exceeds the database limit. Remove a large file or use a PDF link instead.');
+        return;
+      }
+
       activeSubjectId = chosenSubjectId;
       closeModal('lessonModal');
       document.getElementById('lessonTitle').value = '';
       document.getElementById('lessonContent').value = '';
       document.getElementById('lessonHomework').value = '';
-      window.clearPrivateLessonImages(); window.clearPrivateLessonPdfs();
+      window.clearPrivateLessonImages();
+      window.clearPrivateLessonPdfs();
+      if (activeMainView === 'lessons') {
+        updateHeader();
+        renderSubjects();
+        renderLessons();
+      }
 
       try {
         await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons'), payload);
-      } catch (err) { alert('Failed to save lesson: ' + err.message); }
+      } catch (err) {
+        alert('Failed to save lesson: ' + err.message);
+      }
     };
 
     window.handleSaveTest = async function(e) {
@@ -3372,39 +3341,188 @@
         title: document.getElementById('testTitle').value.trim()
       };
 
+      if (testId) {
+        testsData = testsData.map(item => item.id === testId ? { ...item, ...payload } : item);
+      } else {
+        testsData = [...testsData, { id: 'temp_' + Date.now().toString(36), ...payload }];
+      }
+      writeCalendarCache(currentUser.uid);
       closeModal('testModal');
+      if (activeMainView === 'home') window.renderCalendar();
+
       try {
         if (testId && !testId.startsWith('temp_')) {
           await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId), payload);
         } else {
-          await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests'), { ...payload, createdAt: serverTimestamp() });
+          await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests'), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
         }
-      } catch (err) { alert('Failed to save test: ' + err.message); }
+      } catch (err) {
+        alert('Failed to save test: ' + err.message);
+      }
     };
 
     window.handleDeleteTest = function() {
       if (!currentUser) return;
       const testId = document.getElementById('editingTestId').value;
       if (!testId) return;
+      const targetTest = testsData.find(item => item.id === testId);
 
       window.requestAppleConfirm({
         title: 'Delete Test?',
-        message: 'This test or quiz will be removed from your calendar.',
+        message: targetTest ? `Remove "${targetTest.title}" from your calendar?` : 'This test or quiz will be removed from your calendar.',
         confirmText: 'Delete',
         icon: 'fa-calendar-xmark',
         onConfirm: async () => {
+          const prevTests = [...testsData];
+          testsData = testsData.filter(item => item.id !== testId);
+          writeCalendarCache(currentUser.uid);
           closeModal('testModal');
+          if (activeMainView === 'home') window.renderCalendar();
+
           try {
-            await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId));
-          } catch (err) { alert('Failed to delete test: ' + err.message); }
+            if (!testId.startsWith('temp_')) {
+              await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId));
+            }
+          } catch (err) {
+            testsData = prevTests;
+            writeCalendarCache(currentUser.uid);
+            if (activeMainView === 'home') window.renderCalendar();
+            alert('Failed to delete test: ' + err.message);
+          }
         }
       });
     };
+
+    window.switchAuthTab = function(mode) {
+      authMode = mode;
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const nameGroup = document.getElementById('nameFieldGroup');
+      const nameInput = document.getElementById('authName');
+      const submitText = document.getElementById('authSubmitBtnText');
+      const subtitle = document.getElementById('authSubtitle');
+      const footerBtn = document.getElementById('authToggleFooterBtn');
+
+      if (mode === 'signup') {
+        tabSignIn.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200';
+        tabSignUp.className = 'flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600';
+        nameGroup.classList.remove('hidden');
+        nameInput.required = true;
+        submitText.innerText = 'Sign Up';
+        subtitle.innerText = 'Create a new account';
+        footerBtn.innerHTML = 'Already have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign In</span>';
+      } else {
+        tabSignIn.className = 'flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600';
+        tabSignUp.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200';
+        nameGroup.classList.add('hidden');
+        nameInput.required = false;
+        submitText.innerText = 'Sign In';
+        subtitle.innerText = 'Sign in to your workspace';
+        footerBtn.innerHTML = 'Don\'t have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign Up</span>';
+      }
+    };
+
+    window.toggleAuthMode = function() {
+      window.switchAuthTab(authMode === 'signin' ? 'signup' : 'signin');
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value;
+
+      try {
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        const errBox = document.getElementById('authError');
+        document.getElementById('authErrorMsg').innerText = err.message;
+        errBox.classList.remove('hidden');
+      }
+    };
+
+    window.openSignOutModal = () => document.getElementById('signOutModal').classList.remove('hidden');
+    window.confirmSignOut = () => { closeModal('signOutModal'); signOut(auth); };
+
+    function mountAuthenticatedUI(userObj) {
+      const displayName = userObj.displayName || userObj.name || (userObj.email ? userObj.email.split('@')[0] : 'User');
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('userNameDisplay').innerText = displayName;
+      if (userObj.email) document.getElementById('userEmail').innerText = userObj.email;
+      document.getElementById('userAvatar').innerText = displayName.slice(0, 1).toUpperCase();
+      if (userObj.uid) {
+        hydrateCalendarFromCache(userObj.uid);
+        hydrateClassroomFromCache(userObj.uid);
+        renderSubjects();
+      }
+      applyMainViewState();
+      window.renderCalendar();
+    }
+
+    try {
+      const cachedRaw = localStorage.getItem(SESSION_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && cached.uid) {
+          currentUser = { uid: cached.uid, displayName: cached.name, email: cached.email };
+          mountAuthenticatedUI(currentUser);
+        }
+      }
+    } catch (_) {}
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ uid: user.uid, name: displayName, email: user.email || '' }));
+        mountAuthenticatedUI(user);
+
+        if (unsubSubjects) unsubSubjects();
+        if (unsubLessons) unsubLessons();
+        if (unsubTests) unsubTests();
+
+        unsubSubjects = onSnapshot(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'subjects'), (snap) => {
+          subjectsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          ensureActiveSubject();
+          writeCalendarCache(user.uid);
+          renderSubjects();
+          updateHeader();
+          if (activeMainView === 'home') window.renderCalendar();
+          else if (activeMainView === 'lessons') renderLessons();
+        });
+
+        unsubLessons = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'lessons'), orderBy('date', 'desc')), (snap) => {
+          lessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderSubjects();
+          if (activeMainView === 'lessons') renderLessons();
+        });
+
+        unsubTests = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'tests'), orderBy('date', 'asc')), (snap) => {
+          testsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          document.getElementById('badge-tests').innerText = testsData.length;
+          writeCalendarCache(user.uid);
+          if (activeMainView === 'home') window.renderCalendar();
+        });
+
+        checkUserClassroom(user.uid);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    });
   </script>
 </body>
 </html>
-```[cite: 1]
-
-### What Changed
-* **EmailJS v4 initialization & sending:** Uses `emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY })` and passes `{ publicKey: EMAILJS_PUBLIC_KEY }` directly to `emailjs.send(...)`[cite: 1].
-* **Instant refresh on entry & tab return:** Added `refreshAllViewsInstant()`—called immediately when mounting an authenticated session, switching tabs/views, entering a classroom, or returning to the browser tab (`visibilitychange`)—to re-render profile info, subjects, calendar/tests, lessons, and classroom views right away while Firestore snapshots update live data in the background[cite: 1].
