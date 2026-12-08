@@ -860,6 +860,7 @@
     let unsubClassroomLessons = null;
     let unsubClassroomChat = null;
     let allClassroomDetailsMap = {};
+    const leavingClassroomIds = new Set();
 
     const now = new Date();
     window.calendarYear = now.getFullYear();
@@ -942,6 +943,28 @@
       if (cb) await cb();
     };
 
+    function getCurrentUserDisplayName() {
+      if (!currentUser) return 'Member';
+      return currentUser.displayName || currentUser.name || (currentUser.email ? currentUser.email.split('@')[0] : 'Member');
+    }
+
+    async function postClassroomSystemNotice(classroomId, text, icon = 'fa-circle-info') {
+      if (!currentUser || !classroomId || !text) return;
+      try {
+        await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'messages'), {
+          type: 'system',
+          icon,
+          text,
+          actorUid: currentUser.uid,
+          senderUid: currentUser.uid,
+          senderName: getCurrentUserDisplayName(),
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn('Could not post classroom notice:', err.message);
+      }
+    }
+
     function getCalendarCacheKey(uid) {
       return `${CALENDAR_CACHE_PREFIX}${uid}`;
     }
@@ -997,12 +1020,12 @@
       try {
         const compactDetails = {};
         for (const [cid, info] of Object.entries(allClassroomDetailsMap)) {
-          if (info && typeof info === 'object') {
+          if (!leavingClassroomIds.has(cid) && info && typeof info === 'object') {
             const { createdAt, ...rest } = info;
             compactDetails[cid] = rest;
           }
         }
-        const compactActive = classroomData
+        const compactActive = (classroomData && !leavingClassroomIds.has(userJoinedClassroomId))
           ? (() => {
               const { createdAt, ...rest } = classroomData;
               return rest;
@@ -1010,11 +1033,11 @@
           : null;
 
         localStorage.setItem(getClassroomCacheKey(uid), JSON.stringify({
-          userJoinedClassrooms,
-          userJoinedClassroomId,
+          userJoinedClassrooms: userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid)),
+          userJoinedClassroomId: leavingClassroomIds.has(userJoinedClassroomId) ? null : userJoinedClassroomId,
           classroomData: compactActive,
           allClassroomDetailsMap: compactDetails,
-          lessonsByClassroom: userJoinedClassroomId
+          lessonsByClassroom: (userJoinedClassroomId && !leavingClassroomIds.has(userJoinedClassroomId))
             ? { [userJoinedClassroomId]: classroomLessonsData.slice(0, 30) }
             : {}
         }));
@@ -1026,12 +1049,16 @@
       if (!cached) return false;
 
       if (Array.isArray(cached.userJoinedClassrooms)) {
-        userJoinedClassrooms = cached.userJoinedClassrooms;
+        userJoinedClassrooms = cached.userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid));
       }
       if (cached.allClassroomDetailsMap && typeof cached.allClassroomDetailsMap === 'object') {
-        allClassroomDetailsMap = { ...cached.allClassroomDetailsMap, ...allClassroomDetailsMap };
+        const filteredCachedMap = {};
+        for (const [cid, info] of Object.entries(cached.allClassroomDetailsMap)) {
+          if (!leavingClassroomIds.has(cid)) filteredCachedMap[cid] = info;
+        }
+        allClassroomDetailsMap = { ...filteredCachedMap, ...allClassroomDetailsMap };
       }
-      if (cached.userJoinedClassroomId) {
+      if (cached.userJoinedClassroomId && !leavingClassroomIds.has(cached.userJoinedClassroomId)) {
         userJoinedClassroomId = cached.userJoinedClassroomId;
         classroomData = cached.classroomData || allClassroomDetailsMap[userJoinedClassroomId] || null;
         if (cached.lessonsByClassroom && Array.isArray(cached.lessonsByClassroom[userJoinedClassroomId])) {
@@ -1861,8 +1888,8 @@
     }
 
     function backgroundSyncMemberMeta(classroomId) {
-      if (!currentUser || !classroomId) return;
-      const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Member');
+      if (!currentUser || !classroomId || leavingClassroomIds.has(classroomId)) return;
+      const displayName = getCurrentUserDisplayName();
       setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', classroomId), {
         memberIds: arrayUnion(currentUser.uid),
         membersMeta: {
@@ -1888,9 +1915,9 @@
           const data = userSnap.data();
           let ids = Array.isArray(data.classroomIds) ? data.classroomIds : [];
           if (!ids.length && data.classroomId) ids = [data.classroomId];
-          userJoinedClassrooms = ids;
+          userJoinedClassrooms = ids.filter(id => !leavingClassroomIds.has(id));
 
-          const preferredActive = data.activeClassroomId;
+          const preferredActive = (!leavingClassroomIds.has(data.activeClassroomId)) ? data.activeClassroomId : null;
           if (preferredActive && userJoinedClassrooms.includes(preferredActive)) {
             userJoinedClassroomId = preferredActive;
           } else if (userJoinedClassrooms.length) {
@@ -1905,7 +1932,7 @@
           userJoinedClassroomId = null;
         }
 
-        if (userJoinedClassroomId) {
+        if (userJoinedClassroomId && !leavingClassroomIds.has(userJoinedClassroomId)) {
           if (!classroomData && allClassroomDetailsMap[userJoinedClassroomId]) {
             classroomData = allClassroomDetailsMap[userJoinedClassroomId];
           }
@@ -1931,11 +1958,14 @@
     }
 
     async function refreshHubClassroomCards() {
-      if (!userJoinedClassrooms.length || !currentUser) return;
+      const activeIds = userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid));
+      if (!activeIds.length || !currentUser) return;
       const results = await Promise.all(
-        userJoinedClassrooms.map(async (cid) => {
+        activeIds.map(async (cid) => {
           try {
+            if (leavingClassroomIds.has(cid)) return null;
             const cSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', cid));
+            if (leavingClassroomIds.has(cid)) return null;
             return cSnap.exists() ? { cid, data: { id: cid, ...cSnap.data() } } : null;
           } catch (_) {
             return null;
@@ -1945,7 +1975,7 @@
 
       let changed = false;
       for (const item of results) {
-        if (item) {
+        if (item && !leavingClassroomIds.has(item.cid)) {
           allClassroomDetailsMap[item.cid] = item.data;
           changed = true;
         }
@@ -1961,6 +1991,7 @@
       unsubClassroomLessons = onSnapshot(
         query(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'lessons'), orderBy('date', 'desc')),
         (snap) => {
+          if (leavingClassroomIds.has(classroomId)) return;
           classroomLessonsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           if (currentUser) writeClassroomCache(currentUser.uid);
           if (activeMainView === 'classroom') renderClassroomView();
@@ -1973,6 +2004,7 @@
       unsubClassroomChat = onSnapshot(
         query(collection(db, 'artifacts', APP_ID, 'classrooms', classroomId, 'messages'), orderBy('createdAt', 'asc'), limit(120)),
         (snap) => {
+          if (leavingClassroomIds.has(classroomId)) return;
           classroomChatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           if (activeMainView === 'classroom' && window.activeClassroomSection === 'chat') {
             renderClassroomChat();
@@ -1985,12 +2017,14 @@
     }
 
     function listenToClassroom(classroomId) {
+      if (!classroomId || leavingClassroomIds.has(classroomId)) return;
       if (unsubClassroom) unsubClassroom();
       listenToClassroomLessons(classroomId);
       listenToClassroomChat(classroomId);
       backgroundSyncMemberMeta(classroomId);
 
       unsubClassroom = onSnapshot(doc(db, 'artifacts', APP_ID, 'classrooms', classroomId), async (snap) => {
+        if (leavingClassroomIds.has(classroomId)) return;
         if (snap.exists()) {
           classroomData = snap.data();
           allClassroomDetailsMap[classroomId] = { id: classroomId, ...classroomData };
@@ -2017,7 +2051,8 @@
             try {
               await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
                 classroomIds: arrayRemove(classroomId),
-                activeClassroomId: nextId || ''
+                activeClassroomId: nextId || '',
+                classroomId: nextId || ''
               });
             } catch (_) {}
             if (nextId) listenToClassroom(nextId);
@@ -2104,6 +2139,22 @@
 
       const canMod = canModerateClassroom();
       classroomChatMessages.forEach(msg => {
+        const timeLabel = formatMessageTime(msg.createdAt);
+
+        if (msg.type === 'system') {
+          const sysRow = document.createElement('div');
+          sysRow.className = 'flex items-center justify-center py-1';
+          sysRow.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800/80 text-[10px] text-slate-400">
+              <i class="fa-solid ${msg.icon || 'fa-circle-info'} text-[9px] text-slate-500"></i>
+              <span>${msg.text || ''}</span>
+              ${timeLabel ? `<span class="text-slate-600">• ${timeLabel}</span>` : ''}
+            </div>
+          `;
+          box.appendChild(sysRow);
+          return;
+        }
+
         const isMe = currentUser && msg.senderUid === currentUser.uid;
         const isMsgAdmin = isClassroomAdmin(msg.senderUid);
         const bubble = document.createElement('div');
@@ -2113,7 +2164,7 @@
           <div class="flex items-center gap-1.5 mb-0.5 px-1">
             ${!isMe ? `<span class="text-[10px] font-semibold text-slate-400">${msg.senderName || 'Member'}</span>` : ''}
             ${isMsgAdmin ? `<span class="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300">Admin</span>` : ''}
-            <span class="text-[10px] text-slate-500">${formatMessageTime(msg.createdAt)}</span>
+            <span class="text-[10px] text-slate-500">${timeLabel}</span>
             ${(isMe || canMod) ? `
               <button type="button" onclick="handleDeleteChatMessage('${msg.id}')" title="Delete message" class="text-slate-500 hover:text-rose-400 text-[10px] transition ml-0.5">
                 <i class="fa-solid fa-trash"></i>
@@ -2146,12 +2197,13 @@
       if (!text) return;
 
       if (errBanner) errBanner.classList.add('hidden');
-      const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Member');
+      const displayName = getCurrentUserDisplayName();
       input.value = '';
       if (btn) btn.disabled = true;
 
       try {
         await addDoc(collection(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'messages'), {
+          type: 'text',
           text,
           senderUid: currentUser.uid,
           senderName: displayName,
@@ -2173,9 +2225,16 @@
 
     window.handleDeleteChatMessage = function(msgId) {
       if (!currentUser || !userJoinedClassroomId || !msgId) return;
+      const targetMsg = classroomChatMessages.find(m => m.id === msgId);
+      const actorName = getCurrentUserDisplayName();
+      const isDeletingOwn = targetMsg && targetMsg.senderUid === currentUser.uid;
+      const noticeText = isDeletingOwn
+        ? `${actorName} deleted a message`
+        : `${actorName} removed ${targetMsg && targetMsg.senderName ? `${targetMsg.senderName}'s` : 'a'} message`;
+
       window.requestAppleConfirm({
         title: 'Delete Message?',
-        message: 'This message will be permanently removed from the classroom chat.',
+        message: 'This message will be permanently removed and a deletion note will appear in chat.',
         confirmText: 'Delete',
         icon: 'fa-comment-slash',
         onConfirm: async () => {
@@ -2184,6 +2243,7 @@
           renderClassroomChat();
           try {
             await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'messages', msgId));
+            await postClassroomSystemNotice(userJoinedClassroomId, noticeText, 'fa-trash-can');
           } catch (err) {
             classroomChatMessages = prevMessages;
             renderClassroomChat();
@@ -2375,7 +2435,7 @@
         const isMemberAdmin = isClassroomAdmin(uid);
         const meta = membersMeta[uid] || {};
         const fallbackLabel = uid === (currentUser && currentUser.uid)
-          ? (currentUser.displayName || currentUser.email || 'You')
+          ? (getCurrentUserDisplayName() || currentUser.email || 'You')
           : `Member (${uid.slice(0, 6)})`;
         const nameLabel = meta.name || fallbackLabel;
         const perms = getMemberPerms(uid);
@@ -2474,7 +2534,7 @@
     };
 
     window.switchActiveUserClassroom = async function(classroomId) {
-      if (!currentUser || !userJoinedClassrooms.includes(classroomId)) return;
+      if (!currentUser || !userJoinedClassrooms.includes(classroomId) || leavingClassroomIds.has(classroomId)) return;
       userJoinedClassroomId = classroomId;
       classroomData = allClassroomDetailsMap[classroomId] || classroomData;
       ensureActiveClassroomSubject();
@@ -2541,7 +2601,7 @@
     }
 
     function renderClassroomView() {
-      const existingClassrooms = userJoinedClassrooms.filter(cid => Boolean(allClassroomDetailsMap[cid]));
+      const existingClassrooms = userJoinedClassrooms.filter(cid => !leavingClassroomIds.has(cid) && Boolean(allClassroomDetailsMap[cid]));
       const hubList = document.getElementById('hubClassroomsList');
       const countBadge = document.getElementById('hubClassroomCountBadge');
       hubList.innerHTML = '';
@@ -2592,7 +2652,7 @@
         });
       }
 
-      if (!userJoinedClassroomId || !classroomData) {
+      if (!userJoinedClassroomId || !classroomData || leavingClassroomIds.has(userJoinedClassroomId)) {
         document.getElementById('classroomMenuHub').classList.remove('hidden');
         document.getElementById('activeClassroomCard').classList.add('hidden');
         syncHeaderActionButton();
@@ -2864,7 +2924,8 @@
       let key = 'CLASS-';
       for (let i = 0; i < 4; i++) key += chars.charAt(Math.floor(Math.random() * chars.length));
 
-      const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Admin');
+      leavingClassroomIds.delete(key);
+      const displayName = getCurrentUserDisplayName();
       const defaultClassroomSubjects = [
         { id: 'csub_math', title: 'Math', color: '#6366f1' },
         { id: 'csub_science', title: 'Science', color: '#10b981' }
@@ -2919,7 +2980,7 @@
       const code = document.getElementById('joinClassroomCodeInput').value.trim().toUpperCase();
       if (!code) return;
 
-      const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Member');
+      const displayName = getCurrentUserDisplayName();
 
       try {
         const snap = await getDoc(doc(db, 'artifacts', APP_ID, 'classrooms', code));
@@ -2928,6 +2989,7 @@
           return;
         }
 
+        leavingClassroomIds.delete(code);
         const existingData = snap.data();
         userJoinedClassroomId = code;
         if (!userJoinedClassrooms.includes(code)) userJoinedClassrooms.push(code);
@@ -2942,7 +3004,7 @@
         writeClassroomCache(currentUser.uid);
         listenToClassroom(code);
 
-        setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', code), {
+        await setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', code), {
           memberIds: arrayUnion(currentUser.uid),
           membersMeta: {
             [currentUser.uid]: {
@@ -2950,7 +3012,9 @@
               email: currentUser.email || ''
             }
           }
-        }, { merge: true }).catch(() => {});
+        }, { merge: true });
+
+        await postClassroomSystemNotice(code, `${displayName} joined the classroom`, 'fa-user-plus');
 
         setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
           classroomIds: arrayUnion(code),
@@ -2963,30 +3027,58 @@
 
     window.leaveClassroomById = function(targetId) {
       if (!currentUser || !targetId) return;
-      const info = allClassroomDetailsMap[targetId];
-      const label = info ? `"${info.name}"` : 'this classroom';
+      const info = allClassroomDetailsMap[targetId] || (userJoinedClassroomId === targetId ? classroomData : null);
+      const label = info && info.name ? `"${info.name}"` : 'this classroom';
+      const leavingName = getCurrentUserDisplayName();
+      const isLeavingOwner = Boolean(info && info.ownerUid === currentUser.uid);
+      const currentMembers = info && Array.isArray(info.memberIds) ? info.memberIds.filter(id => id !== currentUser.uid) : [];
 
       window.requestAppleConfirm({
         title: 'Leave Classroom?',
-        message: `You will leave ${label} and lose access to its shared lessons and chat.`,
+        message: isLeavingOwner && currentMembers.length > 0
+          ? `You are the owner of ${label}. Leaving will transfer ownership to another member and notify the chat.`
+          : `You will leave ${label} and notify the classroom chat.`,
         confirmText: 'Leave',
         icon: 'fa-right-from-bracket',
         onConfirm: async () => {
+          leavingClassroomIds.add(targetId);
           try {
             closeModal('classroomInfoModal');
+
+            // Post chat notice while still a member so rules/permissions allow the write
+            await postClassroomSystemNotice(targetId, `${leavingName} left the classroom`, 'fa-right-from-bracket');
+
             if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
             if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
             if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
 
-            try {
-              await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId), {
-                memberIds: arrayRemove(currentUser.uid),
-                adminUids: arrayRemove(currentUser.uid)
-              });
-            } catch (_) {}
+            const nextAdmins = Array.isArray(info && info.adminUids)
+              ? info.adminUids.filter(id => id !== currentUser.uid)
+              : [];
+            const nextPerms = { ...((info && info.memberPermissions) || {}) };
+            delete nextPerms[currentUser.uid];
+
+            const classUpdate = {
+              memberIds: currentMembers,
+              adminUids: nextAdmins,
+              memberPermissions: nextPerms
+            };
+            if (isLeavingOwner && currentMembers.length > 0) {
+              const nextOwnerUid = currentMembers[0];
+              classUpdate.ownerUid = nextOwnerUid;
+              if (!classUpdate.adminUids.includes(nextOwnerUid)) {
+                classUpdate.adminUids.push(nextOwnerUid);
+              }
+              const nextOwnerName = (info.membersMeta && info.membersMeta[nextOwnerUid] && info.membersMeta[nextOwnerUid].name)
+                || `Member (${nextOwnerUid.slice(0, 6)})`;
+              await postClassroomSystemNotice(targetId, `${nextOwnerName} is now the classroom owner`, 'fa-crown');
+            }
+
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId), classUpdate);
 
             userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
-            const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
+            delete allClassroomDetailsMap[targetId];
+            const remainingExisting = userJoinedClassrooms.filter(id => !leavingClassroomIds.has(id) && Boolean(allClassroomDetailsMap[id]));
 
             if (userJoinedClassroomId === targetId) {
               userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
@@ -2999,7 +3091,8 @@
 
             await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
               classroomIds: userJoinedClassrooms,
-              activeClassroomId: userJoinedClassroomId || ''
+              activeClassroomId: userJoinedClassroomId || '',
+              classroomId: userJoinedClassroomId || ''
             }, { merge: true });
 
             if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
@@ -3007,6 +3100,7 @@
             updateHeader();
             renderClassroomView();
           } catch (err) {
+            leavingClassroomIds.delete(targetId);
             alert('Failed to leave classroom: ' + err.message);
           }
         }
@@ -3058,6 +3152,7 @@
         confirmText: 'Delete',
         icon: 'fa-trash',
         onConfirm: async () => {
+          leavingClassroomIds.add(targetId);
           try {
             closeModal('classroomInfoModal');
             if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
@@ -3068,7 +3163,7 @@
 
             userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
             delete allClassroomDetailsMap[targetId];
-            const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
+            const remainingExisting = userJoinedClassrooms.filter(id => !leavingClassroomIds.has(id) && Boolean(allClassroomDetailsMap[id]));
 
             if (userJoinedClassroomId === targetId) {
               userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
@@ -3084,6 +3179,7 @@
             updateHeader();
             renderClassroomView();
           } catch (err) {
+            leavingClassroomIds.delete(targetId);
             alert('Failed to delete classroom for everyone: ' + err.message);
           }
         }
