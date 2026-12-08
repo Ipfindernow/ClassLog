@@ -14,16 +14,14 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif']
-          }
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] }
         }
       }
     };
   </script>
   <style>
     html, body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       height: 100%;
       width: 100%;
       overflow: hidden;
@@ -41,10 +39,10 @@
       font-size: 16px;
       user-select: text;
       -webkit-user-select: text;
-      touch-action: auto;
+      touch-action: manipulation;
     }
     select option {
-      background-color: #0f172a;
+      background-color: #131622;
       color: #f8fafc;
     }
     @media (min-width: 768px) {
@@ -52,17 +50,17 @@
         font-size: 0.75rem;
       }
     }
-    input::placeholder, textarea::placeholder { color: #64748b; opacity: 1; }
+    input::placeholder, textarea::placeholder { color: #94a3b8; opacity: 1; }
     textarea { resize: none; }
 
-    .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
 
     .glass-panel {
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      background: rgba(19, 22, 34, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
     .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     .pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
@@ -74,54 +72,54 @@
     }
   </style>
 </head>
-<body class="dark bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white overflow-hidden h-full w-full select-none">
+<body class="dark bg-[#0b0d14] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white overflow-hidden h-full w-full select-none">
 
   <!-- AUTH SCREEN -->
-  <div id="authScreen" class="hidden h-full w-full overflow-hidden flex items-center justify-center p-4 bg-slate-950 text-slate-100">
+  <div id="authScreen" class="hidden h-full w-full overflow-hidden flex items-center justify-center p-4 bg-[#0b0d14] text-slate-100">
     <div class="w-full max-w-xs">
       <div class="text-center mb-5">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-600 text-white text-xl mb-2 shadow-lg shadow-blue-600/30">
-          <i class="fa-solid fa-book-bookmark"></i>
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-indigo-600 text-white text-lg shadow-lg shadow-indigo-600/30 mb-2.5">
+          <i class="fa-solid fa-graduation-cap"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight text-white">ClassLog</h1>
-        <p id="authSubtitle" class="text-xs text-slate-400 mt-0.5">Sign in to your account</p>
+        <h1 class="text-lg font-bold tracking-tight text-white">ClassLog</h1>
+        <p id="authSubtitle" class="text-xs text-slate-400 mt-0.5">Sign in to your workspace</p>
       </div>
 
-      <div class="glass-panel border border-white/10 rounded-3xl p-5 shadow-2xl">
-        <div class="flex rounded-xl bg-slate-900/90 p-1 mb-4 text-xs font-semibold border border-white/5">
-          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-2 rounded-lg transition text-white bg-slate-800 shadow-xs">Sign In</button>
-          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-lg transition text-slate-400 hover:text-slate-200">Sign Up</button>
+      <div class="glass-panel border border-slate-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex rounded-xl bg-slate-900 p-1 mb-4 text-xs font-medium">
+          <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600">Sign In</button>
+          <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200">Sign Up</button>
         </div>
 
-        <div id="authError" class="hidden mb-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+        <div id="authError" class="hidden mb-3 p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
           <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
           <span id="authErrorMsg">Error</span>
         </div>
 
         <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div id="nameFieldGroup" class="hidden">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Name</label>
-            <input type="text" id="authName" class="w-full bg-slate-900/90 text-white border border-white/10 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500" placeholder="Your name">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Full Name</label>
+            <input type="text" id="authName" class="w-full bg-slate-900/90 text-white border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500" placeholder="Your name">
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Email</label>
-            <input type="email" id="authEmail" required class="w-full bg-slate-900/90 text-white border border-white/10 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500" placeholder="you@gmail.com">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Email</label>
+            <input type="email" id="authEmail" required class="w-full bg-slate-900/90 text-white border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500" placeholder="you@example.com">
           </div>
 
           <div id="passwordFieldGroup">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
-            <input type="password" id="authPassword" minlength="6" required class="w-full bg-slate-900/90 text-white border border-white/10 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500" placeholder="••••••••">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+            <input type="password" id="authPassword" minlength="6" required class="w-full bg-slate-900/90 text-white border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500" placeholder="••••••••">
           </div>
 
-          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold rounded-xl text-xs transition shadow-lg shadow-blue-600/25">
+          <button type="submit" id="authSubmitBtn" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs transition shadow-md shadow-indigo-600/20">
             <span id="authSubmitBtnText">Sign In</span>
           </button>
         </form>
 
-        <div class="mt-4 pt-3 border-t border-white/10 text-center">
-          <button type="button" id="authToggleFooterBtn" onclick="toggleAuthMode()" class="text-xs text-slate-400 hover:text-blue-400 transition font-medium">
-            Don't have an account? <span class="text-blue-400 font-semibold underline underline-offset-2">Sign Up</span>
+        <div class="mt-4 pt-3 border-t border-slate-800/80 text-center">
+          <button type="button" id="authToggleFooterBtn" onclick="toggleAuthMode()" class="text-xs text-slate-400 hover:text-indigo-400 transition">
+            Don't have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign Up</span>
           </button>
         </div>
       </div>
@@ -129,46 +127,46 @@
   </div>
 
   <!-- MAIN APP -->
-  <div id="mainApp" class="hidden h-full w-full overflow-hidden flex flex-col md:flex-row bg-slate-950 text-slate-100">
+  <div id="mainApp" class="hidden h-full w-full overflow-hidden flex flex-col md:flex-row bg-[#0b0d14] text-slate-100">
 
     <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden md:flex w-64 glass-panel border-r border-white/10 flex-col flex-shrink-0 z-20">
-      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between">
+    <aside class="hidden md:flex w-64 glass-panel border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
+      <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
         <div class="flex items-center gap-2.5 overflow-hidden min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 shadow-md shadow-blue-600/30">
+          <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
             <span id="userAvatar">U</span>
           </div>
           <div class="overflow-hidden min-w-0">
-            <p id="userNameDisplay" class="text-xs font-bold truncate text-white">User</p>
+            <p id="userNameDisplay" class="text-xs font-semibold truncate text-white">User</p>
             <p id="userEmail" class="text-[10px] text-slate-400 truncate">user@example.com</p>
           </div>
         </div>
 
-        <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800/50 transition">
-          <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+        <button onclick="openSignOutModal()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800/60 transition">
+          <i class="fa-solid fa-right-from-bracket text-xs"></i>
         </button>
       </div>
 
-      <div class="p-2 space-y-1 border-b border-white/10">
-        <button onclick="switchMainView('home')" id="menuBtn-home" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-blue-600/10 text-blue-400 shadow-2xs">
+      <div class="p-2 space-y-1 border-b border-slate-800/80">
+        <button onclick="switchMainView('home')" id="menuBtn-home" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400">
           <span class="flex items-center gap-2.5">
-            <i class="fa-solid fa-house text-xs"></i>
+            <i class="fa-solid fa-calendar-days text-xs"></i>
             <span>Home</span>
           </span>
-          <span id="badge-tests" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+          <span id="badge-tests" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800">0</span>
         </button>
 
-        <button onclick="switchMainView('lessons')" id="menuBtn-lessons" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+        <button onclick="switchMainView('lessons')" id="menuBtn-lessons" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/40">
           <span class="flex items-center gap-2.5">
-            <i class="fa-solid fa-book-open text-xs"></i>
+            <i class="fa-solid fa-book text-xs"></i>
             <span>Lessons</span>
           </span>
-          <span id="badge-all" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+          <span id="badge-all" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800">0</span>
         </button>
 
-        <button onclick="switchMainView('classroom')" id="menuBtn-classroom" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+        <button onclick="switchMainView('classroom')" id="menuBtn-classroom" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/40">
           <span class="flex items-center gap-2.5">
-            <i class="fa-solid fa-users text-xs"></i>
+            <i class="fa-solid fa-chalkboard-user text-xs"></i>
             <span>My Classroom</span>
           </span>
         </button>
@@ -176,9 +174,9 @@
 
       <div id="lessonsSidebarSection" class="hidden flex-1 flex flex-col overflow-hidden">
         <div class="flex-1 overflow-y-auto custom-scrollbar px-2 py-3 space-y-1">
-          <div class="flex items-center justify-between px-2 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+          <div class="flex items-center justify-between px-2 py-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
             <span>Private Subjects</span>
-            <button type="button" onclick="openAddSubjectModal()" class="text-blue-400 hover:underline font-bold">+ Add</button>
+            <button type="button" onclick="openAddSubjectModal()" class="text-indigo-400 hover:underline font-semibold">+ Add</button>
           </div>
           <div id="subjectsList" class="space-y-0.5"></div>
         </div>
@@ -187,46 +185,46 @@
 
     <!-- CONTENT AREA -->
     <main class="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative">
-      <header class="px-4 sm:px-6 py-3 pt-safe border-b border-white/10 flex items-center justify-between gap-2 glass-panel z-10 flex-shrink-0">
+      <header class="px-3.5 sm:px-6 py-2.5 sm:py-3 pt-safe border-b border-slate-800/80 flex items-center justify-between gap-2 glass-panel z-10 flex-shrink-0">
         <div class="flex items-center gap-2 min-w-0">
-          <h2 id="currentSubjectTitle" class="text-base font-bold tracking-tight truncate text-white">Home</h2>
-          <span id="currentSubjectSubtitle" class="hidden sm:inline text-xs text-slate-400 truncate">• Overview & Tests</span>
+          <h2 id="currentSubjectTitle" class="text-sm sm:text-base font-bold truncate text-white">Home</h2>
+          <span id="currentSubjectSubtitle" class="hidden sm:inline text-xs text-slate-400 truncate">• Overview &amp; Tests</span>
         </div>
 
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3.5 py-2 sm:py-1.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-blue-600/20 whitespace-nowrap">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <button id="headerPrimaryBtn" onclick="openAddTestModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">
             <i class="fa-solid fa-plus text-[10px]"></i>
-            <span id="headerPrimaryBtnText">New Test / Quiz</span>
+            <span id="headerPrimaryBtnText">New Test</span>
           </button>
-          <button onclick="openSignOutModal()" title="Sign Out" class="md:hidden w-9 h-9 rounded-xl bg-slate-900/90 border border-white/10 text-slate-400 hover:text-rose-400 flex items-center justify-center transition">
-            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+          <button onclick="openSignOutModal()" title="Sign Out" class="md:hidden w-8 h-8 rounded-full bg-slate-800/80 text-slate-300 hover:text-rose-400 flex items-center justify-center transition">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
           </button>
         </div>
       </header>
 
       <!-- HOME VIEW -->
-      <div id="calendarContainer" class="flex-1 min-h-0 overflow-hidden p-3 sm:p-5 flex flex-col max-w-6xl mx-auto w-full gap-3">
-        <div class="bg-slate-900/75 border border-white/10 rounded-2xl px-3.5 py-2.5 sm:p-4 shadow-sm flex-shrink-0">
-          <div class="flex items-center justify-between mb-1.5">
-            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-calendar-check text-blue-500"></i>
+      <div id="calendarContainer" class="flex-1 min-h-0 overflow-hidden p-2.5 sm:p-5 flex flex-col max-w-6xl mx-auto w-full gap-2.5 sm:gap-3">
+        <div class="glass-panel border border-slate-800/80 rounded-2xl px-3 py-2 sm:p-4 flex-shrink-0">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check text-indigo-400"></i>
               Upcoming Tests
             </h3>
           </div>
           <div id="upcomingTestsSummary" class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-0.5"></div>
         </div>
 
-        <div class="flex-1 min-h-0 bg-slate-900/75 border border-white/10 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-2.5 flex-shrink-0">
+        <div class="flex-1 min-h-0 glass-panel border border-slate-800/80 rounded-2xl p-2.5 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2 flex-shrink-0">
             <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold text-white">December 2026</h3>
             <div class="flex items-center gap-1">
-              <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
-              <button onclick="goToCurrentMonth()" class="px-2.5 py-1 rounded-lg hover:bg-slate-800/50 text-xs font-semibold text-slate-300">Today</button>
-              <button onclick="changeCalendarMonth(1)" class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-lg text-slate-300 hover:bg-slate-800/50 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+              <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-lg hover:bg-slate-800 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+              <button onclick="goToCurrentMonth()" class="px-2.5 py-1 rounded-lg hover:bg-slate-800 text-xs font-medium text-slate-300">Today</button>
+              <button onclick="changeCalendarMonth(1)" class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-lg hover:bg-slate-800 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
           </div>
 
-          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-1.5 flex-shrink-0">
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1 flex-shrink-0">
             <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
           </div>
 
@@ -235,94 +233,94 @@
       </div>
 
       <!-- LESSONS VIEW -->
-      <div id="lessonsContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-3 sm:p-5">
-        <div id="mobileLessonsSubjectBar" class="md:hidden mb-3 flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 flex-shrink-0">
-          <button onclick="openAddSubjectModal()" class="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold flex-shrink-0 shadow-sm">+ Subject</button>
+      <div id="lessonsContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-2.5 sm:p-5">
+        <div id="mobileLessonsSubjectBar" class="md:hidden mb-2.5 flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 flex-shrink-0">
+          <button onclick="openAddSubjectModal()" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold flex-shrink-0">+ Subject</button>
           <div id="mobileSubjectsPills" class="flex items-center gap-1.5"></div>
         </div>
 
-        <div id="lessonsListInner" class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-0.5"></div>
+        <div id="lessonsListInner" class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto custom-scrollbar space-y-2.5 sm:space-y-3 pr-0.5"></div>
       </div>
 
       <!-- CLASSROOM VIEW -->
-      <div id="classroomContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-3 sm:p-5 max-w-4xl mx-auto w-full">
+      <div id="classroomContainer" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-2.5 sm:p-5 max-w-4xl mx-auto w-full">
 
         <!-- CLASSROOM MENU HUB -->
-        <div id="classroomMenuHub" class="overflow-y-auto custom-scrollbar bg-slate-900/75 border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-sm">
+        <div id="classroomMenuHub" class="overflow-y-auto custom-scrollbar glass-panel border border-slate-800/80 rounded-2xl p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-graduation-cap text-blue-500"></i>
+              <i class="fa-solid fa-chalkboard-user text-indigo-400"></i>
               Classroom Hub
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Pick a classroom or join/create one</p>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Choose a classroom or join/create a new one</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            <button onclick="openJoinClassroomModal()" class="group p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-white/10 hover:border-white/20 active:scale-[0.99] text-left transition flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
-              <div class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-800 text-blue-400 flex items-center justify-center text-sm flex-shrink-0">
+          <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <button onclick="openJoinClassroomModal()" class="p-3 sm:p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-indigo-500/50 text-left transition flex flex-col items-start gap-2">
+              <div class="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xs sm:text-sm flex-shrink-0">
                 <i class="fa-solid fa-key"></i>
               </div>
               <div>
-                <p class="text-xs font-bold text-white">Join Classroom</p>
-                <p class="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Enter a class invite code</p>
+                <p class="text-xs font-semibold text-white">Join Classroom</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Enter an invite code</p>
               </div>
             </button>
 
-            <button onclick="openCreateClassroomModal()" class="group p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-white/10 hover:border-white/20 active:scale-[0.99] text-left transition flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
-              <div class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center text-sm flex-shrink-0">
+            <button onclick="openCreateClassroomModal()" class="p-3 sm:p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/50 text-left transition flex flex-col items-start gap-2">
+              <div class="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-xs sm:text-sm flex-shrink-0">
                 <i class="fa-solid fa-plus"></i>
               </div>
               <div>
-                <p class="text-xs font-bold text-white">Create Classroom</p>
-                <p class="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Start a new shared class</p>
+                <p class="text-xs font-semibold text-white">Create Classroom</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Start a shared class</p>
               </div>
             </button>
           </div>
 
-          <div class="space-y-2.5 pt-3 border-t border-white/10">
+          <div class="space-y-2 pt-3 border-t border-slate-800/80">
             <div class="flex items-center justify-between">
-              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Your Classrooms</h4>
-              <span id="hubClassroomCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+              <h4 class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">Your Classrooms</h4>
+              <span id="hubClassroomCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
             </div>
 
-            <div id="hubClassroomsList" class="space-y-2.5"></div>
+            <div id="hubClassroomsList" class="space-y-2"></div>
           </div>
         </div>
 
         <!-- ACTIVE CLASSROOM CARD -->
-        <div id="activeClassroomCard" class="hidden flex-1 min-h-0 bg-slate-900/75 border border-white/10 rounded-2xl sm:rounded-3xl shadow-sm flex flex-col overflow-hidden">
+        <div id="activeClassroomCard" class="hidden flex-1 min-h-0 glass-panel border border-slate-800/80 rounded-2xl flex flex-col overflow-hidden">
 
           <!-- TOP GROUP BAR -->
-          <div class="px-3.5 sm:px-5 py-3 border-b border-white/10 bg-slate-900/95 flex items-center justify-between gap-2 flex-shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <button onclick="openClassroomMenuHub()" title="Switch Classroom" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0">
+          <div class="px-3 sm:px-5 py-2.5 sm:py-3 border-b border-slate-800/80 bg-slate-900/60 flex items-center justify-between gap-2 flex-shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="openClassroomMenuHub()" title="Switch Classroom" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
 
-              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-600/20">
+              <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
                 <span id="classroomAvatarLetter">C</span>
               </div>
 
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <h3 id="classroomNameTitle" class="text-sm font-bold text-white truncate">Classroom Name</h3>
-                  <span id="classroomRoleBadge" class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-blue-600/20 text-blue-400 uppercase flex-shrink-0">Member</span>
+                  <h3 id="classroomNameTitle" class="text-xs sm:text-sm font-bold text-white truncate">Classroom Name</h3>
+                  <span id="classroomRoleBadge" class="px-1.5 py-0.5 text-[9px] font-semibold uppercase rounded-full bg-indigo-500/20 text-indigo-300 flex-shrink-0">Member</span>
                 </div>
-                <p id="classroomMetaLine" class="text-[11px] text-slate-400 truncate">0 members • Tap info for settings</p>
+                <p id="classroomMetaLine" class="text-[10px] sm:text-[11px] text-slate-400 truncate">0 members • Tap info for settings</p>
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button onclick="copyClassroomCode()" title="Copy Invite Code" class="h-8 px-2.5 rounded-full bg-white/5 hover:bg-white/10 text-blue-400 text-[11px] font-mono font-bold flex items-center gap-1.5 transition">
+            <div class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+              <button onclick="copyClassroomCode()" title="Copy Invite Code" class="h-8 px-2 sm:px-2.5 rounded-full bg-slate-800/80 hover:bg-slate-700 text-indigo-300 text-[10px] sm:text-[11px] font-mono font-semibold flex items-center gap-1 transition">
                 <span id="classroomCodeDisplay">KEY123</span>
                 <i class="fa-regular fa-copy text-[10px]"></i>
               </button>
 
-              <button onclick="openClassroomInfoModal()" title="Class Info & Permissions" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition">
+              <button onclick="openClassroomInfoModal()" title="Class Info &amp; Permissions" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
                 <i class="fa-solid fa-circle-info text-xs"></i>
               </button>
 
-              <button id="headerAddClassLessonBtn" onclick="openAddClassroomLessonModal()" class="hidden h-8 px-3 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-xs font-semibold transition flex items-center gap-1 shadow-sm whitespace-nowrap">
+              <button id="headerAddClassLessonBtn" onclick="openAddClassroomLessonModal()" class="hidden h-8 px-2.5 sm:px-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1 whitespace-nowrap">
                 <i class="fa-solid fa-plus text-[10px]"></i>
                 <span>Lesson</span>
               </button>
@@ -330,50 +328,50 @@
           </div>
 
           <!-- SUBJECTS + CHAT SEGMENTED BAR -->
-          <div class="px-3.5 sm:px-5 py-2 border-b border-white/10 bg-slate-950/50 flex items-center justify-between gap-2 flex-shrink-0">
+          <div class="px-3 sm:px-5 py-2 border-b border-slate-800/80 bg-slate-950/40 flex items-center justify-between gap-2 flex-shrink-0">
             <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 py-0.5">
-              <button onclick="switchClassroomTab('chat')" id="classroomTab-chat" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-white/5 text-slate-300 hover:bg-white/10">
+              <button onclick="switchClassroomTab('chat')" id="classroomTab-chat" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700">
                 <i class="fa-regular fa-comment-dots text-[11px]"></i>
                 <span>Chat</span>
               </button>
 
-              <span class="h-4 w-px bg-white/10 mx-0.5 flex-shrink-0"></span>
+              <span class="h-4 w-px bg-slate-800 mx-0.5 flex-shrink-0"></span>
 
               <div id="classroomSubjectsPills" class="flex items-center gap-1.5"></div>
             </div>
 
-            <button id="ownerAddClassSubjectBtn" onclick="openAddClassroomSubjectModal()" class="hidden px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-blue-400 text-[11px] font-semibold transition whitespace-nowrap flex-shrink-0">
+            <button id="ownerAddClassSubjectBtn" onclick="openAddClassroomSubjectModal()" class="hidden px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[11px] font-semibold transition whitespace-nowrap flex-shrink-0">
               + Subject
             </button>
           </div>
 
           <!-- SUBJECT LESSONS TAB PANEL -->
-          <div id="classroomLessonsPanel" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3.5 sm:p-5 space-y-3">
-            <div id="classroomPermissionBanner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center justify-between gap-2">
+          <div id="classroomLessonsPanel" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-5 space-y-2.5 sm:space-y-3">
+            <div id="classroomPermissionBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between gap-2">
               <span class="flex items-center gap-2">
                 <i class="fa-solid fa-lock text-[11px]"></i>
-                <span>Only admins or users granted lesson permission can post lessons.</span>
+                <span>Only admins or permitted members can post lessons in this classroom.</span>
               </span>
             </div>
-            <div id="classroomLessonsList" class="space-y-3"></div>
+            <div id="classroomLessonsList" class="space-y-2.5 sm:space-y-3"></div>
           </div>
 
           <!-- CHAT TAB PANEL -->
-          <div id="classroomChatPanel" class="hidden flex-1 min-h-0 flex flex-col bg-slate-950/40">
-            <div id="classroomChatMessages" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3.5 sm:p-5 space-y-2.5"></div>
+          <div id="classroomChatPanel" class="hidden flex-1 min-h-0 flex flex-col bg-slate-950/30">
+            <div id="classroomChatMessages" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-5 space-y-2.5"></div>
 
-            <div id="chatErrorBanner" class="hidden px-3.5 py-2 bg-rose-500/10 border-t border-rose-500/20 text-rose-300 text-[11px] flex items-center justify-between gap-2">
+            <div id="chatErrorBanner" class="hidden px-3.5 py-2 bg-rose-950/70 border-t border-rose-500/30 text-rose-200 text-[11px] flex items-center justify-between gap-2">
               <span id="chatErrorBannerText" class="truncate"></span>
-              <button type="button" onclick="copyFirestoreRulesSnippet()" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold flex-shrink-0">Copy Rules</button>
+              <button type="button" onclick="copyFirestoreRulesSnippet()" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 font-semibold flex-shrink-0">Copy Rules</button>
             </div>
 
-            <div id="chatDisabledNotice" class="hidden px-4 py-2.5 bg-amber-500/10 border-t border-amber-500/20 text-amber-300 text-xs text-center">
-              Sending messages is currently disabled for your account by the classroom admin.
+            <div id="chatDisabledNotice" class="hidden px-4 py-2.5 bg-amber-950/50 border-t border-amber-500/30 text-amber-300 text-xs text-center">
+              Sending messages is currently disabled for your account.
             </div>
 
-            <form id="classroomChatForm" onsubmit="handleSendClassroomMessage(event)" class="p-2.5 sm:p-3 border-t border-white/10 bg-slate-900/90 flex items-center gap-2 flex-shrink-0">
-              <input type="text" id="classroomChatInput" required placeholder="Message classroom..." class="flex-1 bg-slate-950/90 border border-white/10 rounded-full px-4 py-2 focus:outline-none focus:border-blue-500 transition">
-              <button type="submit" id="sendChatBtn" title="Send" class="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white flex items-center justify-center shadow-md shadow-blue-600/25 transition flex-shrink-0">
+            <form id="classroomChatForm" onsubmit="handleSendClassroomMessage(event)" class="p-2.5 sm:p-3 border-t border-slate-800/80 glass-panel flex items-center gap-2 flex-shrink-0">
+              <input type="text" id="classroomChatInput" required placeholder="Message classroom..." class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-500 transition">
+              <button type="submit" id="sendChatBtn" title="Send" class="w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition flex-shrink-0">
                 <i class="fa-solid fa-paper-plane text-xs"></i>
               </button>
             </form>
@@ -384,70 +382,95 @@
     </main>
 
     <!-- MOBILE NAVIGATION -->
-    <nav class="md:hidden glass-panel border-t border-white/10 px-4 py-2 pb-safe flex items-center justify-around z-30 flex-shrink-0">
-      <button onclick="switchMainView('home')" id="mobileNav-home" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-blue-500">
-        <i class="fa-solid fa-house text-base"></i>
-        <span class="text-[10px] font-semibold">Home</span>
+    <nav class="md:hidden glass-panel border-t border-slate-800/80 px-3 py-1.5 pb-safe flex items-center justify-around z-30 flex-shrink-0">
+      <button onclick="switchMainView('home')" id="mobileNav-home" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-indigo-400">
+        <i class="fa-solid fa-calendar-days text-sm"></i>
+        <span class="text-[10px] font-medium">Home</span>
       </button>
 
       <button onclick="switchMainView('lessons')" id="mobileNav-lessons" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400">
-        <i class="fa-solid fa-book-open text-base"></i>
-        <span class="text-[10px] font-semibold">Lessons</span>
+        <i class="fa-solid fa-book text-sm"></i>
+        <span class="text-[10px] font-medium">Lessons</span>
       </button>
 
       <button onclick="switchMainView('classroom')" id="mobileNav-classroom" class="flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400">
-        <i class="fa-solid fa-users text-base"></i>
-        <span class="text-[10px] font-semibold">Classroom</span>
+        <i class="fa-solid fa-chalkboard-user text-sm"></i>
+        <span class="text-[10px] font-medium">Classroom</span>
       </button>
     </nav>
   </div>
 
-  <!-- CLASSROOM INFO & PERMISSIONS MODAL -->
-  <div id="classroomInfoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto custom-scrollbar">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
-        <div>
-          <h3 id="infoModalClassName" class="font-bold text-sm text-white">Classroom Info</h3>
-          <p id="infoModalClassCode" class="text-[11px] text-slate-400 font-mono mt-0.5">CLASS-XXXX</p>
+  <!-- CUSTOM DELETE / ACTION CONFIRMATION MODAL -->
+  <div id="appleConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/90 border-l-4 border-l-rose-500 w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start gap-3.5">
+        <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/25 text-rose-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <i id="appleConfirmIcon" class="fa-solid fa-trash text-xs"></i>
         </div>
-        <button onclick="closeModal('classroomInfoModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <div class="min-w-0 flex-1">
+          <h3 id="appleConfirmTitle" class="font-bold text-sm text-white">Delete Item?</h3>
+          <p id="appleConfirmMessage" class="text-xs text-slate-400 mt-1 leading-relaxed">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800/80 text-xs font-semibold">
+        <button type="button" onclick="cancelAppleConfirm()" class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white transition">
+          Cancel
+        </button>
+        <button type="button" id="appleConfirmActionBtn" onclick="executeAppleConfirm()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-600/25 transition">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSROOM INFO & PERMISSIONS MODAL -->
+  <div id="classroomInfoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="infoModalClassName" class="font-bold text-base text-white">Classroom Info</h3>
+          <p id="infoModalClassCode" class="text-xs text-slate-400 font-mono">Invite Code: CLASS-XXXX</p>
+        </div>
+        <button onclick="closeModal('classroomInfoModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div id="adminGlobalPolicyBox" class="hidden space-y-2.5">
-        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-between gap-3">
+      <div id="adminGlobalPolicyBox" class="hidden p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Default Member Access</p>
+
+        <div class="flex items-center justify-between gap-3">
           <div>
-            <p class="text-xs font-bold text-white">Allow All Members to Send Messages</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Turn off to restrict chat to admins & permitted members</p>
+            <p class="text-xs font-semibold text-white">Allow All to Send Messages</p>
+            <p class="text-[10px] text-slate-400">Restricts chat to admins &amp; permitted members when off</p>
           </div>
-          <button type="button" id="toggleAllChatBtn" onclick="toggleAllowAllSendChat()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30">
-            Enabled
+          <button type="button" id="toggleAllChatBtn" onclick="toggleAllowAllSendChat()" class="w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 bg-emerald-600 justify-end">
+            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
           </button>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/70">
           <div>
-            <p class="text-xs font-bold text-white">Allow All Members to Post Lessons</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">When off, only admins or permitted members can add lessons</p>
+            <p class="text-xs font-semibold text-white">Allow All to Post Lessons</p>
+            <p class="text-[10px] text-slate-400">Restricts lesson creation to admins &amp; permitted members when off</p>
           </div>
-          <button type="button" id="toggleAllPostBtn" onclick="toggleAllowAllPostLessons()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 bg-slate-800 text-slate-300 border border-white/10">
-            Off
+          <button type="button" id="toggleAllPostBtn" onclick="toggleAllowAllPostLessons()" class="w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 bg-slate-700 justify-start">
+            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
           </button>
         </div>
       </div>
 
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Members, Admins & Permissions</h4>
-          <span id="infoModalMemberCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+          <h4 class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Members &amp; Permissions</h4>
+          <span id="infoModalMemberCount" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
         </div>
         <div id="classroomMembersList" class="space-y-2"></div>
       </div>
 
-      <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-        <button type="button" onclick="handleLeaveClassroom()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10 transition">
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+        <button type="button" onclick="handleLeaveClassroom()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
           Leave Classroom
         </button>
-        <button type="button" id="infoModalDeleteClassBtn" onclick="handleDeleteClassroom()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 transition">
+        <button type="button" id="infoModalDeleteClassBtn" onclick="handleDeleteClassroom()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 transition">
           Delete Classroom
         </button>
       </div>
@@ -455,305 +478,305 @@
   </div>
 
   <!-- LIGHTBOX MODAL WITH ZOOM & ARROW NAVIGATION -->
-  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6 pt-safe pb-safe select-none">
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6 pt-safe pb-safe select-none">
     <div class="flex items-center justify-between text-white z-10 flex-shrink-0">
-      <span id="lightboxCounter" class="text-xs font-semibold text-slate-300 bg-slate-800/80 px-3 py-1 rounded-full border border-white/10">1 / 1</span>
+      <span id="lightboxCounter" class="text-xs font-mono text-slate-300 bg-slate-900/90 px-3 py-1 rounded-full border border-slate-800">1 / 1</span>
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="zoomLightbox(0.25)" title="Zoom In" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-white/10"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
-        <button onclick="zoomLightbox(-0.25)" title="Zoom Out" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-white/10"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
-        <button onclick="resetLightboxZoom()" title="Reset Zoom" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center text-xs border border-white/10"><i class="fa-solid fa-rotate-right"></i></button>
-        <button onclick="closeLightbox()" title="Close Viewer" class="w-8 h-8 rounded-full bg-rose-600/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs ml-1 sm:ml-2"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="zoomLightbox(0.25)" title="Zoom In" class="w-8 h-8 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white flex items-center justify-center text-xs border border-slate-800"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button onclick="zoomLightbox(-0.25)" title="Zoom Out" class="w-8 h-8 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white flex items-center justify-center text-xs border border-slate-800"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <button onclick="resetLightboxZoom()" title="Reset Zoom" class="w-8 h-8 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white flex items-center justify-center text-xs border border-slate-800"><i class="fa-solid fa-rotate-right"></i></button>
+        <button onclick="closeLightbox()" title="Close Viewer" class="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center text-xs ml-1 sm:ml-2"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
 
     <div class="flex-1 relative flex items-center justify-center overflow-hidden my-2">
-      <button onclick="navigateLightbox(-1)" id="lightboxPrevBtn" title="Previous Image" class="absolute left-1 sm:left-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-white flex items-center justify-center transition">
+      <button onclick="navigateLightbox(-1)" id="lightboxPrevBtn" title="Previous Image" class="absolute left-1 sm:left-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-white flex items-center justify-center transition">
         <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
       </button>
 
       <div class="w-full h-full flex items-center justify-center overflow-hidden">
-        <img id="lightboxImage" src="" alt="Enlarged lesson preview" class="max-h-full max-w-full object-contain transition-transform duration-150 ease-out rounded-lg shadow-2xl">
+        <img id="lightboxImage" src="" alt="Enlarged lesson preview" class="max-h-full max-w-full object-contain transition-transform duration-150 ease-out rounded-xl">
       </div>
 
-      <button onclick="navigateLightbox(1)" id="lightboxNextBtn" title="Next Image" class="absolute right-1 sm:right-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-white flex items-center justify-center transition">
+      <button onclick="navigateLightbox(1)" id="lightboxNextBtn" title="Next Image" class="absolute right-1 sm:right-2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-white flex items-center justify-center transition">
         <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
       </button>
     </div>
 
     <div class="text-center text-xs text-slate-400 z-10 flex-shrink-0">
-      <span class="hidden sm:inline">Use controlled zoom buttons to scale image • Use arrows to navigate images</span>
+      <span class="hidden sm:inline">Use zoom buttons to scale • Arrow keys or buttons to step through images</span>
     </div>
   </div>
 
   <!-- MODALS -->
-  <div id="createClassroomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
-        <h3 class="font-bold text-sm text-white">Create New Classroom</h3>
-        <button onclick="closeModal('createClassroomModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+  <div id="createClassroomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-sm rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Create Classroom</h3>
+        <button onclick="closeModal('createClassroomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <form onsubmit="handleCreateClassroom(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Classroom Name</label>
-          <input type="text" id="newClassroomName" required placeholder="10th Grade Math & Science" class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Classroom Name</label>
+          <input type="text" id="newClassroomName" required placeholder="Math 11th Grade" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeModal('createClassroomModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Create</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('createClassroomModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Create</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="classroomSubjectModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+  <div id="classroomSubjectModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-xs rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">Add Classroom Subject</h3>
-        <button onclick="closeModal('classroomSubjectModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <button onclick="closeModal('classroomSubjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleCreateClassroomSubject(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject Name</label>
-          <input type="text" id="newClassSubjectTitle" required placeholder="Physics, Calculus..." class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject Name</label>
+          <input type="text" id="newClassSubjectTitle" required placeholder="Physics, History..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
-        <div class="flex items-center gap-2.5 pt-0.5">
-          <input type="color" id="newClassSubjectColor" value="#3b82f6" class="w-8 h-8 rounded-lg bg-transparent cursor-pointer border border-white/10">
-          <span class="text-xs font-semibold text-slate-300">Accent Color</span>
+        <div class="flex items-center gap-2.5">
+          <input type="color" id="newClassSubjectColor" value="#6366f1" class="w-7 h-7 rounded bg-transparent cursor-pointer border-0">
+          <span class="text-xs font-medium text-slate-300">Color Tag</span>
         </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeModal('classroomSubjectModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Add Subject</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('classroomSubjectModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Add Subject</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- CLASSROOM LESSON MODAL -->
-  <div id="classroomLessonModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+  <div id="classroomLessonModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-md rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">Add Classroom Lesson</h3>
-        <button onclick="closeModal('classroomLessonModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <button onclick="closeModal('classroomLessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveClassroomLesson(event)" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject</label>
-            <select id="classLessonSubjectSelect" required class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition"></select>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject</label>
+            <select id="classLessonSubjectSelect" required class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
-            <input type="date" id="classLessonDate" required class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+            <input type="date" id="classLessonDate" required class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Topic</label>
-          <input type="text" id="classLessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Topic</label>
+          <input type="text" id="classLessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
-          <textarea id="classLessonContent" rows="4" required placeholder="Shared class notes..." class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition custom-scrollbar"></textarea>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+          <textarea id="classLessonContent" rows="4" required placeholder="Shared class notes..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 custom-scrollbar"></textarea>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Homework</label>
-          <input type="text" id="classLessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Homework</label>
+          <input type="text" id="classLessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10 space-y-2">
+        <div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <i class="fa-regular fa-image text-blue-400"></i> Images
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i class="fa-regular fa-image text-indigo-400"></i> Images
             </label>
-            <button type="button" onclick="clearClassroomLessonImages()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear</button>
+            <button type="button" onclick="clearClassroomLessonImages()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300">Clear</button>
           </div>
-          <input type="file" id="classLessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'classroom')" class="w-full bg-slate-950/80 text-slate-300 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-          <input type="text" id="classLessonImageUrl" oninput="syncClassroomImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <input type="file" id="classLessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'classroom')" class="w-full bg-slate-950/70 text-slate-300 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+          <input type="text" id="classLessonImageUrl" oninput="syncClassroomImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           <div id="classLessonImagePreviewBox" class="hidden pt-1">
             <div id="classLessonImagePreviewGrid" class="grid grid-cols-3 gap-2"></div>
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10 space-y-2">
+        <div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <i class="fa-regular fa-file-pdf text-rose-400"></i> PDFs <span class="text-[10px] font-normal text-slate-500 normal-case">• max ~4.5 MB / ~8 MB total</span>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i class="fa-regular fa-file-pdf text-rose-400"></i> PDFs <span class="text-[10px] font-normal text-slate-400 normal-case">• max ~4.5 MB / ~8 MB total</span>
             </label>
-            <button type="button" onclick="clearClassroomLessonPdfs()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear</button>
+            <button type="button" onclick="clearClassroomLessonPdfs()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300">Clear</button>
           </div>
-          <input type="file" id="classLessonPdfFiles" accept="application/pdf,.pdf" multiple onchange="handlePdfFilesChange(event, 'classroom')" class="w-full bg-slate-950/80 text-slate-300 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-          <input type="text" id="classLessonPdfUrl" onchange="syncPdfUrlsFromInput('classroom')" placeholder="Or paste PDF link(s) separated by commas" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <input type="file" id="classLessonPdfFiles" accept="application/pdf,.pdf" multiple onchange="handlePdfFilesChange(event, 'classroom')" class="w-full bg-slate-950/70 text-slate-300 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+          <input type="text" id="classLessonPdfUrl" onchange="syncPdfUrlsFromInput('classroom')" placeholder="Or paste PDF link(s) separated by commas" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           <div id="classLessonPdfPreviewList" class="hidden space-y-1.5 pt-1"></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeModal('classroomLessonModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-          <button type="submit" id="saveClassroomLessonBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Save Lesson</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('classroomLessonModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+          <button type="submit" id="saveClassroomLessonBtn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Save Lesson</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="joinClassroomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+  <div id="joinClassroomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-xs rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">Join Classroom</h3>
-        <button onclick="closeModal('joinClassroomModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <button onclick="closeModal('joinClassroomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <form onsubmit="handleJoinClassroom(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Classroom Code</label>
-          <input type="text" id="joinClassroomCodeInput" maxlength="12" required placeholder="e.g. CLASS-A1B2" class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 font-mono uppercase focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Classroom Code</label>
+          <input type="text" id="joinClassroomCodeInput" maxlength="12" required placeholder="e.g. CLASS-A1B2" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 font-mono uppercase focus:outline-none focus:border-indigo-500">
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeModal('joinClassroomModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Join</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('joinClassroomModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Join</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="signOutModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
+  <div id="signOutModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-xs rounded-3xl p-5 space-y-3">
       <h3 class="font-bold text-sm text-white">Sign out?</h3>
       <p class="text-xs text-slate-400">Are you sure you want to sign out of your account?</p>
-      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-        <button onclick="closeModal('signOutModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-        <button onclick="confirmSignOut()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition">Sign Out</button>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('signOutModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+        <button onclick="confirmSignOut()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold">Sign Out</button>
       </div>
     </div>
   </div>
 
-  <div id="subjectModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+  <div id="subjectModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-xs rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm text-white">New Private Subject</h3>
-        <button onclick="closeModal('subjectModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <button onclick="closeModal('subjectModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleCreateSubject(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Name</label>
-          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Name</label>
+          <input type="text" id="newSubjectTitle" required placeholder="Math, Physics..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
-        <div class="flex items-center gap-2.5 pt-0.5">
-          <input type="color" id="newSubjectColor" value="#3b82f6" class="w-8 h-8 rounded-lg bg-transparent cursor-pointer border border-white/10">
-          <span class="text-xs font-semibold text-slate-300">Accent Color</span>
+        <div class="flex items-center gap-2.5">
+          <input type="color" id="newSubjectColor" value="#6366f1" class="w-7 h-7 rounded bg-transparent cursor-pointer border-0">
+          <span class="text-xs font-medium text-slate-300">Color Tag</span>
         </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeModal('subjectModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Save</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('subjectModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Save</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- PRIVATE LESSON MODAL -->
-  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-md rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
         <h3 id="lessonModalTitle" class="font-bold text-sm text-white">New Lesson</h3>
-        <button onclick="closeModal('lessonModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <button onclick="closeModal('lessonModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveLesson(event)" class="space-y-3.5">
         <input type="hidden" id="editingLessonId" value="">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject</label>
-            <select id="lessonSubjectSelect" required class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition"></select>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject</label>
+            <select id="lessonSubjectSelect" required class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
-            <input type="date" id="lessonDate" required class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+            <input type="date" id="lessonDate" required class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Topic</label>
-          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Topic</label>
+          <input type="text" id="lessonTitle" required placeholder="Lesson topic" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
-          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition custom-scrollbar"></textarea>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+          <textarea id="lessonContent" rows="4" required placeholder="Class notes..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 custom-scrollbar"></textarea>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Homework</label>
-          <input type="text" id="lessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Homework</label>
+          <input type="text" id="lessonHomework" placeholder="Optional homework..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10 space-y-2">
+        <div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <i class="fa-regular fa-image text-blue-400"></i> Images
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i class="fa-regular fa-image text-indigo-400"></i> Images
             </label>
-            <button type="button" onclick="clearPrivateLessonImages()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear</button>
+            <button type="button" onclick="clearPrivateLessonImages()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300">Clear</button>
           </div>
-          <input type="file" id="lessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'private')" class="w-full bg-slate-950/80 text-slate-300 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-          <input type="text" id="lessonImageUrl" oninput="syncPrivateImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <input type="file" id="lessonImageFiles" accept="image/*" multiple onchange="handleMultipleImageFilesChange(event, 'private')" class="w-full bg-slate-950/70 text-slate-300 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+          <input type="text" id="lessonImageUrl" oninput="syncPrivateImageUrlsFromInput()" placeholder="Or paste image URLs separated by commas" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           <div id="lessonImagePreviewBox" class="hidden pt-1">
             <div id="lessonImagePreviewGrid" class="grid grid-cols-3 gap-2"></div>
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10 space-y-2">
+        <div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <i class="fa-regular fa-file-pdf text-rose-400"></i> PDFs <span class="text-[10px] font-normal text-slate-500 normal-case">• max ~4.5 MB / ~8 MB total</span>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i class="fa-regular fa-file-pdf text-rose-400"></i> PDFs <span class="text-[10px] font-normal text-slate-400 normal-case">• max ~4.5 MB / ~8 MB total</span>
             </label>
-            <button type="button" onclick="clearPrivateLessonPdfs()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear</button>
+            <button type="button" onclick="clearPrivateLessonPdfs()" class="text-[10px] font-semibold text-rose-400 hover:text-rose-300">Clear</button>
           </div>
-          <input type="file" id="lessonPdfFiles" accept="application/pdf,.pdf" multiple onchange="handlePdfFilesChange(event, 'private')" class="w-full bg-slate-950/80 text-slate-300 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-          <input type="text" id="lessonPdfUrl" onchange="syncPdfUrlsFromInput('private')" placeholder="Or paste PDF link(s) separated by commas" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <input type="file" id="lessonPdfFiles" accept="application/pdf,.pdf" multiple onchange="handlePdfFilesChange(event, 'private')" class="w-full bg-slate-950/70 text-slate-300 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+          <input type="text" id="lessonPdfUrl" onchange="syncPdfUrlsFromInput('private')" placeholder="Or paste PDF link(s) separated by commas" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           <div id="lessonPdfPreviewList" class="hidden space-y-1.5 pt-1"></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeModal('lessonModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-          <button type="submit" id="saveLessonBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Save</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('lessonModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+          <button type="submit" id="saveLessonBtn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Save</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- TEST MODAL -->
-  <div id="testModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="glass-panel border border-white/10 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+  <div id="testModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel border border-slate-800/80 w-full max-w-sm rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
         <h3 id="testModalTitle" class="font-bold text-sm text-white">New Test or Quiz</h3>
-        <button onclick="closeModal('testModal')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+        <button onclick="closeModal('testModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveTest(event)" class="space-y-3">
         <input type="hidden" id="editingTestId" value="">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject</label>
-            <select id="testSubjectSelect" required class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition"></select>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Subject</label>
+            <select id="testSubjectSelect" required class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
-            <input type="date" id="testDate" required class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+            <input type="date" id="testDate" required class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Test Name</label>
-          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 transition">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Test Name</label>
+          <input type="text" id="testTitle" required placeholder="Quiz or exam name" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-white/10">
-          <button type="button" id="deleteTestBtn" onclick="handleDeleteTest()" class="hidden px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 rounded-xl text-xs font-semibold border border-rose-500/30 transition">
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="deleteTestBtn" onclick="handleDeleteTest()" class="hidden px-3 py-1.5 bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 rounded-xl text-xs font-semibold border border-rose-500/30 transition">
             Delete
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeModal('testModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition">Cancel</button>
-            <button type="submit" id="saveTestBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/25 transition">Save</button>
+            <button type="button" onclick="closeModal('testModal')" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancel</button>
+            <button type="submit" id="saveTestBtn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Save</button>
           </div>
         </div>
       </form>
@@ -804,6 +827,7 @@
     const APP_ID = 'classlog-v1';
     const SESSION_KEY = 'classlog_session_user';
     const CLASSROOM_CACHE_PREFIX = 'classlog_classroom_cache_v1_';
+    const CALENDAR_CACHE_PREFIX = 'classlog_calendar_cache_v1_';
     const MAX_SINGLE_PDF_BYTES = Math.floor(4.5 * 1024 * 1024);
     const MAX_TOTAL_LESSON_PDF_BYTES = Math.floor(8 * 1024 * 1024);
     const MAX_FIRESTORE_DOC_BYTES = 950000;
@@ -857,6 +881,102 @@
     window.currentLightboxImages = [];
     window.currentLightboxIndex = 0;
     window.currentLightboxZoom = 1;
+
+    document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gestureend', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchmove', function (event) {
+      if (event.touches.length > 1) {
+        const lb = document.getElementById('lightboxModal');
+        const onLightboxImage = event.target && event.target.id === 'lightboxImage';
+        if (!lb || lb.classList.contains('hidden') || !onLightboxImage) {
+          event.preventDefault();
+        }
+      }
+    }, { passive: false });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function (event) {
+      const t = Date.now();
+      if (t - lastTouchEnd <= 300) {
+        event.preventDefault();
+      }
+      lastTouchEnd = t;
+    }, { passive: false });
+
+    let pendingConfirmCallback = null;
+
+    window.requestAppleConfirm = function({
+      title = 'Delete Item?',
+      message = 'This action cannot be undone.',
+      confirmText = 'Delete',
+      icon = 'fa-trash',
+      onConfirm
+    }) {
+      pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      document.getElementById('appleConfirmTitle').innerText = title;
+      document.getElementById('appleConfirmMessage').innerText = message;
+      document.getElementById('appleConfirmActionBtn').innerText = confirmText;
+      document.getElementById('appleConfirmIcon').className = `fa-solid ${icon} text-xs`;
+      document.getElementById('appleConfirmModal').classList.remove('hidden');
+    };
+
+    window.cancelAppleConfirm = function() {
+      pendingConfirmCallback = null;
+      document.getElementById('appleConfirmModal').classList.add('hidden');
+    };
+
+    window.executeAppleConfirm = async function() {
+      const cb = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      document.getElementById('appleConfirmModal').classList.add('hidden');
+      if (cb) await cb();
+    };
+
+    function getCalendarCacheKey(uid) {
+      return `${CALENDAR_CACHE_PREFIX}${uid}`;
+    }
+
+    function writeCalendarCache(uid) {
+      if (!uid) return;
+      try {
+        const cleanSubjects = subjectsData.map(({ createdAt, ...rest }) => rest);
+        const cleanTests = testsData.map(({ createdAt, ...rest }) => rest);
+        localStorage.setItem(getCalendarCacheKey(uid), JSON.stringify({
+          subjects: cleanSubjects,
+          tests: cleanTests
+        }));
+      } catch (_) {}
+    }
+
+    function hydrateCalendarFromCache(uid) {
+      if (!uid) return false;
+      try {
+        const raw = localStorage.getItem(getCalendarCacheKey(uid));
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.subjects)) {
+          subjectsData = parsed.subjects;
+          ensureActiveSubject();
+        }
+        if (Array.isArray(parsed.tests)) {
+          testsData = parsed.tests;
+          document.getElementById('badge-tests').innerText = testsData.length;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
 
     function getClassroomCacheKey(uid) {
       return `${CLASSROOM_CACHE_PREFIX}${uid}`;
@@ -920,27 +1040,6 @@
       }
       return Boolean(userJoinedClassroomId || userJoinedClassrooms.length);
     }
-
-    let lastTouchEnd = 0;
-    document.addEventListener('touchend', function (event) {
-      const t = new Date().getTime();
-      if (t - lastTouchEnd <= 300) {
-        const targetTag = event.target.tagName ? event.target.tagName.toLowerCase() : '';
-        if (targetTag !== 'input' && targetTag !== 'textarea' && targetTag !== 'select') {
-          event.preventDefault();
-        }
-      }
-      lastTouchEnd = t;
-    }, false);
-
-    document.addEventListener('touchmove', function (event) {
-      if (event.touches.length > 1) {
-        const lb = document.getElementById('lightboxModal');
-        if (!lb || lb.classList.contains('hidden')) {
-          event.preventDefault();
-        }
-      }
-    }, { passive: false });
 
     function applyZoomTransform() {
       const img = document.getElementById('lightboxImage');
@@ -1105,7 +1204,7 @@
       arr.forEach((pdf, idx) => {
         const sizeLabel = pdf.size ? ` (${formatFileSize(pdf.size)})` : '';
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs';
+        row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs';
         row.innerHTML = `
           <span class="flex items-center gap-2 text-slate-200 truncate">
             <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
@@ -1214,10 +1313,10 @@
       box.classList.remove('hidden');
       window.privateFormImages.forEach((imgSrc, idx) => {
         const item = document.createElement('div');
-        item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-white/10 bg-slate-950';
+        item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950';
         item.innerHTML = `
           <img src="${imgSrc}" class="w-full h-full object-cover">
-          <button type="button" onclick="removePrivateFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center opacity-90 hover:opacity-100">
+          <button type="button" onclick="removePrivateFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center shadow">
             <i class="fa-solid fa-xmark"></i>
           </button>
         `;
@@ -1257,10 +1356,10 @@
       box.classList.remove('hidden');
       window.classroomFormImages.forEach((imgSrc, idx) => {
         const item = document.createElement('div');
-        item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-white/10 bg-slate-950';
+        item.className = 'relative group aspect-square rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950';
         item.innerHTML = `
           <img src="${imgSrc}" class="w-full h-full object-cover">
-          <button type="button" onclick="removeClassroomFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center opacity-90 hover:opacity-100">
+          <button type="button" onclick="removeClassroomFormImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center shadow">
             <i class="fa-solid fa-xmark"></i>
           </button>
         `;
@@ -1332,6 +1431,7 @@
       const upcomingBox = document.getElementById('upcomingTestsSummary');
       if (!grid || !upcomingBox) return;
 
+      document.getElementById('badge-tests').innerText = testsData.length;
       grid.innerHTML = '';
       upcomingBox.innerHTML = '';
 
@@ -1342,13 +1442,13 @@
         upcomingBox.innerHTML = '<span class="text-xs text-slate-400 italic">No upcoming tests</span>';
       } else {
         sortedTests.forEach(t => {
-          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6', title: 'Subject' };
+          const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#6366f1', title: 'Subject' };
           const chip = document.createElement('div');
           chip.onclick = (e) => { e.stopPropagation(); window.openEditTestModal(t.id); };
-          chip.className = 'px-2.5 py-1 rounded-xl border border-white/10 bg-slate-900/70 hover:bg-slate-800 cursor-pointer flex items-center gap-1.5 flex-shrink-0 text-xs transition';
+          chip.className = 'px-2.5 py-1 rounded-full border border-slate-800 bg-slate-900/70 hover:bg-slate-800/70 cursor-pointer flex items-center gap-1.5 flex-shrink-0 text-[11px] sm:text-xs transition';
           chip.innerHTML = `
             <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color}"></span>
-            <span class="font-semibold text-slate-200 truncate max-w-[110px]">${t.title}</span>
+            <span class="font-medium text-slate-200 truncate max-w-[100px] sm:max-w-[120px]">${t.title}</span>
             <span class="text-[10px] text-slate-400">${formatClearDate(t.date)}</span>
           `;
           upcomingBox.appendChild(chip);
@@ -1372,23 +1472,23 @@
 
         const cell = document.createElement('div');
         cell.onclick = () => window.openAddTestModal(iso);
-        cell.className = `p-1 rounded-lg sm:rounded-xl border flex flex-col justify-between transition cursor-pointer overflow-hidden ${
-          isToday ? 'border-blue-500 bg-blue-600/10' : 'border-white/5 hover:border-blue-500/50 bg-slate-900/40'
+        cell.className = `p-1 sm:p-1.5 rounded-xl border flex flex-col justify-between transition cursor-pointer overflow-hidden ${
+          isToday ? 'border-indigo-500 bg-indigo-950/35' : 'border-slate-800/80 hover:border-slate-700 bg-slate-900/35'
         }`;
 
         const dotsHtml = dayTests.length
           ? `<div class="flex items-center gap-0.5 flex-wrap">
               ${dayTests.slice(0, 3).map(t => {
-                const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#3b82f6' };
+                const sub = subjectsData.find(s => s.id === t.subjectId) || { color: '#6366f1' };
                 return `<span onclick="event.stopPropagation(); window.openEditTestModal('${t.id}')" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full flex-shrink-0" style="background:${sub.color}" title="${t.title}"></span>`;
               }).join('')}
-              ${dayTests.length > 3 ? `<span class="text-[8px] font-bold text-slate-400">+${dayTests.length - 3}</span>` : ''}
+              ${dayTests.length > 3 ? `<span class="text-[8px] text-slate-400">+${dayTests.length - 3}</span>` : ''}
             </div>`
           : '';
 
         cell.innerHTML = `
           <div class="flex items-center justify-between px-0.5">
-            <span class="text-[11px] font-bold ${isToday ? 'text-blue-400' : 'text-slate-300'}">${d}</span>
+            <span class="text-[11px] font-semibold ${isToday ? 'text-indigo-400' : 'text-slate-300'}">${d}</span>
           </div>
           ${dotsHtml}
         `;
@@ -1398,11 +1498,15 @@
 
     window.switchMainView = function(view) {
       activeMainView = view;
-      if (view === 'lessons') {
-        ensureActiveSubject();
-        renderSubjects();
-      } else if (view === 'classroom' && currentUser) {
-        hydrateClassroomFromCache(currentUser.uid);
+      if (currentUser) {
+        if (view === 'home') {
+          hydrateCalendarFromCache(currentUser.uid);
+        } else if (view === 'lessons') {
+          ensureActiveSubject();
+          renderSubjects();
+        } else if (view === 'classroom') {
+          hydrateClassroomFromCache(currentUser.uid);
+        }
       }
       applyMainViewState();
       if (view === 'home') window.renderCalendar();
@@ -1470,12 +1574,9 @@
       const lesBox = document.getElementById('lessonsContainer');
       const classBox = document.getElementById('classroomContainer');
 
-      const activeNavCls = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-blue-600/10 text-blue-400 shadow-2xs';
-      const idleNavCls = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/50';
-
-      homeBtn.className = idleNavCls;
-      lesBtn.className = idleNavCls;
-      classBtn.className = idleNavCls;
+      homeBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/40';
+      lesBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/40';
+      classBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/40';
 
       mHomeBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
       mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-slate-400';
@@ -1488,18 +1589,18 @@
       mobileSubjectBar.classList.add('hidden');
 
       if (activeMainView === 'home') {
-        homeBtn.className = activeNavCls;
-        mHomeBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl bg-blue-600/15 text-blue-400';
+        homeBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400';
+        mHomeBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-indigo-400 bg-indigo-600/10';
         calBox.classList.remove('hidden');
       } else if (activeMainView === 'lessons') {
-        lesBtn.className = activeNavCls;
-        mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl bg-blue-600/15 text-blue-400';
+        lesBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400';
+        mLesBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-indigo-400 bg-indigo-600/10';
         lessonsSidebar.classList.remove('hidden');
         mobileSubjectBar.classList.remove('hidden');
         lesBox.classList.remove('hidden');
       } else if (activeMainView === 'classroom') {
-        classBtn.className = activeNavCls;
-        mClassBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl bg-blue-600/15 text-blue-400';
+        classBtn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition bg-indigo-600/15 text-indigo-400';
+        mClassBtn.className = 'flex flex-col items-center justify-center gap-0.5 py-1 px-4 rounded-xl text-indigo-400 bg-indigo-600/10';
         classBox.classList.remove('hidden');
       }
 
@@ -1520,7 +1621,7 @@
         subtitle.innerText = sub ? '• Private subject lessons' : '• Create a subject to start';
       } else {
         title.innerText = classroomData ? classroomData.name : 'My Classroom';
-        subtitle.innerText = classroomData ? `• Code: ${classroomData.classroomId}` : '• Shared school hub';
+        subtitle.innerText = classroomData ? `• Code: ${classroomData.classroomId}` : '• Shared classroom hub';
       }
     }
 
@@ -1549,7 +1650,7 @@
         row.className = 'group relative flex items-center';
         row.innerHTML = `
           <button onclick="selectSubject('${sub.id}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition pr-8 ${
-            isActive ? 'bg-slate-800/80 text-blue-400 font-bold' : 'text-slate-400 hover:bg-slate-800/40'
+            isActive ? 'bg-slate-800/80 text-indigo-400 font-semibold' : 'text-slate-400 hover:bg-slate-800/40'
           }">
             <span class="flex items-center gap-2 truncate">
               <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color}"></span>
@@ -1557,16 +1658,17 @@
             </span>
             <span class="text-[10px] text-slate-400">${count}</span>
           </button>
-          <button onclick="handleDeletePrivateSubject('${sub.id}')" title="Delete Subject" class="absolute right-1.5 opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs p-1 transition">
+          <button type="button" onclick="handleDeletePrivateSubject('${sub.id}')" title="Delete Subject" class="absolute right-1.5 opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs p-1 transition">
             <i class="fa-solid fa-trash"></i>
           </button>
         `;
         list.appendChild(row);
 
         const pill = document.createElement('button');
+        pill.type = 'button';
         pill.onclick = () => selectSubject(sub.id);
-        pill.className = `px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 ${
-          isActive ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'
+        pill.className = `px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 transition ${
+          isActive ? 'bg-indigo-600 text-white' : 'bg-slate-800/80 text-slate-300 border border-slate-700/70'
         }`;
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${sub.title}`;
         pills.appendChild(pill);
@@ -1603,19 +1705,19 @@
         if (imgs.length === 1) {
           html += `
             <div class="pt-2">
-              <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-56 sm:max-h-60 rounded-xl border border-white/10 object-cover cursor-zoom-in hover:opacity-90 transition">
+              <img src="${imgs[0]}" alt="Attachment" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, 0)" class="max-h-56 sm:max-h-60 rounded-xl border border-slate-700/80 object-cover cursor-zoom-in hover:opacity-90 transition">
             </div>
           `;
         } else {
           const gridCols = imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
           const itemsHtml = imgs.map((imgUrl, i) => `
-            <div class="aspect-square rounded-xl overflow-hidden border border-white/10 bg-slate-950">
+            <div class="aspect-square rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950">
               <img src="${imgUrl}" alt="Attachment ${i+1}" onclick="openLightbox(${JSON.stringify(imgs).replace(/"/g, '&quot;')}, ${i})" class="w-full h-full object-cover cursor-zoom-in hover:opacity-90 transition">
             </div>
           `).join('');
           html += `
             <div class="pt-2 space-y-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
+              <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${imgs.length} Images</span>
               <div class="grid ${gridCols} gap-2">${itemsHtml}</div>
             </div>
           `;
@@ -1626,18 +1728,18 @@
         const pdfItemsHtml = pdfs.map((pdf, idx) => {
           const sizeBadge = pdf.size ? ` • ${formatFileSize(pdf.size)}` : '';
           return `
-            <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" download="${(pdf.name || `document-${idx + 1}.pdf`).replace(/"/g, '')}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-xs text-slate-200 transition">
+            <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" download="${(pdf.name || `document-${idx + 1}.pdf`).replace(/"/g, '')}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 transition">
               <span class="flex items-center gap-2 min-w-0">
                 <i class="fa-solid fa-file-pdf text-rose-400 flex-shrink-0"></i>
                 <span class="truncate font-medium">${pdf.name || `PDF ${idx + 1}`}${sizeBadge}</span>
               </span>
-              <span class="text-[10px] font-semibold text-blue-400 flex-shrink-0">Open <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></span>
+              <span class="text-[10px] font-semibold text-indigo-400 flex-shrink-0">Open <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></span>
             </a>
           `;
         }).join('');
         html += `
           <div class="pt-2 space-y-1.5">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PDF Attachments (${pdfs.length})</span>
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">PDF Attachments (${pdfs.length})</span>
             <div class="space-y-1.5">${pdfItemsHtml}</div>
           </div>
         `;
@@ -1666,24 +1768,23 @@
         const imgs = getLessonImagesArray(lesson);
         const pdfs = getLessonPdfsArray(lesson);
         const card = document.createElement('div');
-        card.className = 'bg-slate-900/75 border border-white/10 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2 relative group';
+        card.className = 'glass-panel border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 space-y-2 relative group';
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-blue-400">${formatClearDate(lesson.date)}</span>
-            <button onclick="handleDeletePrivateLesson('${lesson.id}')" title="Delete Lesson" class="sm:opacity-0 sm:group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs p-1 transition">
+            <span class="text-xs font-semibold text-indigo-400">${formatClearDate(lesson.date)}</span>
+            <button type="button" onclick="handleDeletePrivateLesson('${lesson.id}')" title="Delete Lesson" class="text-slate-500 hover:text-rose-400 text-xs p-1 transition">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
           <h3 class="text-sm font-bold text-white">${lesson.title}</h3>
           <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
-          ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
+          ${lesson.homework ? `<p class="text-xs text-amber-400 font-medium pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
           ${buildLessonAttachmentsHtml(imgs, pdfs)}
         `;
         box.appendChild(card);
       });
     }
 
-    // --- ROLES, ADMINS & PERMISSIONS ---
     function isClassroomOwner(uid = currentUser && currentUser.uid) {
       return Boolean(uid && classroomData && classroomData.ownerUid === uid);
     }
@@ -1710,6 +1811,22 @@
       return Boolean(classroomData.allowAllPostLessons);
     }
 
+    function isEffectiveChatAllowed(uid) {
+      if (!uid || !classroomData) return false;
+      if (isClassroomAdmin(uid)) return true;
+      const perms = getMemberPerms(uid);
+      if (typeof perms.canChat === 'boolean') return perms.canChat;
+      return allowAllSendChatSetting();
+    }
+
+    function isEffectiveLessonsAllowed(uid) {
+      if (!uid || !classroomData) return false;
+      if (isClassroomAdmin(uid)) return true;
+      const perms = getMemberPerms(uid);
+      if (typeof perms.canPostLessons === 'boolean') return perms.canPostLessons;
+      return allowAllPostLessonsSetting();
+    }
+
     function canManageClassroomSubjects() {
       if (!currentUser || !classroomData) return false;
       if (isClassroomAdmin(currentUser.uid)) return true;
@@ -1718,18 +1835,12 @@
 
     function canPostClassroomLessons() {
       if (!currentUser || !classroomData) return false;
-      if (isClassroomAdmin(currentUser.uid)) return true;
-      if (allowAllPostLessonsSetting()) return true;
-      return Boolean(getMemberPerms(currentUser.uid).canPostLessons);
+      return isEffectiveLessonsAllowed(currentUser.uid);
     }
 
     function canSendClassroomChat() {
       if (!currentUser || !classroomData) return false;
-      if (isClassroomAdmin(currentUser.uid)) return true;
-      const perms = getMemberPerms(currentUser.uid);
-      if (perms.canChat === false) return false;
-      if (perms.canChat === true) return true;
-      return allowAllSendChatSetting();
+      return isEffectiveChatAllowed(currentUser.uid);
     }
 
     function canModerateClassroom() {
@@ -1927,8 +2038,8 @@
 
       if (chatTabBtn) {
         chatTabBtn.className = isChat
-          ? 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-blue-600 text-white shadow-xs'
-          : 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-white/5 text-slate-300 hover:bg-white/10';
+          ? 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-indigo-600 text-white'
+          : 'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 bg-slate-800/80 text-slate-300 hover:bg-slate-700';
       }
 
       if (lessonsPanel && chatPanel) {
@@ -1967,10 +2078,10 @@
       if (!classroomChatMessages.length) {
         box.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center text-center py-10">
-            <div class="w-10 h-10 rounded-2xl bg-white/5 text-slate-400 flex items-center justify-center mb-2">
+            <div class="w-10 h-10 rounded-full bg-slate-800/80 text-slate-400 flex items-center justify-center mb-2">
               <i class="fa-regular fa-comments text-sm"></i>
             </div>
-            <p class="text-xs font-semibold text-slate-300">No messages yet</p>
+            <p class="text-xs font-medium text-slate-300">No messages yet</p>
             <p class="text-[11px] text-slate-500 mt-0.5">Start the conversation with your classroom</p>
           </div>
         `;
@@ -1987,18 +2098,18 @@
         bubble.innerHTML = `
           <div class="flex items-center gap-1.5 mb-0.5 px-1">
             ${!isMe ? `<span class="text-[10px] font-semibold text-slate-400">${msg.senderName || 'Member'}</span>` : ''}
-            ${isMsgAdmin ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-600/20 text-blue-400">Admin</span>` : ''}
+            ${isMsgAdmin ? `<span class="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300">Admin</span>` : ''}
             <span class="text-[10px] text-slate-500">${formatMessageTime(msg.createdAt)}</span>
             ${(isMe || canMod) ? `
-              <button onclick="handleDeleteChatMessage('${msg.id}')" title="Delete message" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-[10px] transition ml-0.5">
+              <button type="button" onclick="handleDeleteChatMessage('${msg.id}')" title="Delete message" class="text-slate-500 hover:text-rose-400 text-[10px] transition ml-0.5">
                 <i class="fa-solid fa-trash"></i>
               </button>
             ` : ''}
           </div>
-          <div class="px-3.5 py-2 rounded-2xl text-xs leading-relaxed break-words shadow-xs ${
+          <div class="px-3.5 py-2 rounded-2xl text-xs leading-relaxed break-words ${
             isMe
-              ? 'bg-blue-600 text-white rounded-br-md'
-              : 'bg-slate-800/90 text-slate-100 border border-white/10 rounded-bl-md'
+              ? 'bg-indigo-600 text-white rounded-br-sm'
+              : 'glass-panel text-slate-100 border border-slate-800/80 rounded-bl-sm'
           }">
             ${msg.text}
           </div>
@@ -2046,43 +2157,107 @@
       }
     };
 
-    window.handleDeleteChatMessage = async function(msgId) {
+    window.handleDeleteChatMessage = function(msgId) {
       if (!currentUser || !userJoinedClassroomId || !msgId) return;
-      try {
-        await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'messages', msgId));
-      } catch (err) {
-        alert('Failed to delete message: ' + err.message);
-      }
+      window.requestAppleConfirm({
+        title: 'Delete Message?',
+        message: 'This message will be permanently removed from the classroom chat.',
+        confirmText: 'Delete',
+        icon: 'fa-comment-slash',
+        onConfirm: async () => {
+          const prevMessages = [...classroomChatMessages];
+          classroomChatMessages = classroomChatMessages.filter(m => m.id !== msgId);
+          renderClassroomChat();
+          try {
+            await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'messages', msgId));
+          } catch (err) {
+            classroomChatMessages = prevMessages;
+            renderClassroomChat();
+            alert('Failed to delete message: ' + err.message);
+          }
+        }
+      });
     };
 
-    // --- ADMIN ROLES & PERMISSIONS MANAGEMENT ---
     window.openClassroomInfoModal = function() {
       if (!classroomData) return;
       renderClassroomInfoModal();
       document.getElementById('classroomInfoModal').classList.remove('hidden');
     };
 
+    function buildResetMemberPermissionsForKey(permKey) {
+      const existingMap = classroomData && classroomData.memberPermissions && typeof classroomData.memberPermissions === 'object'
+        ? classroomData.memberPermissions
+        : {};
+      const nextMap = {};
+      for (const [uid, perms] of Object.entries(existingMap)) {
+        if (perms && typeof perms === 'object') {
+          const { [permKey]: _removed, ...rest } = perms;
+          if (Object.keys(rest).length > 0) {
+            nextMap[uid] = rest;
+          }
+        }
+      }
+      return nextMap;
+    }
+
     window.toggleAllowAllSendChat = async function() {
       if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
       const nextVal = !allowAllSendChatSetting();
+      const nextMemberPerms = buildResetMemberPermissionsForKey('canChat');
+      const prevData = { ...classroomData };
+
+      classroomData = {
+        ...classroomData,
+        allowAllSendChat: nextVal,
+        memberPermissions: nextMemberPerms
+      };
+      if (allClassroomDetailsMap[userJoinedClassroomId]) {
+        allClassroomDetailsMap[userJoinedClassroomId] = { ...classroomData, id: userJoinedClassroomId };
+      }
+      renderClassroomInfoModal();
+      renderClassroomView();
+
       try {
         await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
-          allowAllSendChat: nextVal
+          allowAllSendChat: nextVal,
+          memberPermissions: nextMemberPerms
         });
       } catch (err) {
-        alert('Failed to update chat setting: ' + err.message);
+        classroomData = prevData;
+        renderClassroomInfoModal();
+        renderClassroomView();
+        alert('Failed to update chat policy: ' + err.message);
       }
     };
 
     window.toggleAllowAllPostLessons = async function() {
       if (!isClassroomAdmin() || !userJoinedClassroomId || !classroomData) return;
       const nextVal = !allowAllPostLessonsSetting();
+      const nextMemberPerms = buildResetMemberPermissionsForKey('canPostLessons');
+      const prevData = { ...classroomData };
+
+      classroomData = {
+        ...classroomData,
+        allowAllPostLessons: nextVal,
+        memberPermissions: nextMemberPerms
+      };
+      if (allClassroomDetailsMap[userJoinedClassroomId]) {
+        allClassroomDetailsMap[userJoinedClassroomId] = { ...classroomData, id: userJoinedClassroomId };
+      }
+      renderClassroomInfoModal();
+      renderClassroomView();
+
       try {
         await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
-          allowAllPostLessons: nextVal
+          allowAllPostLessons: nextVal,
+          memberPermissions: nextMemberPerms
         });
       } catch (err) {
-        alert('Failed to update lesson setting: ' + err.message);
+        classroomData = prevData;
+        renderClassroomInfoModal();
+        renderClassroomView();
+        alert('Failed to update lesson policy: ' + err.message);
       }
     };
 
@@ -2107,11 +2282,31 @@
       const currentPerms = getMemberPerms(memberUid);
       let nextVal;
       if (permKey === 'canChat') {
-        const effectiveChat = currentPerms.canChat === false ? false : (currentPerms.canChat === true ? true : allowAllSendChatSetting());
-        nextVal = !effectiveChat;
+        nextVal = !isEffectiveChatAllowed(memberUid);
+      } else if (permKey === 'canPostLessons') {
+        nextVal = !isEffectiveLessonsAllowed(memberUid);
       } else {
         nextVal = !Boolean(currentPerms[permKey]);
       }
+
+      const nextMemberPerms = {
+        ...(classroomData.memberPermissions || {}),
+        [memberUid]: {
+          ...currentPerms,
+          [permKey]: nextVal
+        }
+      };
+      const prevData = { ...classroomData };
+
+      classroomData = {
+        ...classroomData,
+        memberPermissions: nextMemberPerms
+      };
+      if (allClassroomDetailsMap[userJoinedClassroomId]) {
+        allClassroomDetailsMap[userJoinedClassroomId] = { ...classroomData, id: userJoinedClassroomId };
+      }
+      renderClassroomInfoModal();
+      renderClassroomView();
 
       try {
         await setDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
@@ -2123,6 +2318,9 @@
           }
         }, { merge: true });
       } catch (err) {
+        classroomData = prevData;
+        renderClassroomInfoModal();
+        renderClassroomView();
         alert('Failed to update member permission: ' + err.message);
       }
     };
@@ -2138,7 +2336,7 @@
 
       document.getElementById('infoModalClassName').innerText = classroomData.name;
       document.getElementById('infoModalClassCode').innerText = `Invite Code: ${classroomData.classroomId}`;
-      document.getElementById('infoModalMemberCount').innerText = `${memberIds.length}`;
+      document.getElementById('infoModalMemberCount').innerText = `${memberIds.length} ${memberIds.length === 1 ? 'member' : 'members'}`;
 
       const globalBox = document.getElementById('adminGlobalPolicyBox');
       const toggleAllChatBtn = document.getElementById('toggleAllChatBtn');
@@ -2146,17 +2344,11 @@
       globalBox.classList.toggle('hidden', !isAdmin);
 
       if (isAdmin) {
-        const allChatAllowed = allowAllSendChatSetting();
-        toggleAllChatBtn.innerText = allChatAllowed ? 'Enabled' : 'Off';
-        toggleAllChatBtn.className = allChatAllowed
-          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30'
-          : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 bg-slate-800 text-slate-300 border border-white/10';
+        const chatAll = allowAllSendChatSetting();
+        toggleAllChatBtn.className = `w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 ${chatAll ? 'bg-emerald-600 justify-end' : 'bg-slate-700 justify-start'}`;
 
-        const allPostAllowed = allowAllPostLessonsSetting();
-        toggleAllPostBtn.innerText = allPostAllowed ? 'Enabled' : 'Off';
-        toggleAllPostBtn.className = allPostAllowed
-          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30'
-          : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 bg-slate-800 text-slate-300 border border-white/10';
+        const postAll = allowAllPostLessonsSetting();
+        toggleAllPostBtn.className = `w-11 h-6 rounded-full transition flex items-center px-0.5 flex-shrink-0 ${postAll ? 'bg-emerald-600 justify-end' : 'bg-slate-700 justify-start'}`;
       }
 
       document.getElementById('infoModalDeleteClassBtn').classList.toggle('hidden', !isOwner);
@@ -2174,70 +2366,80 @@
         const nameLabel = meta.name || fallbackLabel;
         const perms = getMemberPerms(uid);
 
-        const canLessons = isMemberAdmin || allowAllPostLessonsSetting() || Boolean(perms.canPostLessons);
+        const canLessons = isEffectiveLessonsAllowed(uid);
         const canSubjects = isMemberAdmin || Boolean(perms.canManageSubjects);
-        const canChat = isMemberAdmin || (perms.canChat === false ? false : (perms.canChat === true ? true : allowAllSendChatSetting()));
+        const canChat = isEffectiveChatAllowed(uid);
 
         const row = document.createElement('div');
-        row.className = 'p-3 rounded-2xl bg-slate-900/70 border border-white/10 space-y-2';
+        row.className = 'p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-2.5';
 
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <div class="w-7 h-7 rounded-full bg-slate-800 text-blue-400 font-bold text-[11px] flex items-center justify-center flex-shrink-0">
+              <div class="w-8 h-8 rounded-full bg-indigo-600/25 text-indigo-300 font-bold text-xs flex items-center justify-center flex-shrink-0">
                 ${nameLabel.slice(0, 1).toUpperCase()}
               </div>
               <div class="min-w-0">
-                <p class="text-xs font-bold text-white truncate">${nameLabel}</p>
-                ${meta.email ? `<p class="text-[10px] text-slate-500 truncate">${meta.email}</p>` : ''}
+                <p class="text-xs font-semibold text-white truncate">${nameLabel}</p>
+                ${meta.email ? `<p class="text-[10px] text-slate-400 truncate">${meta.email}</p>` : ''}
               </div>
             </div>
-            <span class="px-2 py-0.5 text-[9px] font-bold rounded-full ${isMemberAdmin ? 'bg-blue-600/20 text-blue-400' : 'bg-slate-800 text-slate-400'} uppercase flex-shrink-0">
+            <span class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full ${isCreatorRow ? 'bg-indigo-600 text-white' : (isMemberAdmin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300')}">
               ${isCreatorRow ? 'Owner' : (isMemberAdmin ? 'Admin' : 'Member')}
             </span>
           </div>
 
-          <div class="flex items-center gap-1.5 flex-wrap pt-1">
-            ${isAdmin && !isCreatorRow ? `
-              <button type="button" onclick="toggleMemberAdminRole('${uid}')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
-                isMemberAdmin
-                  ? 'bg-amber-600/20 text-amber-300 border-amber-500/30'
-                  : 'bg-slate-800/80 text-slate-300 border-white/10 hover:text-white'
-              }">
-                <i class="fa-solid fa-shield-halved mr-1"></i>${isMemberAdmin ? 'Revoke Admin' : 'Make Admin'}
-              </button>
+          ${isAdmin && !isCreatorRow ? `
+            <div class="pt-2 border-t border-slate-800/70 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Role &amp; Access</span>
+                <button type="button" onclick="toggleMemberAdminRole('${uid}')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                  isMemberAdmin
+                    ? 'bg-amber-950/60 text-amber-300 border-amber-500/30 hover:bg-amber-900/50'
+                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                }">
+                  <i class="fa-solid fa-shield-halved mr-1"></i>${isMemberAdmin ? 'Revoke Admin' : 'Make Admin'}
+                </button>
+              </div>
 
               ${!isMemberAdmin ? `
-                <button type="button" onclick="toggleMemberPermission('${uid}', 'canPostLessons')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
-                  canLessons
-                    ? 'bg-emerald-600/15 text-emerald-300 border-emerald-500/30'
-                    : 'bg-slate-800/80 text-slate-400 border-white/10 hover:text-white'
-                }">
-                  <i class="fa-solid fa-book-open mr-1"></i>Lessons: ${canLessons ? 'Yes' : 'No'}
-                </button>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" onclick="toggleMemberPermission('${uid}', 'canPostLessons')" class="px-2 py-1.5 rounded-xl text-[10px] font-semibold border text-center transition ${
+                    canLessons
+                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                  }">
+                    <span class="block text-[9px] uppercase tracking-wider opacity-75">Lessons</span>
+                    ${canLessons ? 'Allowed' : 'No'}
+                  </button>
 
-                <button type="button" onclick="toggleMemberPermission('${uid}', 'canManageSubjects')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
-                  canSubjects
-                    ? 'bg-blue-600/15 text-blue-300 border-blue-500/30'
-                    : 'bg-slate-800/80 text-slate-400 border-white/10 hover:text-white'
-                }">
-                  <i class="fa-solid fa-folder-plus mr-1"></i>Subjects: ${canSubjects ? 'Yes' : 'No'}
-                </button>
+                  <button type="button" onclick="toggleMemberPermission('${uid}', 'canManageSubjects')" class="px-2 py-1.5 rounded-xl text-[10px] font-semibold border text-center transition ${
+                    canSubjects
+                      ? 'bg-indigo-950/60 text-indigo-300 border-indigo-500/30'
+                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                  }">
+                    <span class="block text-[9px] uppercase tracking-wider opacity-75">Subjects</span>
+                    ${canSubjects ? 'Allowed' : 'No'}
+                  </button>
 
-                <button type="button" onclick="toggleMemberPermission('${uid}', 'canChat')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
-                  canChat
-                    ? 'bg-indigo-600/15 text-indigo-300 border-indigo-500/30'
-                    : 'bg-rose-600/15 text-rose-300 border-rose-500/30'
-                }">
-                  <i class="fa-regular fa-comment-dots mr-1"></i>Chat: ${canChat ? 'Yes' : 'Muted'}
-                </button>
-              ` : ''}
-            ` : `
-              <span class="text-[10px] text-slate-400">
-                ${isMemberAdmin ? 'Full admin permissions' : `Lessons: ${canLessons ? 'Yes' : 'No'} • Subjects: ${canSubjects ? 'Yes' : 'No'} • Chat: ${canChat ? 'Yes' : 'Muted'}`}
-              </span>
-            `}
-          </div>
+                  <button type="button" onclick="toggleMemberPermission('${uid}', 'canChat')" class="px-2 py-1.5 rounded-xl text-[10px] font-semibold border text-center transition ${
+                    canChat
+                      ? 'bg-indigo-950/60 text-indigo-300 border-indigo-500/30'
+                      : 'bg-rose-950/60 text-rose-300 border-rose-500/30'
+                  }">
+                    <span class="block text-[9px] uppercase tracking-wider opacity-75">Chat</span>
+                    ${canChat ? 'Allowed' : 'Muted'}
+                  </button>
+                </div>
+              ` : `
+                <p class="text-[10px] text-slate-400">Full admin permissions (lessons, subjects, and moderation)</p>
+              `}
+            </div>
+          ` : `
+            <p class="text-[10px] text-slate-400">
+              ${isMemberAdmin ? 'Full admin permissions' : `Lessons: ${canLessons ? 'Yes' : 'No'} • Subjects: ${canSubjects ? 'Yes' : 'No'} • Chat: ${canChat ? 'Allowed' : 'Muted'}`}
+            </p>
+          `}
         `;
         listEl.appendChild(row);
       });
@@ -2293,8 +2495,8 @@
       const allBtn = document.createElement('button');
       const isAll = window.activeClassroomSection === 'lessons' && window.activeClassroomSubjectId === 'all';
       allBtn.onclick = () => window.selectClassroomSubject('all');
-      allBtn.className = `px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 ${
-        isAll ? 'bg-blue-600 text-white shadow-xs' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+      allBtn.className = `px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 ${
+        isAll ? 'bg-indigo-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
       }`;
       allBtn.innerHTML = `<span>All Subjects</span>`;
       pillsBox.appendChild(allBtn);
@@ -2306,15 +2508,16 @@
 
         const btn = document.createElement('button');
         btn.onclick = () => window.selectClassroomSubject(sub.id);
-        btn.className = `px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 ${
-          active ? 'bg-blue-600 text-white shadow-xs' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+        btn.className = `px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition flex-shrink-0 ${
+          active ? 'bg-indigo-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
         }`;
-        btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color || '#3b82f6'}"></span><span>${sub.title}</span>`;
+        btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color || '#6366f1'}"></span><span>${sub.title}</span>`;
         wrapper.appendChild(btn);
 
         if (canManageSubs) {
           const delBtn = document.createElement('button');
-          delBtn.onclick = (e) => { e.stopPropagation(); handleDeleteClassroomSubject(sub); };
+          delBtn.type = 'button';
+          delBtn.onclick = (e) => { e.stopPropagation(); handleDeleteClassroomSubjectById(sub.id); };
           delBtn.title = 'Delete Classroom Subject';
           delBtn.className = 'text-slate-500 hover:text-rose-400 text-xs px-1 transition';
           delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
@@ -2344,7 +2547,7 @@
 
           const card = document.createElement('div');
           card.className = `p-3.5 rounded-2xl border transition flex flex-col gap-2.5 ${
-            isActive ? 'bg-blue-600/10 border-blue-500/50' : 'bg-slate-900/60 border-white/10 hover:border-white/20'
+            isActive ? 'bg-indigo-950/35 border-indigo-500/50' : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
           }`;
 
           card.innerHTML = `
@@ -2352,22 +2555,22 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-sm text-white truncate">${info.name}</span>
-                  <span class="px-2 py-0.5 text-[9px] font-bold rounded-full ${isAdminRow ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Owner' : (isAdminRow ? 'Admin' : 'Member')}</span>
+                  <span class="px-2 py-0.5 text-[9px] font-semibold uppercase rounded-full ${isAdminRow ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isCreator ? 'Owner' : (isAdminRow ? 'Admin' : 'Member')}</span>
                 </div>
-                <p class="text-[11px] text-slate-400 font-mono mt-0.5">${mCount} ${mCount === 1 ? 'member' : 'members'} • Code: ${info.classroomId || cid}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${mCount} ${mCount === 1 ? 'member' : 'members'} • Code: <span class="font-mono text-indigo-300">${info.classroomId || cid}</span></p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button onclick="switchActiveUserClassroom('${cid}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${
-                isActive ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+              <button type="button" onclick="switchActiveUserClassroom('${cid}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                isActive ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
               } transition">
                 ${isActive ? 'Enter' : 'Switch'}
               </button>
-              <button onclick="leaveClassroomById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10 transition">
+              <button type="button" onclick="leaveClassroomById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
                 Leave
               </button>
               ${isCreator ? `
-                <button onclick="deleteClassroomForEveryoneById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 transition">
+                <button type="button" onclick="deleteClassroomForEveryoneById('${cid}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 transition">
                   Delete
                 </button>
               ` : ''}
@@ -2422,29 +2625,29 @@
         listBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No classroom lessons in this view yet.</p>';
       } else {
         filteredLessons.forEach(lesson => {
-          const sub = classSubjects.find(s => s.id === lesson.subjectId) || { title: 'General', color: '#3b82f6' };
+          const sub = classSubjects.find(s => s.id === lesson.subjectId) || { title: 'General', color: '#6366f1' };
           const imgs = getLessonImagesArray(lesson);
           const pdfs = getLessonPdfsArray(lesson);
           const canDelete = currentUser && (isAdmin || canMod || lesson.authorUid === currentUser.uid);
 
           const card = document.createElement('div');
-          card.className = 'p-3.5 sm:p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2';
+          card.className = 'p-3.5 sm:p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-2';
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color || '#3b82f6'}"></span>
-                <span class="text-xs font-bold text-blue-400">${sub.title}</span>
-                <span class="text-[11px] text-slate-500">• ${formatClearDate(lesson.date)}</span>
+                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${sub.color || '#6366f1'}"></span>
+                <span class="text-xs font-bold text-indigo-400">${sub.title}</span>
+                <span class="text-[11px] text-slate-400">• ${formatClearDate(lesson.date)}</span>
               </div>
               ${canDelete ? `
-                <button onclick="handleDeleteClassroomLesson('${lesson.id}')" title="Delete Lesson" class="text-slate-500 hover:text-rose-400 text-xs p-1 transition">
+                <button type="button" onclick="handleDeleteClassroomLesson('${lesson.id}')" title="Delete Lesson" class="text-slate-500 hover:text-rose-400 text-xs p-1 transition">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               ` : ''}
             </div>
             <h4 class="text-sm font-bold text-white">${lesson.title}</h4>
             <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${lesson.content}</p>
-            ${lesson.homework ? `<p class="text-xs text-amber-400 font-semibold pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
+            ${lesson.homework ? `<p class="text-xs text-amber-400 font-medium pt-1"><i class="fa-solid fa-pencil"></i> HW: ${lesson.homework}</p>` : ''}
             ${buildLessonAttachmentsHtml(imgs, pdfs)}
           `;
           listBox.appendChild(card);
@@ -2459,7 +2662,7 @@
 
       let classSubjects = classroomData.subjects || [];
       if (!classSubjects.length) {
-        classSubjects = [{ id: 'csub_general', title: 'General', color: '#3b82f6' }];
+        classSubjects = [{ id: 'csub_general', title: 'General', color: '#6366f1' }];
       }
 
       classSubjects.forEach(sub => {
@@ -2521,15 +2724,29 @@
       }
     };
 
-    window.handleDeleteClassroomLesson = async function(lessonId) {
+    window.handleDeleteClassroomLesson = function(lessonId) {
       if (!currentUser || !userJoinedClassroomId || !lessonId) return;
-      if (!confirm('Delete this classroom lesson?')) return;
-
-      try {
-        await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', lessonId));
-      } catch (err) {
-        alert('Failed to delete classroom lesson: ' + err.message);
-      }
+      const targetLesson = classroomLessonsData.find(l => l.id === lessonId);
+      window.requestAppleConfirm({
+        title: 'Delete Classroom Lesson?',
+        message: targetLesson ? `Remove "${targetLesson.title}" from this classroom?` : 'This classroom lesson will be permanently deleted.',
+        confirmText: 'Delete',
+        icon: 'fa-book',
+        onConfirm: async () => {
+          const prevLessons = [...classroomLessonsData];
+          classroomLessonsData = classroomLessonsData.filter(l => l.id !== lessonId);
+          if (currentUser) writeClassroomCache(currentUser.uid);
+          renderClassroomView();
+          try {
+            await deleteDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId, 'lessons', lessonId));
+          } catch (err) {
+            classroomLessonsData = prevLessons;
+            if (currentUser) writeClassroomCache(currentUser.uid);
+            renderClassroomView();
+            alert('Failed to delete classroom lesson: ' + err.message);
+          }
+        }
+      });
     };
 
     window.openCreateClassroomModal = () => {
@@ -2571,20 +2788,45 @@
       }
     };
 
-    window.handleDeleteClassroomSubject = async function(subObj) {
-      if (!currentUser || !userJoinedClassroomId || !canManageClassroomSubjects()) return;
-      if (!confirm(`Delete classroom subject "${subObj.title}"?`)) return;
+    window.handleDeleteClassroomSubjectById = function(subjectId) {
+      if (!currentUser || !userJoinedClassroomId || !classroomData || !canManageClassroomSubjects()) return;
+      const currentSubjects = Array.isArray(classroomData.subjects) ? classroomData.subjects : [];
+      const subObj = currentSubjects.find(s => s.id === subjectId);
+      if (!subObj) return;
 
-      try {
-        await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
-          subjects: arrayRemove(subObj)
-        });
-        if (window.activeClassroomSubjectId === subObj.id) {
-          window.activeClassroomSubjectId = 'all';
+      window.requestAppleConfirm({
+        title: 'Delete Subject?',
+        message: `Delete "${subObj.title}" from this classroom?`,
+        confirmText: 'Delete',
+        icon: 'fa-folder-minus',
+        onConfirm: async () => {
+          const prevClassroom = { ...classroomData, subjects: [...currentSubjects] };
+          const nextSubjects = currentSubjects.filter(s => s.id !== subjectId);
+          classroomData = { ...classroomData, subjects: nextSubjects };
+          if (allClassroomDetailsMap[userJoinedClassroomId]) {
+            allClassroomDetailsMap[userJoinedClassroomId] = { ...allClassroomDetailsMap[userJoinedClassroomId], subjects: nextSubjects };
+          }
+          if (window.activeClassroomSubjectId === subjectId) {
+            window.activeClassroomSubjectId = 'all';
+          }
+          if (currentUser) writeClassroomCache(currentUser.uid);
+          renderClassroomView();
+
+          try {
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', userJoinedClassroomId), {
+              subjects: nextSubjects
+            });
+          } catch (err) {
+            classroomData = prevClassroom;
+            if (allClassroomDetailsMap[userJoinedClassroomId]) {
+              allClassroomDetailsMap[userJoinedClassroomId] = { ...allClassroomDetailsMap[userJoinedClassroomId], subjects: prevClassroom.subjects };
+            }
+            if (currentUser) writeClassroomCache(currentUser.uid);
+            renderClassroomView();
+            alert('Failed to delete subject: ' + err.message);
+          }
         }
-      } catch (err) {
-        alert('Failed to delete subject: ' + err.message);
-      }
+      });
     };
 
     window.openJoinClassroomModal = () => {
@@ -2605,7 +2847,7 @@
 
       const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Admin');
       const defaultClassroomSubjects = [
-        { id: 'csub_math', title: 'Math', color: '#3b82f6' },
+        { id: 'csub_math', title: 'Math', color: '#6366f1' },
         { id: 'csub_science', title: 'Science', color: '#10b981' }
       ];
 
@@ -2700,53 +2942,60 @@
       }
     };
 
-    window.leaveClassroomById = async function(targetId) {
+    window.leaveClassroomById = function(targetId) {
       if (!currentUser || !targetId) return;
       const info = allClassroomDetailsMap[targetId];
       const label = info ? `"${info.name}"` : 'this classroom';
-      if (!confirm(`Leave ${label}?`)) return;
 
-      try {
-        closeModal('classroomInfoModal');
-        if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
-        if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
-        if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
+      window.requestAppleConfirm({
+        title: 'Leave Classroom?',
+        message: `You will leave ${label} and lose access to its shared lessons and chat.`,
+        confirmText: 'Leave',
+        icon: 'fa-right-from-bracket',
+        onConfirm: async () => {
+          try {
+            closeModal('classroomInfoModal');
+            if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
+            if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+            if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
 
-        try {
-          await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId), {
-            memberIds: arrayRemove(currentUser.uid),
-            adminUids: arrayRemove(currentUser.uid)
-          });
-        } catch (_) {}
+            try {
+              await updateDoc(doc(db, 'artifacts', APP_ID, 'classrooms', targetId), {
+                memberIds: arrayRemove(currentUser.uid),
+                adminUids: arrayRemove(currentUser.uid)
+              });
+            } catch (_) {}
 
-        userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
-        const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
+            userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
+            const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
 
-        if (userJoinedClassroomId === targetId) {
-          userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
-          classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
-          classroomLessonsData = [];
-          classroomChatMessages = [];
+            if (userJoinedClassroomId === targetId) {
+              userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
+              classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
+              classroomLessonsData = [];
+              classroomChatMessages = [];
+            }
+            writeClassroomCache(currentUser.uid);
+
+            await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
+              classroomIds: userJoinedClassrooms,
+              activeClassroomId: userJoinedClassroomId || ''
+            }, { merge: true });
+
+            if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
+            if (!userJoinedClassroomId) openClassroomMenuHub();
+            updateHeader();
+            renderClassroomView();
+          } catch (err) {
+            alert('Failed to leave classroom: ' + err.message);
+          }
         }
-        writeClassroomCache(currentUser.uid);
-
-        await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid), {
-          classroomIds: arrayRemove(targetId),
-          activeClassroomId: userJoinedClassroomId || ''
-        });
-
-        if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
-        if (!userJoinedClassroomId) openClassroomMenuHub();
-        updateHeader();
-        renderClassroomView();
-      } catch (err) {
-        alert('Failed to leave classroom: ' + err.message);
-      }
+      });
     };
 
-    window.handleLeaveClassroom = async function() {
+    window.handleLeaveClassroom = function() {
       if (!userJoinedClassroomId) return;
-      await window.leaveClassroomById(userJoinedClassroomId);
+      window.leaveClassroomById(userJoinedClassroomId);
     };
 
     async function purgeClassroomForEveryone(targetId) {
@@ -2769,53 +3018,60 @@
           const uIds = Array.isArray(uData.classroomIds) ? uData.classroomIds : [];
           if (uIds.includes(targetId) || uData.activeClassroomId === targetId || uData.classroomId === targetId) {
             const nextIds = uIds.filter(id => id !== targetId);
-            const updates = { classroomIds: arrayRemove(targetId) };
+            const updates = { classroomIds: nextIds };
             if (uData.activeClassroomId === targetId) updates.activeClassroomId = nextIds.length ? nextIds[0] : '';
             if (uData.classroomId === targetId) updates.classroomId = nextIds.length ? nextIds[0] : '';
-            await updateDoc(uDoc.ref, updates);
+            await setDoc(uDoc.ref, updates, { merge: true });
           }
         }
       } catch (_) {}
     }
 
-    window.deleteClassroomForEveryoneById = async function(targetId) {
+    window.deleteClassroomForEveryoneById = function(targetId) {
       if (!currentUser || !targetId) return;
       const info = allClassroomDetailsMap[targetId] || (userJoinedClassroomId === targetId ? classroomData : null);
       if (!info || info.ownerUid !== currentUser.uid) return;
-      if (!confirm(`Delete "${info.name}" for everyone? This permanently deletes the classroom and removes it from all members.`)) return;
 
-      try {
-        closeModal('classroomInfoModal');
-        if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
-        if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
-        if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
+      window.requestAppleConfirm({
+        title: 'Delete Classroom?',
+        message: `Permanently delete "${info.name}" and all its lessons and messages for everyone?`,
+        confirmText: 'Delete',
+        icon: 'fa-trash',
+        onConfirm: async () => {
+          try {
+            closeModal('classroomInfoModal');
+            if (unsubClassroom && userJoinedClassroomId === targetId) { unsubClassroom(); unsubClassroom = null; }
+            if (unsubClassroomLessons && userJoinedClassroomId === targetId) { unsubClassroomLessons(); unsubClassroomLessons = null; }
+            if (unsubClassroomChat && userJoinedClassroomId === targetId) { unsubClassroomChat(); unsubClassroomChat = null; }
 
-        await purgeClassroomForEveryone(targetId);
+            await purgeClassroomForEveryone(targetId);
 
-        userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
-        delete allClassroomDetailsMap[targetId];
-        const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
+            userJoinedClassrooms = userJoinedClassrooms.filter(id => id !== targetId);
+            delete allClassroomDetailsMap[targetId];
+            const remainingExisting = userJoinedClassrooms.filter(id => Boolean(allClassroomDetailsMap[id]));
 
-        if (userJoinedClassroomId === targetId) {
-          userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
-          classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
-          classroomLessonsData = [];
-          classroomChatMessages = [];
+            if (userJoinedClassroomId === targetId) {
+              userJoinedClassroomId = remainingExisting.length ? remainingExisting[0] : null;
+              classroomData = userJoinedClassroomId ? allClassroomDetailsMap[userJoinedClassroomId] : null;
+              classroomLessonsData = [];
+              classroomChatMessages = [];
+            }
+            writeClassroomCache(currentUser.uid);
+
+            if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
+            openClassroomMenuHub();
+            updateHeader();
+            renderClassroomView();
+          } catch (err) {
+            alert('Failed to delete classroom for everyone: ' + err.message);
+          }
         }
-        writeClassroomCache(currentUser.uid);
-
-        if (userJoinedClassroomId && !unsubClassroom) listenToClassroom(userJoinedClassroomId);
-        openClassroomMenuHub();
-        updateHeader();
-        renderClassroomView();
-      } catch (err) {
-        alert('Failed to delete classroom for everyone: ' + err.message);
-      }
+      });
     };
 
-    window.handleDeleteClassroom = async function() {
+    window.handleDeleteClassroom = function() {
       if (!userJoinedClassroomId) return;
-      await window.deleteClassroomForEveryoneById(userJoinedClassroomId);
+      window.deleteClassroomForEveryoneById(userJoinedClassroomId);
     };
 
     window.copyClassroomCode = function() {
@@ -2840,20 +3096,81 @@
       activeSubjectId = docRef.id;
     };
 
-    window.handleDeletePrivateSubject = async function(subjectId) {
-      if (!currentUser) return;
+    window.handleDeletePrivateSubject = function(subjectId) {
+      if (!currentUser || !subjectId) return;
       const sub = subjectsData.find(s => s.id === subjectId);
-      if (!confirm(`Delete private subject "${sub ? sub.title : ''}" and its associated lessons?`)) return;
+      const subName = sub ? `"${sub.title}"` : 'this subject';
 
-      try {
-        await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'subjects', subjectId));
-        const relatedLessons = lessonsData.filter(l => l.subjectId === subjectId);
-        for (const l of relatedLessons) {
-          await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', l.id));
+      window.requestAppleConfirm({
+        title: 'Delete Subject?',
+        message: `Delete ${subName} and all of its private lessons?`,
+        confirmText: 'Delete',
+        icon: 'fa-folder-minus',
+        onConfirm: async () => {
+          const prevSubjects = [...subjectsData];
+          const prevLessons = [...lessonsData];
+          const prevActiveSubjectId = activeSubjectId;
+
+          subjectsData = subjectsData.filter(s => s.id !== subjectId);
+          lessonsData = lessonsData.filter(l => l.subjectId !== subjectId);
+          if (activeSubjectId === subjectId) {
+            activeSubjectId = subjectsData.length ? subjectsData[0].id : null;
+          }
+          writeCalendarCache(currentUser.uid);
+          renderSubjects();
+          updateHeader();
+          if (activeMainView === 'lessons') renderLessons();
+          if (activeMainView === 'home') window.renderCalendar();
+
+          try {
+            await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'subjects', subjectId));
+            const relatedLessons = prevLessons.filter(l => l.subjectId === subjectId);
+            for (const l of relatedLessons) {
+              if (!l.id.startsWith('temp_')) {
+                await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', l.id));
+              }
+            }
+          } catch (err) {
+            subjectsData = prevSubjects;
+            lessonsData = prevLessons;
+            activeSubjectId = prevActiveSubjectId;
+            writeCalendarCache(currentUser.uid);
+            renderSubjects();
+            updateHeader();
+            if (activeMainView === 'lessons') renderLessons();
+            alert('Failed to delete subject: ' + err.message);
+          }
         }
-      } catch (err) {
-        alert('Failed to delete subject: ' + err.message);
-      }
+      });
+    };
+
+    window.handleDeletePrivateLesson = function(lessonId) {
+      if (!currentUser || !lessonId) return;
+      const targetLesson = lessonsData.find(l => l.id === lessonId);
+
+      window.requestAppleConfirm({
+        title: 'Delete Lesson?',
+        message: targetLesson ? `Remove "${targetLesson.title}" from your notes?` : 'This lesson will be permanently deleted.',
+        confirmText: 'Delete',
+        icon: 'fa-book',
+        onConfirm: async () => {
+          const prevLessons = [...lessonsData];
+          lessonsData = lessonsData.filter(l => l.id !== lessonId);
+          renderSubjects();
+          if (activeMainView === 'lessons') renderLessons();
+
+          try {
+            if (!lessonId.startsWith('temp_')) {
+              await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', lessonId));
+            }
+          } catch (err) {
+            lessonsData = prevLessons;
+            renderSubjects();
+            if (activeMainView === 'lessons') renderLessons();
+            alert('Failed to delete lesson: ' + err.message);
+          }
+        }
+      });
     };
 
     window.handleSaveLesson = async function(e) {
@@ -2897,16 +3214,6 @@
       }
     };
 
-    window.handleDeletePrivateLesson = async function(lessonId) {
-      if (!currentUser) return;
-      if (!confirm('Delete this private lesson?')) return;
-      try {
-        await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'lessons', lessonId));
-      } catch (err) {
-        alert('Failed to delete lesson: ' + err.message);
-      }
-    };
-
     window.handleSaveTest = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
@@ -2917,32 +3224,59 @@
         title: document.getElementById('testTitle').value.trim()
       };
 
+      if (testId) {
+        testsData = testsData.map(item => item.id === testId ? { ...item, ...payload } : item);
+      } else {
+        testsData = [...testsData, { id: 'temp_' + Date.now().toString(36), ...payload }];
+      }
+      writeCalendarCache(currentUser.uid);
       closeModal('testModal');
+      if (activeMainView === 'home') window.renderCalendar();
 
       try {
-        if (testId) {
+        if (testId && !testId.startsWith('temp_')) {
           await updateDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId), payload);
         } else {
-          payload.createdAt = serverTimestamp();
-          await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests'), payload);
+          await addDoc(collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests'), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
         }
       } catch (err) {
         alert('Failed to save test: ' + err.message);
       }
     };
 
-    window.handleDeleteTest = async function() {
+    window.handleDeleteTest = function() {
       if (!currentUser) return;
       const testId = document.getElementById('editingTestId').value;
       if (!testId) return;
-      if (!confirm('Delete this test or quiz from your calendar?')) return;
+      const targetTest = testsData.find(item => item.id === testId);
 
-      closeModal('testModal');
-      try {
-        await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId));
-      } catch (err) {
-        alert('Failed to delete test: ' + err.message);
-      }
+      window.requestAppleConfirm({
+        title: 'Delete Test?',
+        message: targetTest ? `Remove "${targetTest.title}" from your calendar?` : 'This test or quiz will be removed from your calendar.',
+        confirmText: 'Delete',
+        icon: 'fa-calendar-xmark',
+        onConfirm: async () => {
+          const prevTests = [...testsData];
+          testsData = testsData.filter(item => item.id !== testId);
+          writeCalendarCache(currentUser.uid);
+          closeModal('testModal');
+          if (activeMainView === 'home') window.renderCalendar();
+
+          try {
+            if (!testId.startsWith('temp_')) {
+              await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'tests', testId));
+            }
+          } catch (err) {
+            testsData = prevTests;
+            writeCalendarCache(currentUser.uid);
+            if (activeMainView === 'home') window.renderCalendar();
+            alert('Failed to delete test: ' + err.message);
+          }
+        }
+      });
     };
 
     window.switchAuthTab = function(mode) {
@@ -2959,21 +3293,21 @@
       const footerBtn = document.getElementById('authToggleFooterBtn');
 
       if (mode === 'signup') {
-        tabSignIn.className = 'flex-1 py-2 rounded-lg transition text-slate-400 hover:text-slate-200';
-        tabSignUp.className = 'flex-1 py-2 rounded-lg transition text-white bg-slate-800 shadow-xs';
+        tabSignIn.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200';
+        tabSignUp.className = 'flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600';
         nameGroup.classList.remove('hidden');
         nameInput.required = true;
         submitText.innerText = 'Sign Up';
         subtitle.innerText = 'Create a new account';
-        footerBtn.innerHTML = 'Already have an account? <span class="text-blue-400 font-semibold underline underline-offset-2">Sign In</span>';
+        footerBtn.innerHTML = 'Already have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign In</span>';
       } else {
-        tabSignIn.className = 'flex-1 py-2 rounded-lg transition text-white bg-slate-800 shadow-xs';
-        tabSignUp.className = 'flex-1 py-2 rounded-lg transition text-slate-400 hover:text-slate-200';
+        tabSignIn.className = 'flex-1 py-1.5 rounded-lg transition text-white bg-indigo-600';
+        tabSignUp.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200';
         nameGroup.classList.add('hidden');
         nameInput.required = false;
         submitText.innerText = 'Sign In';
-        subtitle.innerText = 'Sign in to your account';
-        footerBtn.innerHTML = 'Don\'t have an account? <span class="text-blue-400 font-semibold underline underline-offset-2">Sign Up</span>';
+        subtitle.innerText = 'Sign in to your workspace';
+        footerBtn.innerHTML = 'Don\'t have an account? <span class="text-indigo-400 font-semibold underline underline-offset-2">Sign Up</span>';
       }
     };
 
@@ -3011,12 +3345,15 @@
       document.getElementById('userNameDisplay').innerText = displayName;
       if (userObj.email) document.getElementById('userEmail').innerText = userObj.email;
       document.getElementById('userAvatar').innerText = displayName.slice(0, 1).toUpperCase();
-      if (userObj.uid) hydrateClassroomFromCache(userObj.uid);
+      if (userObj.uid) {
+        hydrateCalendarFromCache(userObj.uid);
+        hydrateClassroomFromCache(userObj.uid);
+        renderSubjects();
+      }
       applyMainViewState();
       window.renderCalendar();
     }
 
-    // Hydrate cached session immediately so UI loads straight up without waiting
     try {
       const cachedRaw = localStorage.getItem(SESSION_KEY);
       if (cachedRaw) {
@@ -3042,6 +3379,7 @@
         unsubSubjects = onSnapshot(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'subjects'), (snap) => {
           subjectsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           ensureActiveSubject();
+          writeCalendarCache(user.uid);
           renderSubjects();
           updateHeader();
           if (activeMainView === 'home') window.renderCalendar();
@@ -3057,6 +3395,7 @@
         unsubTests = onSnapshot(query(collection(db, 'artifacts', APP_ID, 'users', user.uid, 'tests'), orderBy('date', 'asc')), (snap) => {
           testsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           document.getElementById('badge-tests').innerText = testsData.length;
+          writeCalendarCache(user.uid);
           if (activeMainView === 'home') window.renderCalendar();
         });
 
